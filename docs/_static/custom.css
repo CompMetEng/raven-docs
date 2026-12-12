@@ -101,3 +101,8 @@ html[data-theme="dark"] {
 .site-logo-dark { display: none; }
 html[data-theme="dark"] .site-logo-light { display: none; }
 html[data-theme="dark"] .site-logo-dark { display: inline; }
+
+/* ===== Page width: the theme's 88rem cap, raised to 104rem. ============= */
+.bd-page-width {
+  max-width: 104rem;
+}
