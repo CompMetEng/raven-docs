@@ -283,3 +283,19 @@ The conversion in the direction pooled to SLIME needs a lipid config of the mode
 - **Abundances.** The class abundances and the chain abundances of at least one condition.
 
 `validate_config` (Python) checks a config against a pooled model before the conversion. The first use of this conversion is yeast-GEM, and its config is the reference for the format.
+
+:::{admonition} Troubleshooting
+:class: warning
+
+- `unslimer` stops with `unslimer:missingLayer`. The model lacks a backbone, chain pseudoreaction, exchange reaction or metabolite that the profile names. The profile describes a different model version, or the model is already pooled.
+- `unslimer` stops with `unslimer:unknownChain`. The profile has no `chain_names` entry for a chain label found in the model. Add the label to the profile.
+- `unslimer` stops with `unslimer:namesDiffer`. Several reactions become identical after the conversion but carry different names, as the three cardiolipin phospholipase reactions do when the config has no exceptions. Keep them apart in `exceptions.tsv`.
+- `slimer` reports an ambiguous expansion. The balance and the config leave more than one assignment of chains to a reaction. Add the reaction to `exceptions.tsv`, or pass `ambiguity` set to `first` to take the first expansion in a fixed order.
+- The pooled model grows and the rebuilt SLIME model does not. The chain abundances supply and demand different amounts of acyl chains. `slimer` warns when the difference exceeds 0.5 %, and the section above shows how to rescale the chain abundances.
+- A rebuild of a model that `unslimer` produced differs from the published SLIME model in reaction ids. `unslimer` is meant to be run once and is not reproducible in every detail, so keep its output as the new starting point.
+:::
+
+## See also
+
+- [Biomass composition and annotation](biomass.md): the biomass composition that the class and chain abundances feed.
+- [Curation of lipid reactions](../protocol/lipid-curation.md): curating the lipid pathways of a model.
