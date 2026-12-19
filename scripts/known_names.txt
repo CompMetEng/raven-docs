@@ -524,3 +524,13 @@ load_ec_model                # geckopy function
 gecko_format                 # key of the metaData of an ecModel file
 artefact_dir                 # parameter of get_kegg_model_for_organism_from_artefacts
 preferred_order              # get_model_from_homology argument
+
+# -- names on the CRHMC sampling page ------------------------------------------
+minFluxWidth                  # sampleCRHMC argument
+fluxBounds                    # sampleCRHMC argument and info field
+rhatMax                       # field of the info output of sampleCRHMC
+nDimensions                   # field of the info output of sampleCRHMC
+fixedRxns                     # field of the info output of sampleCRHMC
+thinFreeRxns                  # field of the info output of sampleCRHMC
+terminateReason               # field of the info output of sampleCRHMC
+fallbackReason                # field of the info output of sampleCRHMC
