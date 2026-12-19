@@ -525,4 +525,4 @@ gecko_format                 # key of the metaData of an ecModel file
 artefact_dir                 # parameter of get_kegg_model_for_organism_from_artefacts
 preferred_order              # get_model_from_homology argument
 slime_layer                  # key of the lipids section of a lipid config.yml
-chain_names
+chain_names                   # key of the lipid_conversion profile
