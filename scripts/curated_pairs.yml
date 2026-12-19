@@ -36,8 +36,6 @@ aliases:
   assignSBOterms: add_sbo_terms
   checkModelStruct: check_model
   curateModelFromTables: batch_curate_from_tsv
-  loadDeltaGCSV: load_delta_g_csv
-  saveDeltaGCSV: save_delta_g_csv
   grRuleToDNF: gpr_to_dnf
   isDnfGrRule: is_dnf
   standardizeGrRules: gpr_to_dnf
