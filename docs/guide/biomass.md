@@ -13,7 +13,7 @@ The biomass pseudoreaction states the composition of a cell and sets the units o
 | `getGAM` | `get_gam` | read the growth-associated maintenance |
 | no equivalent | `fit_maintenance` | fit both maintenance values to chemostat and retentostat data |
 | `assignSBOterms` | `add_sbo_terms` | label reactions and metabolites with SBO terms |
-| `loadDeltaGCSV`, `saveDeltaGCSV` | `load_delta_g_csv`, `save_delta_g_csv` | thermodynamic data in CSV files |
+| `loadDeltaG`, `saveDeltaG` | `load_delta_g`, `save_delta_g` | thermodynamic data in tab-delimited or CSV files |
 | `extractMiriam`, `editMiriam` | `Object.annotation` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | read and edit database cross-references |
 | no equivalent | `find_met_smiles`, `met_smiles` | SMILES of the metabolites from their names |
 | no equivalent | `calculate_mw` | molecular weight of a protein from its sequence |
@@ -380,7 +380,7 @@ Nothing is inferred beyond what the stoichiometry supports. On a model with wron
 
 Database cross-references are stored in MIRIAM form as a namespace and an identifier, for example `chebi/CHEBI:15589`. RAVEN keeps them in `metMiriams` and `rxnMiriams`. `extractMiriam` reads them, and `editMiriam` changes one without affecting the others. cobrapy keeps the same information in the `annotation` dictionary of each object, which is read and written as an ordinary dictionary. [Reading and writing models](io.md) covers how both forms survive a round trip.
 
-Thermodynamic data is kept in a separate file. `loadDeltaGCSV` and `load_delta_g_csv` read CSV files of standard Gibbs free energies onto the metabolites and reactions, and `saveDeltaGCSV` and `save_delta_g_csv` write them. Keeping the data in a CSV file lets a thermodynamics run be versioned and reviewed apart from the model and be applied again after the model changes.
+Thermodynamic data is kept in a separate file. `loadDeltaG` and `load_delta_g` read tab-delimited or CSV files of standard Gibbs free energies onto the metabolites and reactions, and `saveDeltaG` and `save_delta_g` write them. The delimiter is a tab by default and a comma for a file with the extension `.csv`. Keeping the data in a table file lets a thermodynamics run be versioned and reviewed apart from the model and be applied again after the model changes.
 
 ## Names and sequences
 
