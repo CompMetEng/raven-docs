@@ -26,6 +26,8 @@ matlab:
     title: INIT / ftINIT
   - folder: io
     title: Input / output
+  - folder: lipids
+    title: Lipids
   - folder: localization
     title: Localization
   - folder: manipulation
@@ -56,6 +58,7 @@ python:
     gapfilling: Gap-filling
     init: Initialization
     io: Input / output
+    lipids: Lipids
     localization: Localization
     manipulation: Manipulation
     omics: Omics integration
