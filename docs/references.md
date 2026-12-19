@@ -52,3 +52,24 @@ RAVEN and raven-toolbox are released under the GPLv3 licence.
 > genome-scale metabolic networks reveals transcriptional regulation in key
 > enzymes.** PLoS Computational Biology 6(7): e1000859.
 > <https://doi.org/10.1371/journal.pcbi.1000859>
+
+### Constrained Riemannian Hamiltonian Monte Carlo
+
+`sampleCRHMC` (MATLAB) implements the method of the first paper with the package PolytopeSamplerMatlab, which is licensed under GPL-3.0. The split R-hat of its diagnostics follows Gelman et al. The third paper describes the barrier Hamiltonian Monte Carlo method, which adds a backward involution check to the step of CRHMC.
+
+> Kook Y, Lee YT, Shen R, Vempala S (2022). **Sampling with Riemannian
+> Hamiltonian Monte Carlo in a constrained space.** *Advances in Neural
+> Information Processing Systems* 35 (NeurIPS 2022).
+> <https://arxiv.org/abs/2202.01908>
+
+> Gelman A, Carlin JB, Stern HS, Dunson DB, Vehtari A, Rubin DB (2013).
+> **Bayesian Data Analysis**, 3rd edition. Chapman and Hall/CRC (section 11.4,
+> split R-hat).
+> [doi:10.1201/b16018](https://doi.org/10.1201/b16018)
+
+> Noble M, De Bortoli V, Durmus A (2023). **Unbiased constrained sampling
+> with self-concordant barrier Hamiltonian Monte Carlo.** *Advances in
+> Neural Information Processing Systems* 36 (NeurIPS 2023).
+> <https://arxiv.org/abs/2210.11925>
+
+PolytopeSamplerMatlab: <https://github.com/ConstrainedSampler/PolytopeSamplerMatlab> (GPL-3.0).
