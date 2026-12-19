@@ -1,8 +1,8 @@
 # Pooled and SLIME lipid models
 
-A genome-scale model can describe lipid metabolism in two ways. In a **SLIME model**, every combination of acyl chains is a separate metabolite, and pseudoreactions connect the measured lipid classes and acyl chains to the biomass. In a **pooled model**, each lipid class is one metabolite, and acyl-CoA and fatty acid pools stand for the chains. This page explains the two formulations and converts a model from one to the other and back.
+A genome-scale model can describe lipid metabolism in two ways. In a **SLIME model**, every combination of acyl chains is a separate metabolite, and pseudoreactions connect the measured lipid classes and acyl chains to the biomass. In a **pooled model**, each lipid class is one metabolite, and acyl-CoA and fatty acid pools stand for the chains. The sections below explain the two formulations and convert a model from one to the other and back.
 
-The conversion was written for yeast-GEM, whose published model is a SLIME model, and the example data of this page are yeast-GEM. The functions are not specific to yeast. They read what is specific to a model (lipid classes, acyl chains, the ids of the pseudoreactions) from a configuration file, so a model of another organism can use them when it has such a file. [Using it for another model](#using-it-for-another-model) lists what that file contains.
+The conversion was written for yeast-GEM, whose published model is a SLIME model, and the examples below use yeast-GEM. The functions are not specific to yeast. They read what is specific to a model (lipid classes, acyl chains, the ids of the pseudoreactions) from a configuration file, so a model of another organism can use them when it has such a file. [Using it for another model](#using-it-for-another-model) lists what that file contains.
 
 ## Functions
 
@@ -20,17 +20,17 @@ The conversion was written for yeast-GEM, whose published model is a SLIME model
 
 ## The two formulations
 
-The SLIME formalism (Split Lipids Into Measurable Entities) is described in the [lipid curation](../protocol/lipid-curation.md) step of the protocol. The SLIMEr paper ([Sánchez et al., 2019, *BMC Systems Biology* 13:4](https://doi.org/10.1186/s12918-018-0673-8)) distinguishes a permissive and a restrictive way to represent lipids in a model. The SLIME model is the permissive one: the model can choose which acyl chains it puts in each lipid, within the measured totals of the lipid classes and of the chains. The pooled model is the restrictive one: the composition is fixed beforehand, and no reaction is specific to a chain.
+The SLIME formalism (Split Lipids Into Measurable Entities) is described in the [lipid curation](../protocol/lipid-curation.md) step of the protocol. The SLIMEr paper ([Sánchez et al., 2019, BMC Systems Biology 13:4](https://doi.org/10.1186/s12918-018-0673-8)) distinguishes a permissive and a restrictive way to represent lipids in a model. The SLIME model is the permissive one: the model can choose which acyl chains it puts in each lipid, within the measured totals of the lipid classes and of the chains. The pooled model is the restrictive one: the composition is fixed beforehand, and no reaction is specific to a chain.
 
-| | SLIME model | Pooled model |
+| Property | SLIME model | Pooled model |
 |---|---|---|
 | Lipid species | one metabolite per class and chain combination, for example `phosphatidylcholine (16:0, 18:1)` | one metabolite per class, with generic acyl chains (`R` in the formula) |
 | Acyl-CoA and fatty acids | one metabolite per chain | one pooled metabolite per compartment, formed from the chains at their molar ratio by a pooling reaction |
 | Lipid reactions | one reaction per chain combination, from the chain balance of the reaction | one reaction per reaction of the lipid metabolism |
-| Biomass | backbone and chain pseudoreactions that merge into the lipid pseudometabolite, with class abundances (backbone) and chain abundances in g/gDW | a lipid pseudoreaction with one term per class, in mmol/gDW, computed from the class and chain abundances |
+| Biomass | backbone and chain pseudoreactions that merge into the lipid pseudometabolite, with class abundances (backbone) and chain abundances in g per gDW | a lipid pseudoreaction with one term per class, in mmol per gDW, computed from the class and chain abundances |
 | yeast-GEM 9.1.0 | 4,102 reactions, 2,748 metabolites | 2,554 reactions, 2,113 metabolites |
 
-The pooled model is the smaller one and the one to use as a template for another organism. The yeast-GEM issue [SysBioChalmers/yeast-GEM#289](https://github.com/SysBioChalmers/yeast-GEM/issues/289) states the reason: the SLIME reactions are a nuisance when yeast-GEM is the template model for a model with different acyl chains, and a representation without chain-specific reactions is simpler. The conversion from a SLIME model to a pooled model is the direction that the issue asks for. The other direction rebuilds the SLIME layer from the pooled model and its lipid config, so that a pooled model can be used where the flexibility of SLIMEr is wanted.
+The pooled model is the smaller one and the one to use as a template for another organism. The yeast-GEM issue [yeast-GEM issue 289](https://github.com/SysBioChalmers/yeast-GEM/issues/289) states the reason: the SLIME reactions are a nuisance when yeast-GEM is the template model for a model with different acyl chains, and a representation without chain-specific reactions is simpler. The conversion from a SLIME model to a pooled model is the direction that the issue asks for. The other direction rebuilds the SLIME layer from the pooled model and its lipid config, so that a pooled model can be used where the flexibility of SLIMEr is wanted.
 
 ## Converting a SLIME model into a pooled model
 
@@ -141,7 +141,7 @@ chain_abundance.tsv, class_abundance.tsv, classes.tsv, exceptions.tsv, reactions
 | `config.yml` | the ids of the pseudoreactions and their metabolites (`slime_layer`), the chains with the ids of their metabolites, the pooling reactions and the default condition |
 | `classes.tsv` | one row per lipid class: the number of acyl positions, how species are named, the formula with `R` for each acyl chain, and the ids of the backbone and biomass metabolites |
 | `species.tsv` | one row per chain-specific species: its class, compartment, chains and the pooled metabolite it belongs to |
-| `reactions.tsv` | one row per chain-specific reaction: the pooled reaction it comes from, its chains, and the id, name and gene rule to give it; the `participants` column holds the chains of every lipid and pool metabolite in the reaction |
+| `reactions.tsv` | one row per chain-specific reaction: the pooled reaction, its chains, and the id, name and gene rule to give it; `participants` lists the chains of each lipid and pool metabolite |
 | `exceptions.tsv` | the reactions that the chain balance alone cannot expand, and how to expand them |
 | `unexpanded.tsv` | the class metabolites that keep their pooled form |
 | `class_abundance.tsv`, `chain_abundance.tsv` | the abundance of each class and each chain in g/gDW, one column per condition |
@@ -203,9 +203,9 @@ The rebuilt model has 127 reactions fewer than the published one. These are the 
 
 ## Chain and class abundances must agree
 
-The class abundances fix how many lipid species the biomass needs, and each species carries a number of chains. The chain abundances fix how many chains are supplied. The two come from one lipidomics dataset, and the SLIME model can only grow when they agree within a few tenths of a percent. When a condition scales the classes and the chains separately, they stop agreeing and the SLIME model does not grow, while the pooled model does.
+The class abundances fix how many lipid species the biomass needs, and each species carries one or more chains. The chain abundances fix how many chains are supplied. The two come from one lipidomics dataset, and the SLIME model can only grow when they agree within a few tenths of a percent. When a condition scales the classes and the chains separately, they stop agreeing and the SLIME model does not grow, while the pooled model does.
 
-`slimer` prints the difference of the chains supplied from those needed and warns when it is larger than 0.5 %. `chainBalance` and `chain_balance` return both numbers in mmol/gDW. `balanceChainAbundance` and `balance_chain_abundance` multiply all chain abundances of a condition by one factor so that they match, which keeps the distribution over the chains as measured and changes only the total.
+`slimer` prints the difference of the chains supplied from those needed and warns when it is larger than 0.5 %. `chainBalance` and `chain_balance` return both numbers in mmol per gDW. `balanceChainAbundance` and `balance_chain_abundance` multiply all chain abundances of a condition by one factor so that they match, which keeps the distribution over the chains as measured and changes only the total.
 
 The example adds a condition in which phosphatidylcholine is 1.5 times its reference value:
 
