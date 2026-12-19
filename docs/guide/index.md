@@ -49,26 +49,27 @@ One page and part of another are not executed. [Reconstruction from KEGG](kegg.m
 10. [Quality control](quality-control.md): structure, mass balance, blocked reactions and mass produced from nothing.
 11. [Table-driven curation](curation.md): curation kept as reviewable tables.
 12. [Biomass composition and annotation](biomass.md): the composition of the biomass reaction, rescaling it, and the annotation that the model keeps after the solve.
+13. [Pooled and SLIME lipid models](lipids.md): the two formulations of lipid metabolism, converting between them, and the lipid config.
 
 ### Reconstruction
 
-13. [Reconstruction from homology](homology.md): aligning a proteome against the genes of a template model, and the effect of the cut-offs.
-14. [Reconstruction from KEGG](kegg.md): a draft without a template model, and what such a draft lacks.
-15. [Context-specific models with ftINIT](init.md): integrating omics data and extracting a cell-line model from Human-GEM and RNA-seq data.
+14. [Reconstruction from homology](homology.md): aligning a proteome against the genes of a template model, and the effect of the cut-offs.
+15. [Reconstruction from KEGG](kegg.md): a draft without a template model, and what such a draft lacks.
+16. [Context-specific models with ftINIT](init.md): integrating omics data and extracting a cell-line model from Human-GEM and RNA-seq data.
 
 ### Analysis and repair
 
-16. [Metabolic tasks](tasks.md): defining what a model must be able to do and checking that it keeps that ability.
-17. [Deletions and essentiality](deletions.md): knockouts, essential genes and reactions, and MOMA.
-18. [Gap-filling](gap-filling.md): closing the gaps of a draft model.
-19. [Flux variability and alternative optima](fva.md): the range of each flux and the predictions that the model fixes.
-20. [Random sampling](sampling.md): the flux distribution behind those ranges and its conditioning on a state.
+17. [Metabolic tasks](tasks.md): defining what a model must be able to do and checking that it keeps that ability.
+18. [Deletions and essentiality](deletions.md): knockouts, essential genes and reactions, and MOMA.
+19. [Gap-filling](gap-filling.md): closing the gaps of a draft model.
+20. [Flux variability and alternative optima](fva.md): the range of each flux and the predictions that the model fixes.
+21. [Random sampling](sampling.md): the flux distribution behind those ranges and its conditioning on a state.
 
 ### Comparing and engineering
 
-21. [Combining and simplifying models](combining.md): merging models on metabolite names and taking a model apart.
-22. [Comparing models](comparing.md): the differences between two models and their effect on predictions.
-23. [Engineering targets](engineering.md): FSEOF for over-production targets and reporter metabolites for the metabolites around a transcriptional response.
+22. [Combining and simplifying models](combining.md): merging models on metabolite names and taking a model apart.
+23. [Comparing models](comparing.md): the differences between two models and their effect on predictions.
+24. [Engineering targets](engineering.md): FSEOF for over-production targets and reporter metabolites for the metabolites around a transcriptional response.
 
 ## Protocol and legacy tutorials
 
@@ -108,6 +109,7 @@ editing
 quality-control
 curation
 biomass
+lipids
 homology
 kegg
 init

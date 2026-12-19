@@ -87,6 +87,10 @@ aliases:
   gapFillFastCore: fill_gaps_fast_lp
   gapFillSwiftCore: fill_gaps_fast_lp
   replaceMets: replace_metabolite
+  # Lipids
+  readLipidConfig: read_config
+  writeLipidConfig: write_config
+  readLipidProfile: read_profile
 
 cobrapy:
   # RAVEN function -> the cobrapy object or function that replaces it.
