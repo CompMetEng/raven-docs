@@ -534,3 +534,8 @@ fixedRxns                     # field of the info output of sampleCRHMC
 thinFreeRxns                  # field of the info output of sampleCRHMC
 terminateReason               # field of the info output of sampleCRHMC
 fallbackReason                # field of the info output of sampleCRHMC
+nSamples                      # argument of sampleACHR, sampleCHRR and sampleCRHMC
+fixedWidthTol                 # argument of sampleCHRR
+mveConverged                  # field of the info output of sampleCHRR
+solverThreshold               # sampleCRHMC argument
+ipmDistanceTol                # presolve option of the PolytopeSampler code
