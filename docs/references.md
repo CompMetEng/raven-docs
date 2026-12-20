@@ -52,3 +52,47 @@ RAVEN and raven-toolbox are released under the GPLv3 licence.
 > genome-scale metabolic networks reveals transcriptional regulation in key
 > enzymes.** PLoS Computational Biology 6(7): e1000859.
 > <https://doi.org/10.1371/journal.pcbi.1000859>
+
+### Hit-and-run samplers
+
+`sampleACHR` implements the artificially centered hit-and-run of the first paper, and `sampleCHRR` implements the coordinate hit-and-run with rounding of the second.
+
+> Kaufman DE, Smith RL (1998). **Direction choice for accelerated convergence
+> in hit-and-run sampling.** *Operations Research* 46(1): 84-95.
+> <https://doi.org/10.1287/opre.46.1.84>
+
+> Haraldsdóttir HS, Cousins B, Thiele I, Fleming RMT, Vempala S (2017).
+> **CHRR: coordinate hit-and-run with rounding for uniform sampling of
+> constraint-based models.** *Bioinformatics* 33(11): 1741-1743.
+> <https://doi.org/10.1093/bioinformatics/btx052>
+
+### Data of the sampling benchmark
+
+The GBM_1p1 model of [Comparing sampling methods](guide/sampling-methods.md) was made from the RNA-seq data of the following paper (Gene Expression Omnibus accession GSE75189).
+
+> Hart T, Chandrashekhar M, Aregger M, Steinhart Z, Brown KR, MacLeod G, Mis M,
+> Zimmermann M, Fradet-Turcotte A, Sun S, Mero P, Dirks P, Sidhu S, Roth FP,
+> Rissland OS, Durocher D, Angers S, Moffat J (2015). **High-resolution CRISPR
+> screens reveal fitness genes and genotype-specific cancer liabilities.**
+> *Cell* 163(6): 1515-1526. <https://doi.org/10.1016/j.cell.2015.11.015>
+
+### Constrained Riemannian Hamiltonian Monte Carlo
+
+`sampleCRHMC` (MATLAB) implements the method of the first paper with the package PolytopeSamplerMatlab, which is licensed under GPL-3.0. The split R-hat of its diagnostics follows Gelman et al. The third paper describes the barrier Hamiltonian Monte Carlo method, which adds a backward involution check to the step of CRHMC.
+
+> Kook Y, Lee YT, Shen R, Vempala S (2022). **Sampling with Riemannian
+> Hamiltonian Monte Carlo in a constrained space.** *Advances in Neural
+> Information Processing Systems* 35 (NeurIPS 2022).
+> <https://arxiv.org/abs/2202.01908>
+
+> Gelman A, Carlin JB, Stern HS, Dunson DB, Vehtari A, Rubin DB (2013).
+> **Bayesian Data Analysis**, 3rd edition. Chapman and Hall/CRC (section 11.4,
+> split R-hat).
+> [doi:10.1201/b16018](https://doi.org/10.1201/b16018)
+
+> Noble M, De Bortoli V, Durmus A (2023). **Unbiased constrained sampling
+> with self-concordant barrier Hamiltonian Monte Carlo.** *Advances in
+> Neural Information Processing Systems* 36 (NeurIPS 2023).
+> <https://arxiv.org/abs/2210.11925>
+
+PolytopeSamplerMatlab: <https://github.com/ConstrainedSampler/PolytopeSamplerMatlab> (GPL-3.0).

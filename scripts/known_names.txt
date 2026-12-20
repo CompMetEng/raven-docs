@@ -526,3 +526,20 @@ artefact_dir                 # parameter of get_kegg_model_for_organism_from_art
 preferred_order              # get_model_from_homology argument
 slime_layer                  # key of the lipids section of a lipid config.yml
 chain_names                   # key of the lipid_conversion profile
+
+# -- names on the CRHMC sampling page ------------------------------------------
+sampleCRHMC                   # RAVEN function on the branch feat/crhmc-sampling; remove when RAVEN develop has it
+downloadPolytopeSolver        # RAVEN function on the branch feat/crhmc-sampling; remove when RAVEN develop has it
+minFluxWidth                  # sampleCRHMC argument
+fluxBounds                    # sampleCRHMC argument and info field
+rhatMax                       # field of the info output of sampleCRHMC
+nDimensions                   # field of the info output of sampleCRHMC
+fixedRxns                     # field of the info output of sampleCRHMC
+thinFreeRxns                  # field of the info output of sampleCRHMC
+terminateReason               # field of the info output of sampleCRHMC
+fallbackReason                # field of the info output of sampleCRHMC
+nSamples                      # argument of sampleACHR, sampleCHRR and sampleCRHMC
+fixedWidthTol                 # argument of sampleCHRR
+mveConverged                  # field of the info output of sampleCHRR
+solverThreshold               # sampleCRHMC argument
+ipmDistanceTol                # presolve option of the PolytopeSampler code

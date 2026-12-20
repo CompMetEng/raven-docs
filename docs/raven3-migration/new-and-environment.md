@@ -51,8 +51,8 @@ The table lists the functions that RAVEN 3 adds. The functions `randomSampling` 
 
 | Area | Functions | Capability |
 |---|---|---|
-| Flux sampling (`analysis/`) | `sampleACHR`, `sampleCHRR`, `sampleMaxVolEllipse`, `sampleChebyshevCenter`, `sampleWarmupPoints` | ACHR (hit-and-run) and CHRR (hit-and-run with rounding), two near-uniform Markov chain Monte Carlo (MCMC) samplers |
-| Flux sampling (`analysis/`) | `randomSampling` (changed) | Dispatcher with the option `'method'`: `'achr'` (default), `'chrr'` and `'randomObjective'` (the RAVEN 2 method) |
+| Flux sampling (`analysis/`) | `sampleACHR`, `sampleCHRR`, `sampleCRHMC`, `sampleMaxVolEllipse`, `sampleChebyshevCenter`, `sampleWarmupPoints` | ACHR (hit-and-run), CHRR (hit-and-run with rounding) and CRHMC (constrained Riemannian Hamiltonian Monte Carlo), three Markov chain Monte Carlo (MCMC) samplers |
+| Flux sampling (`analysis/`) | `randomSampling` (changed) | Dispatcher with the option `'method'`: `'crhmc'` (default), `'achr'`, `'chrr'` and `'randomObjective'` (the RAVEN 2 method) |
 | Flux analysis and quality control (QC) | `compareFluxes` | Compares flux vectors |
 | Flux analysis and QC | `getMinimalMedium` | Searches a minimal medium with a MILP |
 | Flux analysis and QC | `traceFluxPath` | Traces the path of the highest flux fraction between two reactions |
@@ -72,7 +72,7 @@ The table lists the functions that RAVEN 3 adds. The functions `randomSampling` 
 | Infrastructure | `progressReport`, `setRavenProgress` | Progress reporting with a selectable backend, for example a log file on compute clusters |
 | Infrastructure | `splitProbForConditioning` (`solver/`) | Splits an optimisation problem to improve its conditioning |
 
-The call `randomSampling(model, n)` runs ACHR, where RAVEN 2 ran its own method. Adding `'method', 'randomObjective'` runs the RAVEN 2 method. The function also gains the outputs and options `info`, `seed`, `thinning` and `nBurnin`.
+The call `randomSampling(model, n)` runs CRHMC, or ACHR with a warning if the compiled solver cannot be provided, where RAVEN 2 ran its own method. Adding `'method', 'randomObjective'` runs the RAVEN 2 method. The function also gains the outputs and options `info`, `seed`, `thinning` and `nBurnin`.
 
 The function documentation of `sampleCHRR` states that the polytope is rounded before sampling and that mixing stays fast on strongly elongated polytopes such as enzyme-constrained models. It states that `sampleACHR` does not round. The mixing speed was not measured.
 
