@@ -4,7 +4,7 @@ Effective sample size (ESS) per core-second, split R-hat and agreement with refe
 
 ## Methods
 
-The methods are called through `randomSampling` with the argument `method`, or through the function in the table. The default method is `crhmc`; if the compiled solver cannot be provided, `randomSampling` and `random_sampling` warn and run `achr`. Setup is the work before the first recorded sample.
+The methods are called through `randomSampling` with the argument `method`, or through the function in the table. The default method of `randomSampling` is `crhmc`; if the compiled solver cannot be provided, it warns and runs `achr`. Setup is the work before the first recorded sample.
 
 | Method | Function | Value of `method` | Setup | Step | Run length |
 |---|---|---|---|---|---|

@@ -9,7 +9,7 @@ Flux variability gives the extremes that a reaction can reach. Sampling draws ma
 | `randomSampling` | `random_sampling` | sample the flux space |
 | `sampleACHR` | `random_sampling` (`method='achr'`) | hit-and-run Markov chain Monte Carlo (MCMC) |
 | `sampleCHRR` | `random_sampling` (`method='chrr'`) | hit-and-run with rounding, for thin polytopes |
-| `sampleCRHMC` | no equivalent | constrained Riemannian Hamiltonian Monte Carlo (CRHMC), for large and enzyme-constrained models; the default method of `randomSampling` and `random_sampling`, which run ACHR with a warning if the compiled solver is not available |
+| `sampleCRHMC` | no equivalent | constrained Riemannian Hamiltonian Monte Carlo (CRHMC), for large and enzyme-constrained models; the default method of `randomSampling`, which runs ACHR with a warning if the compiled solver is not available |
 | no equivalent | `find_good_reactions` | reactions usable as random objectives |
 | `getAllowedBounds` | `flux_variability_analysis` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | the ranges that sampling fills in |
 
@@ -61,7 +61,7 @@ A seed does not guarantee identical numbers. The `achr` sampler starts from warm
 :sync: matlab
 
 ```matlab
-solutions = randomSampling(model, 200, 'seed', 1);
+solutions = randomSampling(model, 200, 'method', 'achr', 'seed', 1);
 fprintf('%d reactions x %d samples\n', size(solutions, 1), size(solutions, 2));
 ```
 
@@ -239,7 +239,7 @@ Sampling an unconstrained model answers what the network could do, which is rare
 ```matlab
 sol = solveLP(model);
 floored = setParam(model, 'lb', 'biomassOUT', 0.9 * sol.f);
-constrained = randomSampling(floored, 200, 'seed', 1);
+constrained = randomSampling(floored, 200, 'method', 'achr', 'seed', 1);
 ethIdx = getIndexes(model, 'ethOUT', 'rxns');
 fprintf('ethanol: free %.2f, growth >= 90%% %.2f\n', ...
     mean(solutions(ethIdx, :)), mean(constrained(ethIdx, :)));
