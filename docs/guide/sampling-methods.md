@@ -41,7 +41,7 @@ In every model, bounds below -1000 or above 1000 and infinite bounds were set to
 
 ### Runs
 
-Every run used 1 core: MATLAB R2024b with `-singleCompThread` and `maxNumCompThreads(1)`, Gurobi 13.0.1 with `Threads` 1 and `runParallel` false for every FVA. The jobs shared one Gurobi token server, so wall times include waits for licence checkouts. Setup is part of every run, and the time cap applies to the total time.
+Every run used 1 core: MATLAB R2024b with `-singleCompThread` and `maxNumCompThreads(1)`, Gurobi 13.0.1 with `Threads` 1 and `runParallel` false for every FVA. Setup is part of every run, and the time cap applies to the total time.
 
 | Model | Seeds of ACHR and CRHMC | Seeds of CHRR | Time cap (s) | Recorded samples, limit of ACHR and CHRR | Thinning of ACHR | Thinning of CHRR |
 |---|---|---|---|---|---|---|
@@ -49,6 +49,13 @@ Every run used 1 core: MATLAB R2024b with `-singleCompThread` and `maxNumCompThr
 | yeast-GEM | 4 | 4 | 7200 | 25000 | 2000 | 1108 |
 | ecYeastGEM | 4 | 2 | 14400 | 25000 | 2000 | the number of dimensions |
 | GBM_1p1 | 4 | 2 | 14400 | 25000 | 2000 | 2126 |
+
+The runs of smallYeast, ecYeastGEM and GBM_1p1 come from a first benchmark, and the runs of yeast-GEM come from a second one that repeated the 12 yeast-GEM runs on nodes without other load. Each run of the second benchmark logged the wall time of its first Gurobi call, which is the wait for the licence plus the start of the library: 0.02 to 0.05 s in 12 of 12 runs (0.014 to 0.038 s for the second call). A wait inside a run is not logged separately, and the wall time minus the CPU time of the MATLAB process is the only measure of it. The first benchmark ran while other jobs used the same Gurobi token server, and its wall times include waits for licence checkouts that were not logged.
+
+| Models | Benchmark | RAVEN commit | Solver files |
+|---|---|---|---|
+| smallYeast, ecYeastGEM, GBM_1p1 | first, 2026-12-19 | not recorded; the branch with `sampleCRHMC` received commits while the jobs ran | an earlier CI build of the compiled solver, identifier not recorded |
+| yeast-GEM | second, 2026-12-20 | `07ae682` | bundle `polytopesampler-v1`, Linux x86_64 |
 
 The thinning of ACHR and CHRR on the large models was chosen in pilot runs. The thinning of CHRR on the large models is the number of dimensions of the sampled polytope (`thinning` 0 in the copy of `sampleCHRR`); the value for ecYeastGEM was not recorded because no CHRR run on that model finished its setup. ACHR and CHRR ran as copies of `sampleACHR` and `sampleCHRR` with a time cap, timers and a limit on the recorded samples. On smallYeast with seed 7, the copies and the functions returned the same 30 samples (largest absolute difference 0). The cap of CHRR is checked after the setup, so the setup of CHRR is limited only by the time limit of the job (17400 s).
 
@@ -63,6 +70,8 @@ lpm = model; lpm.c = zeros(numel(model.rxns), 1);
 [samples, info] = sampleCRHMC(model, 1000, seed, 'maxTime', max(60, cap - toc(t0)), ...
     'solverBuild', 'openmp', 'threads', 1, 'fluxBounds', [mn(:) mx(:)], 'runParallel', false);
 ```
+
+The FVA of the second benchmark was called with `'verifyEnds', true` and the maximum of each range was clamped to its minimum, which skips the LP of an end that an earlier solution already has at the model bound.
 
 The time of this FVA is part of the setup. `sampleCRHMC` returned 1000 samples (`nSamples`) and stopped on its own ESS estimate or on `maxTime`, which is the time cap minus the time already used.
 
@@ -79,7 +88,7 @@ The time of this FVA is part of the setup. `sampleCRHMC` returned 1000 samples (
 - **Noise floor:** the median difference that the finite ESS of the two samples produces without any difference of the distributions, 0.6745 times the median over the reactions of the square root of the sum of the reciprocals of the two ESS values. An agreement at or below the noise floor is not distinguishable from sampling noise.
 - **Capped runs:** runs that stopped on the time cap before the requested samples were recorded. For CRHMC these are the runs whose `terminateReason` is not `samples`.
 
-The estimator returns an ESS of 2.7 to 2.9 for a coordinate whose autocorrelation stays positive over the whole chain. On synthetic chains of 25000 samples (n = 200 chains each) the same estimator gave a minimum of 2.72 for a random walk (median 4.52) and 2.68 for an AR(1) chain with a coefficient of 0.99999 (median 5.03), and 2.873 for a linear ramp with noise (n = 3). The ESS of such a coordinate is not resolved by the estimator, and its true value is at most this number. The median over the runs of the minimum ESS of ACHR and CHRR on yeast-GEM, ecYeastGEM and GBM_1p1 is 2.7 to 2.9, so the ESS per core-second of their minimum coordinate is an upper bound.
+The estimator returns an ESS of 2.7 to 3.0 for a coordinate whose autocorrelation stays positive over the whole chain. On synthetic chains of 25000 samples (n = 200 chains each) the same estimator gave a minimum of 2.72 for a random walk (median 4.52) and 2.68 for an AR(1) chain with a coefficient of 0.99999 (median 5.03), and 2.873 for a linear ramp with noise (n = 3). The ESS of such a coordinate is not resolved by the estimator. The median over the runs of the minimum ESS of ACHR and CHRR on yeast-GEM, ecYeastGEM and GBM_1p1 is 2.7 to 3.0 (3.0 for ACHR on yeast-GEM, 2.7 in the other cases), and the ESS per core-second of their minimum coordinate is not resolved either.
 
 ## Results
 
@@ -115,23 +124,25 @@ Time and ESS on yeast-GEM, median over n = 4 runs per method, time cap 7200 s.
 
 | Method | Runs with samples | Total time (s) | Setup (s) | Minimum ESS per run | ESS per core-second, minimum coordinate | ESS per core-second, median coordinate | ESS per core-second, 5 % coordinate |
 |---|---|---|---|---|---|---|---|
-| ACHR | 4 of 4 | 6844 | 1679 | 2.9 | 0.00044 | 0.244 | 0.00137 |
-| CHRR | 4 of 4 | 4392 | 2932 | 2.7 | 0.00065 | 0.00581 | 0.00095 |
-| CRHMC | 4 of 4 | 6591 | 3268 | 456.9 | 0.0744 | 0.112 | 0.0954 |
+| ACHR | 4 of 4 | 6447 | 1005 | 3.0 | 0.00047 | 0.267 | 0.00149 |
+| CHRR | 4 of 4 | 3025 | 1542 | 2.7 | 0.00090 | 0.00787 | 0.00131 |
+| CRHMC | 4 of 4 | 5331 | 745 | 609.3 | 0.113 | 0.173 | 0.149 |
 
 Agreement and diagnostics on yeast-GEM, n = 4 runs per method, over 2768 (ACHR), 2704 (CHRR) and 2769 (CRHMC) reactions. The reference is the earlier CRHMC evaluation (16 chains).
 
 | Method | Split R-hat, maximum | Agreement, median | Noise floor | Reactions above 0.3 sd | Runs with a warning | Capped runs |
 |---|---|---|---|---|---|---|
-| ACHR | 2.4939 | 0.024 | 0.011 | 10.0 % | 0 of 4 | 2 of 4 |
+| ACHR | 2.4550 | 0.024 | 0.011 | 9.4 % | 0 of 4 | 1 of 4 |
 | CHRR | 3.5670 | 1.294 | 0.066 | 96.3 % | 4 of 4 | 0 of 4 |
-| CRHMC | 1.0052 | 0.015 | 0.015 | 0.0 % | 2 of 4 | 2 of 4 |
+| CRHMC | 1.0033 | 0.013 | 0.014 | 0.0 % | 0 of 4 | 0 of 4 |
 
-ACHR stopped on the time cap in 2 of 4 runs and recorded 21331 to 25000 samples per run. Its minimum ESS per run was 2.9, at the limit of the estimator, and the minimum coordinate gave 0.00044 per core-second against 0.0744 for CRHMC. The median coordinate gave 0.244 per core-second for ACHR and 0.112 for CRHMC, and the 5 % coordinate 0.00137 and 0.0954. The split R-hat maximum of ACHR was 2.4939, with 11.2 % of the varying reactions above 1.1 and 23.8 % above 1.01. The agreement with the reference had a median of 0.024 (noise floor 0.011), a 95th percentile of 0.489 and a maximum of 2.23.
+The yeast-GEM runs are from the second benchmark (RAVEN commit `07ae682`, bundle `polytopesampler-v1`).
 
-CHRR spent 2932 s of its 4392 s on setup (median), of which the FVA took 1915.2 s and the MVE rounding 952.8 s. The MVE rounding did not converge in 4 of 4 runs and every run warned. The minimum ESS per run was 2.7. The split R-hat maximum was 3.5670, with 38.7 % of the reactions above 1.1. The samples do not agree with the reference: the median difference was 1.294 standard deviations against a noise floor of 0.066, 96.3 % of the reactions differed by more than 0.3 standard deviations, and the median ratio of the standard deviations was 0.153.
+ACHR stopped on the time cap in 1 of 4 runs and recorded 22772 to 25000 samples per run. Its minimum ESS per run was 3.0, and the minimum coordinate gave 0.00047 per core-second against 0.113 for CRHMC. The median coordinate gave 0.267 per core-second for ACHR and 0.173 for CRHMC, and the 5 % coordinate 0.00149 and 0.149. The split R-hat maximum of ACHR was 2.4550, with 10.9 % of the varying reactions above 1.1 and 23.5 % above 1.01. The agreement with the reference had a median of 0.024 (noise floor 0.011), a 95th percentile of 0.469 and a maximum of 2.24.
 
-CRHMC stopped on its own ESS estimate in 2 of 4 runs and on `maxTime` in 2 of 4 runs (the warning `Sampling stopped on maxTime before 1000 effective samples were reached`). The runs recorded 359 to 1000 samples (median 771). The minimum ESS per run was 456.9, and the ESS per core-second of the minimum coordinate was 0.0744 as the median of the run values 0.10505, 0.12431, 0.02164 and 0.04369. The split R-hat maximum was 1.0052, and the agreement with the reference was 0.015 standard deviations at a noise floor of 0.015, with no reaction above 0.3 standard deviations. The FVA took 3206.5 s of the 3268 s of setup.
+CHRR spent 1542 s of its 3025 s on setup (median), of which the FVA took 505.8 s and the MVE rounding 961.8 s. The MVE rounding did not converge in 4 of 4 runs and every run warned. The minimum ESS per run was 2.7. The split R-hat maximum was 3.5670, with 38.7 % of the reactions above 1.1. The samples do not agree with the reference: the median difference was 1.294 standard deviations against a noise floor of 0.066, 96.3 % of the reactions differed by more than 0.3 standard deviations, and the median ratio of the standard deviations was 0.153.
+
+CRHMC stopped on its own ESS estimate in 4 of 4 runs and recorded 1000 samples in each. The minimum ESS per run by the benchmark estimator was 609.3, and the ESS per core-second of the minimum coordinate was 0.113 as the median of the run values 0.11334, 0.09761, 0.11214 and 0.12024. The split R-hat maximum was 1.0033, and the agreement with the reference was 0.013 standard deviations at a noise floor of 0.014, with no reaction above 0.3 standard deviations. The FVA took 683.4 s of the 745 s of setup.
 
 ### ecYeastGEM
 
@@ -183,15 +194,15 @@ CRHMC stopped on `maxTime` in 4 of 4 runs and recorded 501 to 630 samples (media
 
 ### ESS per CPU-second
 
-The wall time of a run exceeds the CPU time of the MATLAB process, and the difference includes waits for licence checkouts and was not separated further. The CPU time was not recorded in the runs on smallYeast.
+The wall time of a run exceeds the CPU time of the MATLAB process. The difference includes waits inside the run, among them licence checkouts, which were not logged separately, and for yeast-GEM it is the only measure of them (see [Runs](#runs)). The CPU time was not recorded in the runs on smallYeast.
 
 ESS per CPU-second on the large models, median over n = 4 runs per method.
 
 | Model | Method | CPU time of the MATLAB process (s) | Total time (s) | ESS per CPU-second, minimum coordinate | ESS per CPU-second, median coordinate |
 |---|---|---|---|---|---|
-| yeast-GEM | ACHR | 5457 | 6844 | 0.00053 | 0.303 |
-| yeast-GEM | CHRR | 2890 | 4392 | 0.00095 | 0.00874 |
-| yeast-GEM | CRHMC | 3798 | 6591 | 0.118 | 0.182 |
+| yeast-GEM | ACHR | 5627 | 6447 | 0.00052 | 0.298 |
+| yeast-GEM | CHRR | 2937 | 3025 | 0.00093 | 0.00855 |
+| yeast-GEM | CRHMC | 4647 | 5331 | 0.126 | 0.196 |
 | ecYeastGEM | ACHR | 11115 | 13932 | 0.00025 | 0.0219 |
 | ecYeastGEM | CRHMC | 13621 | 14693 | 0.0103 | 0.0193 |
 | GBM_1p1 | ACHR | 11228 | 12245 | 0.00025 | 0.00515 |
@@ -233,12 +244,12 @@ Limits of this comparison: 1 core, yeast-GEM only, 4 seeds per method, a code st
 Each entry states a condition and the measurement behind it. Values are medians over runs on 1 core and include the setup, and the agreement of CRHMC is measured against its own earlier chains.
 
 - **Small models.** On smallYeast (53 reactions) the three methods had a split R-hat maximum of 1.0001 to 1.0003 and agreed within 0.02 standard deviations (noise floors 0.008 and 0.015). The ESS per core-second of the minimum coordinate was 395 for ACHR, 1030 for CHRR and 43.4 for CRHMC, and the total time was 13 to 19 s. CHRR warned about the MVE rounding in 8 of 8 runs.
-- **Medium and genome-scale models.** On yeast-GEM (4105 reactions) the minimum coordinate gave 0.00044 (ACHR), 0.00065 (CHRR) and 0.0744 (CRHMC) per core-second. The median coordinate gave 0.244 for ACHR, 0.00581 for CHRR and 0.112 for CRHMC. Only CRHMC had a split R-hat maximum below 1.01 (1.0052, against 2.4939 and 3.5670) and agreed with the reference within the noise floor. On GBM_1p1 (7261 reactions) the three coordinates gave 0.0211, 0.0357 and 0.0298 per core-second for CRHMC and 0.00022, 0.0047 and 0.00037 for ACHR, and CHRR finished no sampling within 14400 s.
+- **Medium and genome-scale models.** On yeast-GEM (4105 reactions) the minimum coordinate gave 0.00047 (ACHR), 0.00090 (CHRR) and 0.113 (CRHMC) per core-second. The median coordinate gave 0.267 for ACHR, 0.00787 for CHRR and 0.173 for CRHMC. Only CRHMC had a split R-hat maximum below 1.01 (1.0033, against 2.4550 and 3.5670) and agreed with the reference within the noise floor. On GBM_1p1 (7261 reactions) the three coordinates gave 0.0211, 0.0357 and 0.0298 per core-second for CRHMC and 0.00022, 0.0047 and 0.00037 for ACHR, and CHRR finished no sampling within 14400 s.
 - **Enzyme-constrained models.** On ecYeastGEM (8010 reactions) none of the runs reached 1000 ESS at the minimum coordinate within 14400 s: the median of the minimum ESS per run was 140.6 for CRHMC and at the estimator limit of 2.7 for ACHR. The median coordinate gave 0.0177 (ACHR) and 0.0178 (CRHMC) per core-second, and the 5 % coordinate 0.00027 and 0.0146. The split R-hat maximum was 1.0167 for CRHMC and 10.2089 for ACHR. CHRR did not finish its rounding within 17400 s.
 - **Models with very thin or tightly coupled reactions.** `sampleCRHMC` keeps a thin reaction free when it is coupled to a wider one, and it used the fallback in 0 of 20 runs. On yeast-GEM, fixing the 17 thin reactions fixed growth at 0, and the arms of the BHMC comparison with the presolve tolerance of 1e-8 had growth at 0 in every draw. The benchmark did not measure the effect of the thin reaction rules of ACHR and CHRR.
-- **Samples that must agree between independent runs.** A split R-hat maximum below 1.01 over the varying reactions was reached by CRHMC on yeast-GEM (1.0052) and GBM_1p1 (1.0047), by all three methods on smallYeast, and by no method on ecYeastGEM (CRHMC 1.0167, share of reactions above 1.01 of 0.003).
+- **Samples that must agree between independent runs.** A split R-hat maximum below 1.01 over the varying reactions was reached by CRHMC on yeast-GEM (1.0033) and GBM_1p1 (1.0047), by all three methods on smallYeast, and by no method on ecYeastGEM (CRHMC 1.0167, share of reactions above 1.01 of 0.003).
 - **Uniform samples.** ACHR and CHRR agreed with the pooled CRHMC runs on smallYeast to 0.005 and 0.003 standard deviations (noise floor 0.008). On yeast-GEM, the CHRR samples differed from the CRHMC reference by 1.294 standard deviations, and 96.3 % of the reactions differed by more than 0.3 standard deviations. A sample of vertices is returned by `randomObjective` and was not part of this benchmark.
-- **Rough distributions.** On yeast-GEM the median coordinate of ACHR had an ESS per core-second of 0.244 against 0.112 for CRHMC, with a median ESS per run of 1660.8 for ACHR and 704.4 for CRHMC. The 5 % coordinate had 9.3 for ACHR and 594.8 for CRHMC. On GBM_1p1 the median coordinate gave 0.0047 for ACHR and 0.0357 for CRHMC.
+- **Rough distributions.** On yeast-GEM the median coordinate of ACHR had an ESS per core-second of 0.267 against 0.173 for CRHMC, with a median ESS per run of 1677.2 for ACHR and 917.5 for CRHMC. The 5 % coordinate had 9.5 for ACHR and 788.9 for CRHMC. On GBM_1p1 the median coordinate gave 0.0047 for ACHR and 0.0357 for CRHMC.
 
 ## Limits of the benchmark
 
@@ -247,10 +258,10 @@ Each entry states a condition and the measurement behind it. Values are medians 
 - No run used `randomObjective`.
 - Models with integrated proteomics data were not sampled.
 - No Python sampler was measured.
-- One MATLAB version (R2024b) and one Gurobi version (13.0.1) were used. The RAVEN commit of each job was not recorded, and the branch with `sampleCRHMC` received commits while the jobs ran.
+- One MATLAB version (R2024b) and one Gurobi version (13.0.1) were used. The RAVEN commit of the jobs on smallYeast, ecYeastGEM and GBM_1p1 was not recorded, and the branch with `sampleCRHMC` received commits while they ran. The yeast-GEM jobs ran at commit `07ae682`.
 - CHRR on ecYeastGEM and GBM_1p1 has no samples, and the ACHR and CHRR minimum ESS on the three large models is at the limit of the estimator.
 - The reference chains of yeast-GEM, ecYeastGEM and GBM_1p1 were drawn by CRHMC. The agreement of CRHMC with them measures the repeatability of CRHMC, and the agreement of ACHR and CHRR with them measures their difference from CRHMC.
-- The wall times include waits for Gurobi licence checkouts from a shared token server.
+- The wall times of smallYeast, ecYeastGEM and GBM_1p1 include waits for Gurobi licence checkouts from a shared token server. The wall times of yeast-GEM include only waits inside a run, which were not logged separately.
 
 ## See also
 
