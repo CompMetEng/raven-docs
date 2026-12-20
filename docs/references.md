@@ -53,6 +53,19 @@ RAVEN and raven-toolbox are released under the GPLv3 licence.
 > enzymes.** PLoS Computational Biology 6(7): e1000859.
 > <https://doi.org/10.1371/journal.pcbi.1000859>
 
+### Hit-and-run samplers
+
+`sampleACHR` implements the artificially centered hit-and-run of the first paper, and `sampleCHRR` implements the coordinate hit-and-run with rounding of the second.
+
+> Kaufman DE, Smith RL (1998). **Direction choice for accelerated convergence
+> in hit-and-run sampling.** *Operations Research* 46(1): 84-95.
+> <https://doi.org/10.1287/opre.46.1.84>
+
+> Haraldsdóttir HS, Cousins B, Thiele I, Fleming RMT, Vempala S (2017).
+> **CHRR: coordinate hit-and-run with rounding for uniform sampling of
+> constraint-based models.** *Bioinformatics* 33(11): 1741-1743.
+> <https://doi.org/10.1093/bioinformatics/btx052>
+
 ### Constrained Riemannian Hamiltonian Monte Carlo
 
 `sampleCRHMC` (MATLAB) implements the method of the first paper with the package PolytopeSamplerMatlab, which is licensed under GPL-3.0. The split R-hat of its diagnostics follows Gelman et al. The third paper describes the barrier Hamiltonian Monte Carlo method, which adds a backward involution check to the step of CRHMC.
