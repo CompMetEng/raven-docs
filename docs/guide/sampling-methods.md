@@ -35,7 +35,7 @@ Before the sampler starts, `sampleCRHMC` calculates the flux ranges with FVA (tw
 | smallYeast | `smallYeast.yml` with the setup of [Random sampling](sampling.md): upper bound 1 for `glcIN`, 1000 for `o2IN`, objective `biomassOUT` | 53 | 52 |
 | yeast-GEM | `develop` branch of yeast-GEM | 4105 | 2802 |
 | ecYeastGEM | version 9.1.1 | 8010 | 6528 |
-| GBM_1p1 | context-specific model of Human-GEM 2.2.0 made with `ftINIT` from the RNA-seq data of the GBM cell line ([Hart et al. 2015](../references.md#data-of-the-sampling-benchmark)) | 7261 | 6798 |
+| GBM_1p1 | context-specific model of Human-GEM 2.2.0 made with `ftINIT` from the RNA-seq data of [Hart et al. 2015](../references.md#data-of-the-sampling-benchmark) | 7261 | 6798 |
 
 In every model, bounds below -1000 or above 1000 and infinite bounds were set to -1000 or 1000. A reaction with an FVA range above 1e-6 is a varying reaction. The FVA ranges of yeast-GEM, ecYeastGEM and GBM_1p1 come from an earlier CRHMC evaluation, and those of smallYeast from `getAllowedBounds`. All ESS and agreement statistics use the varying reactions of the model.
 
