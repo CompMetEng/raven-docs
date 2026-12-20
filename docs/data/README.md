@@ -9,6 +9,7 @@ The models that the pages of the [user guide](../guide/index.md) load are copied
 | [`smallYeastBad.yml`](smallYeastBad.yml) | 45 kB | `RAVEN/tutorials/data/models/smallYeastBad.yml` | [Quality control](../guide/quality-control.md) and [Comparing models](../guide/comparing.md), which need a model with known errors |
 | [`yeast-GEM.yml`](yeast-GEM.yml) | 3.6 MB | yeast-GEM v9.1.0, `model/yeast-GEM.yml` | the pages that need a genome-scale model: [Reading and writing models](../guide/io.md), [Simulating growth with FBA](../guide/fba.md), [Growth media and conditions](../guide/media.md) and [Biomass composition and annotation](../guide/biomass.md) |
 | [`yeast-GEM.xml`](yeast-GEM.xml) | 11.6 MB | yeast-GEM v9.1.0, `model/yeast-GEM.xml` | the same model as SBML, for [Reading and writing models](../guide/io.md) |
+| [`lipid-profile.yml`](lipid-profile.yml) | 1 kB | the `lipid_conversion:` section of the lipid config of yeast-GEM (SLIMEr) | [Pooled and SLIME lipid models](../guide/lipids.md): the names that `unslimer` looks for in the SLIME model |
 | [`anaerobic.yml`](anaerobic.yml) | 2 kB | transcribed from `anaerobicModel.m` of yeast-GEM | [Growth media and conditions](../guide/media.md): a condition file, yeast-GEM under anaerobic conditions |
 | [`fluxData.tsv`](fluxData.tsv) | 0.5 kB | written for this guide | [Comparing a model with measured conditions](../guide/experiments.md) |
 | [`zeroFlux.tsv`](zeroFlux.tsv) | 0.02 kB | written for this guide | [Comparing a model with measured conditions](../guide/experiments.md) |
