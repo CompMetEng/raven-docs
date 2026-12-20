@@ -4,13 +4,13 @@ Effective sample size (ESS) per core-second, split R-hat and agreement with refe
 
 ## Methods
 
-The methods are called through `randomSampling` with the argument `method`, or through the function in the table. Setup is the work before the first recorded sample.
+The methods are called through `randomSampling` with the argument `method`, or through the function in the table. The default method is `crhmc`; if the compiled solver cannot be provided, `randomSampling` and `random_sampling` warn and run `achr`. Setup is the work before the first recorded sample.
 
 | Method | Function | Value of `method` | Setup | Step | Run length |
 |---|---|---|---|---|---|
-| ACHR | `sampleACHR` | `achr` (default) | two linear programmes (LPs) per reaction for the warmup points | hit-and-run from the running centre of the chain towards a warmup point | `nSamples` times `thinning` steps |
+| ACHR | `sampleACHR` | `achr` | two linear programmes (LPs) per reaction for the warmup points | hit-and-run from the running centre of the chain towards a warmup point | `nSamples` times `thinning` steps |
 | CHRR | `sampleCHRR` | `chrr` | flux variability analysis (FVA), nullspace, Chebyshev centre, rounding | hit-and-run along one coordinate of the rounded polytope | `nBurnin` steps, then `nSamples` times `thinning` steps |
-| CRHMC | `sampleCRHMC` | `crhmc` | FVA, check of thin reactions, interior-point presolve | Hamiltonian step with the metric of the logarithmic barrier of the bounds | until the ESS of the chains reaches `nSamples`, or `maxTime` |
+| CRHMC | `sampleCRHMC` | `crhmc` (default) | FVA, check of thin reactions, interior-point presolve | Hamiltonian step with the metric of the logarithmic barrier of the bounds | until the ESS of the chains reaches `nSamples`, or `maxTime` |
 
 ### ACHR
 

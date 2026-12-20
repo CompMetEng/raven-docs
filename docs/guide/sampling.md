@@ -7,9 +7,9 @@ Flux variability gives the extremes that a reaction can reach. Sampling draws ma
 | MATLAB | Python | Purpose |
 |---|---|---|
 | `randomSampling` | `random_sampling` | sample the flux space |
-| `sampleACHR` | `random_sampling` (`method='achr'`) | hit-and-run Markov chain Monte Carlo (MCMC), the default |
+| `sampleACHR` | `random_sampling` (`method='achr'`) | hit-and-run Markov chain Monte Carlo (MCMC) |
 | `sampleCHRR` | `random_sampling` (`method='chrr'`) | hit-and-run with rounding, for thin polytopes |
-| `sampleCRHMC` | no equivalent | constrained Riemannian Hamiltonian Monte Carlo (CRHMC), for large and enzyme-constrained models; `randomSampling(model, n, 'method', 'crhmc')` calls it |
+| `sampleCRHMC` | no equivalent | constrained Riemannian Hamiltonian Monte Carlo (CRHMC), for large and enzyme-constrained models; the default method of `randomSampling` and `random_sampling`, which run ACHR with a warning if the compiled solver is not available |
 | no equivalent | `find_good_reactions` | reactions usable as random objectives |
 | `getAllowedBounds` | `flux_variability_analysis` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | the ranges that sampling fills in |
 
@@ -54,7 +54,7 @@ model.objective = "biomassOUT"
 
 Both toolboxes take a `seed`. A seed is set in every run, because a chain without a seed differs in every run and a result cannot be reproduced.
 
-A seed does not guarantee identical numbers. The default `achr` sampler starts from warmup points that come from LPs, two per reaction. A different solver, solver version or platform returns different warmup vertices, and so does a solve of the same model before the sampling when GLPK is used, because it leaves a different starting basis. The same seed then explores the same distribution along a different chain. With seed 1, MATLAB gives a sampled minimum of `FRDS2` of 18.8 with GLPK and of 4.5 with Gurobi. The sampled values in the examples are printed with few decimals, because the distribution is the result and the single draws are not.
+A seed does not guarantee identical numbers. The `achr` sampler starts from warmup points that come from LPs, two per reaction. A different solver, solver version or platform returns different warmup vertices, and so does a solve of the same model before the sampling when GLPK is used, because it leaves a different starting basis. The same seed then explores the same distribution along a different chain. With seed 1, MATLAB gives a sampled minimum of `FRDS2` of 18.8 with GLPK and of 4.5 with Gurobi. The sampled values in the examples are printed with few decimals, because the distribution is the result and the single draws are not.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
