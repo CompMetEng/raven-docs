@@ -528,6 +528,8 @@ slime_layer                  # key of the lipids section of a lipid config.yml
 chain_names                   # key of the lipid_conversion profile
 
 # -- names on the CRHMC sampling page ------------------------------------------
+sampleCRHMC                   # RAVEN function on the branch feat/crhmc-sampling; remove when RAVEN develop has it
+downloadPolytopeSolver        # RAVEN function on the branch feat/crhmc-sampling; remove when RAVEN develop has it
 minFluxWidth                  # sampleCRHMC argument
 fluxBounds                    # sampleCRHMC argument and info field
 rhatMax                       # field of the info output of sampleCRHMC
