@@ -258,7 +258,7 @@ Each entry states a condition and the measurement behind it. Values are medians 
 - No run used `randomObjective`.
 - Models with integrated proteomics data were not sampled.
 - No Python sampler was measured.
-- One MATLAB version (R2024b) and one Gurobi version (13.0.1) were used. The RAVEN commit of the jobs on smallYeast, ecYeastGEM and GBM_1p1 was not recorded, and the branch with `sampleCRHMC` received commits while they ran. The yeast-GEM jobs ran at commit `07ae682`.
+- One MATLAB version (R2024b) and one Gurobi version (13.0.1) were used. The RAVEN commit of the jobs on smallYeast, ecYeastGEM and GBM_1p1 was not recorded, and the branch with `sampleCRHMC` received commits while they ran. The yeast-GEM jobs ran at commit `07ae682`, and their FVA used `'verifyEnds', true`. The CRHMC runs on ecYeastGEM and GBM_1p1 may have run the FVA without it, so their setup times are not comparable with those of yeast-GEM.
 - CHRR on ecYeastGEM and GBM_1p1 has no samples, and the ACHR and CHRR minimum ESS on the three large models is at the limit of the estimator.
 - The reference chains of yeast-GEM, ecYeastGEM and GBM_1p1 were drawn by CRHMC. The agreement of CRHMC with them measures the repeatability of CRHMC, and the agreement of ACHR and CHRR with them measures their difference from CRHMC.
 - The wall times of smallYeast, ecYeastGEM and GBM_1p1 include waits for Gurobi licence checkouts from a shared token server. The wall times of yeast-GEM include only waits inside a run, which were not logged separately.
