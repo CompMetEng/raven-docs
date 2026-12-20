@@ -14,11 +14,11 @@ The methods are called through `randomSampling` with the argument `method`, or t
 
 ### ACHR
 
-`sampleACHR` starts with warmup points. `sampleWarmupPoints` maximises and minimises every reaction in turn with an LP, stores the flux vector of each optimum and removes duplicate vectors. Each step takes the direction from the running centre of the chain to a randomly chosen warmup point and moves to a uniformly random point on the part of that line inside the polytope. Every `thinning`-th step is recorded (default 100). The steady state `S v = 0` is restored with a sparse Cholesky factor every 20 steps (every `thinning` steps when `thinning` is below 20) and before each recorded sample. The polytope is not rounded, and `sampleACHR` returns the samples of one chain.
+`sampleACHR` ([Kaufman and Smith 1998](https://doi.org/10.1287/opre.46.1.84)) starts with warmup points. `sampleWarmupPoints` maximises and minimises every reaction in turn with an LP, stores the flux vector of each optimum and removes duplicate vectors. Each step takes the direction from the running centre of the chain to a randomly chosen warmup point and moves to a uniformly random point on the part of that line inside the polytope. Every `thinning`-th step is recorded (default 100). The steady state `S v = 0` is restored with a sparse Cholesky factor every 20 steps (every `thinning` steps when `thinning` is below 20) and before each recorded sample. The polytope is not rounded, and `sampleACHR` returns the samples of one chain.
 
 ### CHRR
 
-`sampleCHRR` runs `getAllowedBounds` (FVA) and adds every reaction with a range below `fixedWidthTol` (default 1e-7) to the equality constraints at the middle of its range. It computes a dense basis of the nullspace of the equality constraints, finds the Chebyshev centre of the polytope with an LP and rounds the polytope with its maximum-volume inscribed ellipsoid (MVE). When the MVE computation stops before its tolerance, `sampleCHRR` warns and returns `mveConverged` as false in `info`. A step moves along one randomly chosen coordinate of the rounded space. The first `nBurnin` steps (default 1000) are discarded, and every `thinning`-th step is recorded (default 100). `sampleCHRR` returns the samples of one chain.
+`sampleCHRR` ([Haraldsdóttir et al. 2017](https://doi.org/10.1093/bioinformatics/btx052)) runs `getAllowedBounds` (FVA) and adds every reaction with a range below `fixedWidthTol` (default 1e-7) to the equality constraints at the middle of its range. It computes a dense basis of the nullspace of the equality constraints, finds the Chebyshev centre of the polytope with an LP and rounds the polytope with its maximum-volume inscribed ellipsoid (MVE). When the MVE computation stops before its tolerance, `sampleCHRR` warns and returns `mveConverged` as false in `info`. A step moves along one randomly chosen coordinate of the rounded space. The first `nBurnin` steps (default 1000) are discarded, and every `thinning`-th step is recorded (default 100). `sampleCHRR` returns the samples of one chain.
 
 ### CRHMC
 
@@ -79,7 +79,7 @@ The time of this FVA is part of the setup. `sampleCRHMC` returned 1000 samples (
 - **Noise floor:** the median difference that the finite ESS of the two samples produces without any difference of the distributions, 0.6745 times the median over the reactions of the square root of the sum of the reciprocals of the two ESS values. An agreement at or below the noise floor is not distinguishable from sampling noise.
 - **Capped runs:** runs that stopped on the time cap before the requested samples were recorded. For CRHMC these are the runs whose `terminateReason` is not `samples`.
 
-The estimator returns a minimum ESS of 2.7 to 2.9 for a coordinate whose autocorrelation stays positive over the whole chain. The ESS of such a coordinate is not resolved by the estimator, and its true value is at most this number. The median over the runs of the minimum ESS of ACHR and CHRR on yeast-GEM, ecYeastGEM and GBM_1p1 is 2.7 to 2.9, so the ESS per core-second of their minimum coordinate is an upper bound.
+The estimator returns an ESS of 2.7 to 2.9 for a coordinate whose autocorrelation stays positive over the whole chain. On synthetic chains of 25000 samples (n = 200 chains each) the same estimator gave a minimum of 2.72 for a random walk (median 4.52) and 2.68 for an AR(1) chain with a coefficient of 0.99999 (median 5.03), and 2.873 for a linear ramp with noise (n = 3). The ESS of such a coordinate is not resolved by the estimator, and its true value is at most this number. The median over the runs of the minimum ESS of ACHR and CHRR on yeast-GEM, ecYeastGEM and GBM_1p1 is 2.7 to 2.9, so the ESS per core-second of their minimum coordinate is an upper bound.
 
 ## Results
 
@@ -211,16 +211,16 @@ On yeast-GEM, 17 reactions have a range between 1e-9 and 1e-6 and are coupled to
 
 Barrier Hamiltonian Monte Carlo (BHMC, [Noble et al. 2023](https://arxiv.org/abs/2210.11925)) adds a reversibility check to the integrator step of CRHMC: each step is integrated backwards, and a step whose backward result differs from its start by more than a tolerance is rejected. RAVEN has no function for BHMC. The phase 1 comparison ran the code of the authors (PolytopeSamplerMatlab with the BHMC step, their precompiled solver files, instrumented to return the draws and the ESS) next to `sampleCRHMC` on yeast-GEM, with 4 seeds per method, 1 core per run, a target of 1000 ESS by the internal estimator of the sampler (the same module in all arms) and a limit of 7200 s. It did not include ecYeastGEM or GBM_1p1.
 
-Phase 1 on yeast-GEM, n = 4 runs per method, 4 chains per run. Values are the range over the 4 runs. The ESS is the sum over the chains of the same estimator as in the benchmark, with the minimum over the coordinates with a standard deviation above 1e-6, and the ESS per core-second divides the minimum ESS by the sampling time without the FVA (474 to 978 s for `sampleCRHMC`).
+Phase 1 on yeast-GEM, n = 4 runs per method, 4 chains per run. Values are the range over the 4 runs. The ESS is the sum over the chains of the same estimator as in the benchmark, with the minimum over the coordinates with a standard deviation above 1e-6, and the ESS per core-second divides the minimum ESS by the wall time of the run, which includes the setup (the FVA of 474 to 978 s and the presolve for `sampleCRHMC`, the presolve for the other methods).
 
 | Method | Runs that stopped at the time limit | Draws per run | Minimum ESS per run | ESS per core-second, minimum coordinate | Split R-hat, maximum |
 |---|---|---|---|---|---|
-| `sampleCRHMC` | 0 of 4 | 1000 | 536 to 622 | 0.1195 to 0.1470 | 1.010 to 1.013 |
-| CRHMC of the authors (`sample`) | 2 of 4 | 1020 to 1155 | 785 to 830 | 0.1095 to 0.1196 | 1.007 to 1.014 |
+| `sampleCRHMC` | 0 of 4 | 1000 | 536 to 622 | 0.1052 to 0.1243 | 1.010 to 1.013 |
+| CRHMC of the authors (`sample`) | 2 of 4 | 1020 to 1155 | 785 to 830 | 0.1094 to 0.1196 | 1.007 to 1.014 |
 | BHMC (`sample_GL_v2`) | 4 of 4 | 25 to 131 | 14 to 70 | 0.0019 to 0.0097 | 1.098 to 2.486 |
 | BHMC (`sample_GL`) | 4 of 4 | 16 to 327 | 10 to 169 | 0.0013 to 0.0234 | 2.455 to 178.108 |
 
-In a second set of runs with the presolve tolerance `ipmDistanceTol` of the authors' code set to 1e-12 (n = 4 per method), upstream CRHMC stopped at the time limit in 4 of 4 runs with 303 to 350 draws, a minimum ESS of 219 to 252 and a split R-hat maximum of 1.0177 to 1.0274. BHMC (`sample_GL_v2`) returned 12 draws and a minimum ESS of 12 in each of the 4 runs.
+In a second set of runs with the presolve tolerance `ipmDistanceTol` of the authors' code set to 1e-12 (n = 4 per method), upstream CRHMC stopped at the time limit in 4 of 4 runs with 303 to 350 draws, a minimum ESS of 219 to 252 and a split R-hat maximum of 1.0177 to 1.0274. BHMC (`sample_GL_v2`) returned 12 draws and a minimum ESS of 12 in each of the 4 runs. For this set only the number of draws, the minimum ESS, the split R-hat maximum and the time were recorded.
 
 With the default presolve tolerance of 1e-8 (the rows of upstream CRHMC and BHMC above), the presolve of the authors' code fixed 1473 coordinates, including reactions that carry flux, and growth was 0 in every draw. The polytope that these runs sampled differs from the one of `sampleCRHMC`, where growth had a mean of 0.0070 to 0.0071 with a standard deviation of 0.0008. The agreement with the 16 earlier reference chains (2579 reactions with an FVA range of at least 0.1) was a median of 0.012 standard deviations for `sampleCRHMC` and 0.093 for upstream CRHMC at 1e-8, against a noise floor of 0.015 between two halves of the reference.
 
