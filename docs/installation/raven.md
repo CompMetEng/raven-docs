@@ -4,51 +4,32 @@ The RAVEN Toolbox runs in MATLAB and works independently. It does not require th
 
 ## Requirements
 
-- MATLAB. No minimum release is stated, and the code has no check that rejects an older release. `readYAMLmodel` has a fallback for releases before R2020b, `parseTaskList` calls `readcell` (R2019a) for Excel task lists, and `addIdentifierPrefix` calls `regexpPattern` (R2020b). Continuous integration tests R2024b, and older releases are not tested. No additional MathWorks toolboxes are required.
-- A linear-programming solver. HiGHS is the default and is downloaded by `checkRaven`. [Gurobi](https://www.gurobi.com/) (free academic licence) is used first when it works. See [Solver](#solver).
-- RAVEN does not include compiled files. `checkRaven` downloads the minimal set for the platform it runs on (HiGHS, libSBML and the polytope sampler), so the first run needs internet access. `checkRaven(false, 'full')` downloads everything for the platform, and the full package of a release holds everything for every platform for a machine without network access. [Download data and binaries](data-and-binaries.md) lists the sets, the locations and the offline preparation.
+RAVEN needs MATLAB and no additional MathWorks toolboxes. No minimum release is stated, and continuous integration tests R2024b. [Requirements](index.md#requirements) lists the requirements of both toolboxes.
 
 ---
 
 ## Install
 
-:::{admonition} Installing 3.0.0b3
+:::{admonition} Installing the documented release
 :class: warning
 
-This site documents RAVEN 3.0.0b3, a pre-release. The Add-Ons manager and the normal releases page of the release download offer the latest stable release (RAVEN 2.x), so neither installs 3.0.0b3. The Clone with git tab or the archive link of the Release download tab installs it.
+This site documents a pre-release of RAVEN 3. The Add-Ons manager and the normal releases page offer the latest stable release (RAVEN 2.x), so neither installs the documented release. The source archive, the git clone and the full package do.
 :::
 
-The release that follows 3.0.0b3 adds the download of binaries by `checkRaven`, its `'full'` option and the full package. 3.0.0b3 itself downloads the binaries it needs on first use.
+The release after the documented release adds the download of binaries by `checkRaven`, its `'full'` option and the full package. The documented release itself downloads the binaries it needs on first use.
 
-::::{tab-set}
-:::{tab-item} {octicon}`plug;1em` Add-Ons manager
+### Source archive
 
-The installation runs from within MATLAB and needs no separate download. The installed version is the latest stable release (RAVEN 2.x), which is older than 3.0.0b3, as the warning at the start of the [Install](#install) section states.
+This method works without git. The [RAVEN releases page](https://github.com/CompMetEng/RAVEN/releases) lists stable releases, and the documented release is a git tag without a packaged release, so the archive is downloaded directly:
 
-1. Open the Home tab and select Add-Ons, then Get Add-Ons.
-2. Search for RAVEN Toolbox and select Add, then Add to MATLAB.
-3. [Verify the installation](#verify).
-
-When MATLAB does not load the toolbox after step 2, `matlab.addons.enableAddon("RAVEN")` enables it.
-:::
-:::{tab-item} {octicon}`download;1em` Release download
-
-This method suits offline and managed environments. The [RAVEN releases page](https://github.com/CompMetEng/RAVEN/releases) lists stable releases, and 3.0.0b3 is a git tag without a packaged release, so the archive is downloaded directly:
-
-1. Download [the 3.0.0b3 archive](https://github.com/CompMetEng/RAVEN/archive/refs/tags/3.0.0b3.zip), which works without git.
+1. Download [the 3.0.0b3 archive](https://github.com/CompMetEng/RAVEN/archive/refs/tags/3.0.0b3.zip).
 2. Extract it to any location.
-3. In MATLAB, add the RAVEN folder to the path (`pathtool`) and [verify](#verify).
-:::
-:::{tab-item} {octicon}`archive;1em` Full package
+3. In MATLAB, run `pathtool`, choose Add Folder, select the RAVEN folder and choose Save.
+4. [Verify](#verify) the installation.
 
-The full package `RAVEN-<version>-full.zip` is attached to every release on the [RAVEN releases page](https://github.com/CompMetEng/RAVEN/releases). It holds the RAVEN code, the binaries for Linux, macOS (Apple silicon and Intel) and Windows, and the KEGG data. It suits offline and managed machines, and nothing is downloaded after the extraction.
+### Git clone
 
-1. Download `RAVEN-<version>-full.zip` and extract it to any location.
-2. In MATLAB, add the RAVEN folder to the path (`pathtool`) and [verify](#verify).
-:::
-:::{tab-item} {octicon}`git-branch;1em` Clone with git
-
-The commands clone the repository and check out the `3.0.0b3` tag. A plain `git clone` follows the `develop` branch, which can contain changes made after the pre-release documented on this site.
+The commands clone the repository and check out the tag of the documented release. A plain `git clone` follows the `develop` branch, which can contain changes made after the pre-release documented on this site.
 
 ```bash
 git clone --depth=1 https://github.com/CompMetEng/RAVEN.git
@@ -58,8 +39,25 @@ git checkout 3.0.0b3
 ```
 
 Afterwards, add the RAVEN folder to the MATLAB path and [verify](#verify).
-:::
-::::
+
+### Full package
+
+The full package `RAVEN-<version>-full.zip` is attached to every release on the [RAVEN releases page](https://github.com/CompMetEng/RAVEN/releases). It holds the RAVEN code, the binaries for Linux, macOS (Apple silicon and Intel) and Windows, and the KEGG data. It suits offline and managed machines, and nothing is downloaded after the extraction.
+
+1. Download `RAVEN-<version>-full.zip` and extract it to any location.
+2. In MATLAB, add the RAVEN folder to the path (`pathtool`) and [verify](#verify).
+
+[Working offline](data-and-binaries.md#working-offline) describes the use on machines without internet.
+
+### Add-Ons manager
+
+The installation runs from within MATLAB and needs no separate download. The installed version is the latest stable release (RAVEN 2.x), which is older than the documented release, as the warning above states.
+
+1. Open the Home tab and select Add-Ons, then Get Add-Ons.
+2. Search for RAVEN Toolbox and select Add, then Add to MATLAB.
+3. [Verify the installation](#verify).
+
+When MATLAB does not load the toolbox after step 2, `matlab.addons.enableAddon("RAVEN")` enables it.
 
 ---
 
@@ -72,7 +70,13 @@ In the MATLAB command window:
 checkRaven
 ```
 
-The first run downloads the minimal set of binaries for the platform, tests them and tests model import and export. A successful run on Linux prints output of this form (the solver section depends on the solvers that are installed and stored, and is shortened):
+The first run downloads the minimal set of binaries for the platform, tests them and tests model import and export. What to look for in the output:
+
+- Lines that end in `Pass` are good.
+- `Not installed` lines for BLAST+, DIAMOND and HMMER are normal when the output is as in the sample below. These tools are only downloaded by `checkRaven(false, 'full')`.
+- The last line, `*** checkRaven complete ***`, also appears when there are warnings, so read the lines above it.
+
+A successful run on Linux prints output of this form (the solver section depends on the solvers that are installed and stored, and is shortened):
 
 ```text
 *** THE RAVEN TOOLBOX ***
@@ -123,81 +127,38 @@ Downloading polytopesampler-v1-linux-x86_64.zip... COMPLETE
 
 1. Run `downloadRavenBinaries` (or `downloadRavenBinaries('full')`) and read the reason that it reports.
 2. Download the asset for the platform from the [toolbox-assets releases](https://github.com/CompMetEng/toolbox-assets/releases) and extract it into `src/external/` of the RAVEN folder, in the folder of the item.
-3. Use the [full package](#install) of a release, which needs no download.
+3. Use the [full package](#full-package) of a release, which needs no download.
 
 MATLAB can report that it could not save the path, which is common on shared or managed installations without write access to the `pathdef.m` of MATLAB. `addRavenToUserPath` then writes a `startup.m` that adds RAVEN to the path on every MATLAB start and leaves the shared path file unchanged. `addRavenToUserPath('overwrite', false)` appends to an existing `startup.m`, which is replaced otherwise.
+
+[If a check fails](index.md#if-a-check-fails) lists more cases.
 
 ---
 
 ## Upgrade
 
-::::{tab-set}
-:::{tab-item} {octicon}`plug;1em` Add-Ons manager
-
-In MATLAB, open Help, then Check for Updates, select Update for RAVEN and run `checkRaven` again.
-:::
-:::{tab-item} {octicon}`download;1em` Release download
-
-MATLAB should be closed, the old RAVEN folder deleted, the new release downloaded and extracted, and `checkRaven` run.
-:::
-:::{tab-item} {octicon}`git-branch;1em` Clone with git
-
-The `3.0.0b3` tag does not move, so a checkout of it has nothing to pull. The development branch is followed with:
-
-```bash
-git checkout develop
-git pull origin develop
-```
-
-`develop` can contain unreleased changes. `checkRaven` should be run afterwards.
-:::
-::::
+| Method | How to upgrade |
+|---|---|
+| Source archive | Close MATLAB, delete the old RAVEN folder, download and extract the new archive, and run `checkRaven` |
+| Git clone | The tag of the documented release does not move, so a checkout of it has nothing to pull. To follow the development branch, run `git checkout develop` and `git pull origin develop`; `develop` can contain unreleased changes. Run `checkRaven` afterwards |
+| Full package | Close MATLAB, delete the old RAVEN folder, extract the new package, and run `checkRaven` |
+| Add-Ons manager | In MATLAB, open Help, then Check for Updates, select Update for RAVEN and run `checkRaven` again |
 
 ---
 
 ## Remove
 
-::::{tab-set}
-:::{tab-item} {octicon}`plug;1em` Add-Ons manager
-
-RAVEN is removed from the list under Add-Ons, then Manage Add-Ons. A following call of `removeRavenFromPath` should report an unrecognised-function error, which confirms that RAVEN is off the path.
-:::
-:::{tab-item} {octicon}`download;1em` Release download
-
-```matlab
-which removeRavenFromPath   % locate the installation
-removeRavenFromPath         % clear RAVEN from the MATLAB path
-```
-
-The RAVEN folder is then deleted from disk.
-:::
-:::{tab-item} {octicon}`git-branch;1em` Clone with git
-
-```matlab
-which removeRavenFromPath   % locate the installation
-removeRavenFromPath         % clear RAVEN from the MATLAB path
-```
-
-The cloned RAVEN folder is then deleted from disk.
-:::
-::::
+| Method | How to remove |
+|---|---|
+| Source archive, git clone and full package | In MATLAB, run `which removeRavenFromPath` to locate the installation and `removeRavenFromPath` to clear RAVEN from the MATLAB path, then delete the RAVEN folder from disk |
+| Add-Ons manager | Remove RAVEN from the list under Add-Ons, then Manage Add-Ons. A following call of `removeRavenFromPath` should report an unrecognised-function error, which confirms that RAVEN is off the path |
 
 ---
 
 (choosing-a-solver-matlab)=
 ## Solver
 
-| Solver | LP | MILP | Licence |
-|---|---|---|---|
-| HiGHS | yes | yes | open source, the default, downloaded by `checkRaven` |
-| Gurobi | yes | yes | free academic licence; used first by `checkRaven` when it works |
-| GLPK | yes | yes (RAVEN warns; slow on large problems) | open source, downloaded when selected |
-| SCIP | yes | yes | open source, downloaded when selected |
-| COBRA Toolbox | yes | depends on the COBRA solver configured | depends on the COBRA solver configured |
-
-`checkRaven` solves a small LP with each solver and stores the first one that works, in the order Gurobi, HiGHS, GLPK, SCIP and the COBRA Toolbox. A solver that was selected earlier stays selected when it still works. GLPK and SCIP are tested only when their interfaces are present or the check is `'full'`. When no solver is stored, the first solve selects HiGHS and downloads it if needed.
-
-The functions that solve MILPs (`getMinimalMedium`, ftINIT and some gap-filling algorithms) run on HiGHS and on Gurobi. They give a warning that recommends another solver when they run on GLPK.
+[Choosing a solver](index.md#choosing-a-solver) holds the rules for the choice and the default. The commands are:
 
 `setRavenSolver` sets the active solver and takes `'highs'`, `'gurobi'`, `'glpk'`, `'scip'` or `'cobra'`. It downloads the interface of HiGHS, GLPK or SCIP with `downloadRavenBinaries` when it is missing:
 
