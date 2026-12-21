@@ -11,10 +11,16 @@
 
 ## Installation
 
-Each tab holds one way to install the documented release. The Add-Ons tab is last because it installs an older version.
+Choose MATLAB or Python, then one way to install the documented release.
+
+::::::{tab-set}
+:::::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+The Add-Ons manager of MATLAB installs RAVEN 2.x, not the documented release. Use one of the other ways below.
 
 ::::{tab-set}
-:::{tab-item} MATLAB (archive)
+:::{tab-item} Archive
 
 Download [the archive of the tag 3.0.0b3](https://github.com/CompMetEng/RAVEN/archive/refs/tags/3.0.0b3.zip) and extract it to any folder. Git is not needed. In MATLAB, run `pathtool`, choose Add Folder, select the RAVEN folder and choose Save. Then run:
 
@@ -24,7 +30,7 @@ checkRaven
 
 The first run downloads the files that RAVEN needs, so it needs internet access. A successful run ends with `*** checkRaven complete ***`. The end line also appears when the run printed warnings, so read the lines above it.
 :::
-:::{tab-item} MATLAB (git)
+:::{tab-item} Git
 
 A plain clone follows the development branch. The commands check out the tag of the documented release:
 
@@ -37,11 +43,21 @@ git checkout 3.0.0b3
 
 Add the RAVEN folder to the MATLAB path and run `checkRaven`.
 :::
-:::{tab-item} MATLAB (full package, offline)
+:::{tab-item} Full package (offline)
 
 The full package `RAVEN-<version>-full.zip` is attached to a release on the [releases page](https://github.com/CompMetEng/RAVEN/releases). It holds the binaries for every platform and the KEGG data, so nothing is downloaded after the extraction. It suits machines without network access. It exists from the release after the documented release. Extract it, add the folder to the MATLAB path and run `checkRaven`. See [Full package](installation/raven.md#full-package).
 :::
-:::{tab-item} Python (pip)
+:::{tab-item} Add-Ons manager
+
+The Add-Ons manager installs RAVEN 2.x, not the documented release. RAVEN 3 is installed from an archive, from git or from the full package. See [Add-Ons manager](installation/raven.md#add-ons-manager).
+:::
+::::
+:::::
+:::::{tab-item} 🐍 Python
+:sync: python
+
+::::{tab-set}
+:::{tab-item} pip
 
 ```bash
 pip install --pre raven-toolbox
@@ -55,7 +71,7 @@ python -c "import raven_toolbox; print(raven_toolbox.__version__)"
 
 The command prints the installed version. PyPI also holds the stable release 0.4.0, which `pip` selects unless `--pre` is given. The option `--pre` selects the newest pre-release, and [Pinned release](installation/python.md#pinned-release) installs a fixed one.
 :::
-:::{tab-item} Python (git)
+:::{tab-item} Git
 
 The commands install the tag of the documented release from a clone:
 
@@ -66,11 +82,9 @@ pip install -e raven-toolbox/
 
 A clone without `--branch` is the development version.
 :::
-:::{tab-item} MATLAB (Add-Ons)
-
-The Add-Ons manager of MATLAB installs RAVEN 2.x, not the documented release. RAVEN 3 is installed from an archive, from git or from the full package. See [Add-Ons manager](installation/raven.md#add-ons-manager).
-:::
 ::::
+:::::
+::::::
 
 [Installation](installation/index.md) lists the requirements, how to choose a solver, how to work offline and what to do when a check fails. [Download data and binaries](installation/data-and-binaries.md) describes the minimal and the full download.
 
