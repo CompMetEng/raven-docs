@@ -110,8 +110,8 @@ fprintf('growth sampled %.2f to %.2f, mean %.2f\n', ...
 ```
 
 ```text
-FRDS2  sampled 19 to 1000
-growth sampled 0.01 to 0.10, mean 0.05
+FRDS2  sampled 4 to 998
+growth sampled 0.01 to 0.11, mean 0.05
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -246,7 +246,7 @@ fprintf('ethanol: free %.2f, growth >= 90%% %.2f\n', ...
 ```
 
 ```text
-ethanol: free 0.80, growth >= 90% 0.04
+ethanol: free 0.77, growth >= 90% 0.04
 ```
 :::
 :::{tab-item} 🐍 Python

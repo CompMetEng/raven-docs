@@ -49,9 +49,9 @@ The two implementations set the solver differently.
 | Aspect | RAVEN | raven-toolbox |
 |---|---|---|
 | Configuration | `setRavenSolver('gurobi')` | `cobra.Configuration().solver = 'gurobi'` |
-| Solvers | GLPK, Gurobi, SCIP and the COBRA Toolbox solvers. `setRavenSolver` downloads the SCIP binary for Windows alone | Any solver that cobrapy supports through optlang |
+| Solvers | HiGHS, GLPK, Gurobi, SCIP and the COBRA Toolbox solvers. `setRavenSolver` downloads the interfaces of HiGHS, GLPK and SCIP when they are missing | Any solver that cobrapy supports through optlang |
 | Free licence | Gurobi (academic) | Gurobi (academic) |
-| Bundled open-source solver | GLPK, bundled with RAVEN | GLPK, installed with cobrapy |
+| Open-source solver without a separate installation | HiGHS, downloaded by `checkRaven` | HiGHS, installed with raven-toolbox |
 
 [Choosing a solver](installation/index.md#choosing-a-solver) gives a recommendation by model size. In the measurements of the parameter-tuning studies, the ftINIT extraction of raven-toolbox returned different reaction sets for different solvers, seeds and thread counts. [Alternative optima of mixed-integer problems](raven3-vs-raven-toolbox/same-function-different-answer.md#alternative-optima-of-mixed-integer-problems) gives the figures. Whether the solutions have equal quality was not measured across solvers.
 

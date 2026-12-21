@@ -134,7 +134,7 @@ print(f"{len(result.added_reactions)} added: "
 
 Both toolboxes return the reaction that was removed, and this identity is the result to report. `fillGaps` also returns the newly connected reactions and the reactions that cannot be connected. Their numbers are not stable, because the problem is a MILP with several equally optimal solutions, and the returned solution can change with the machine or the number of threads. Two CI runs on identical input reported 11 and 9 newly connected reactions.
 
-Both are MILPs. `connect_blocked_reactions` runs on the GLPK that is included with cobrapy. `fillGaps` runs on the GLPK that is included with RAVEN and warns that Gurobi is recommended (`setRavenSolver('gurobi')`).
+Both are MILPs. `connect_blocked_reactions` runs on the GLPK that is included with cobrapy. With GLPK, `fillGaps` warns that Gurobi is recommended (`setRavenSolver('gurobi')`).
 
 `allow_net_production` sets how strict the test is. A reaction can be blocked because a substrate is unavailable or because a product has nowhere to go. With net production allowed, the first case counts. Turning it off asks the harder question and usually adds more reactions.
 :::
@@ -161,8 +161,8 @@ gapFillFastLP: 2 blocked reaction(s) found in draft model.
 
 gapFillFastLP: 1 reaction(s) cannot be rescued by the universal database.
 gapFillFastLP: 1/2 blocked reaction(s) are rescuable; running fast...
-gapFillFastLP: added 5 reaction(s) from universal database.
-5 reactions added
+gapFillFastLP: added 3 reaction(s) from universal database.
+3 reactions added
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -179,7 +179,7 @@ print(f"{len(result.added_reactions)} reactions added")
 1 reactions added
 ```
 
-The two examples add 5 and 1 reactions (MATLAB adds 8 with Gurobi: the LP has alternative optima, and the solver selects one). They apply the same method to different inputs. The MATLAB call first merges the whole template into the draft and renames every identifier that the draft already has, which the rename warning in the MATLAB output lists. Its universal database therefore holds a second copy of the reactions of the draft, and the LP can rescue a blocked reaction through those duplicates. `fill_gaps_fast_lp` matches by identifier and treats the shared reactions as present already, so the missing reaction is the sole candidate. When the template holds reactions that the draft lacks, which is the usual case, the gap between the counts closes.
+The two examples add 3 and 1 reactions (MATLAB adds 8 with Gurobi: the LP has alternative optima, and the solver selects one). They apply the same method to different inputs. The MATLAB call first merges the whole template into the draft and renames every identifier that the draft already has, which the rename warning in the MATLAB output lists. Its universal database therefore holds a second copy of the reactions of the draft, and the LP can rescue a blocked reaction through those duplicates. `fill_gaps_fast_lp` matches by identifier and treats the shared reactions as present already, so the missing reaction is the sole candidate. When the template holds reactions that the draft lacks, which is the usual case, the gap between the counts closes.
 :::
 ::::
 
@@ -244,7 +244,7 @@ fprintf('added: %s\n', strjoin(addedRxns, ', '));
 ```
 
 ```text
-draft growth -0.0000
+draft growth 0.0000
 [Warning: The following reaction IDs in smallYeast are already present in the model and were renamed: Old: acOUT New: acOUT_smallYeast Old: biomassOUT New: biomassOUT_smallYeast Old: co2OUT New: co2OUT_smallYeast Old: ethOUT New: ethOUT_smallYeast Old: glyOUT New: glyOUT_smallYeast Old: glcIN New: glcIN_smallYeast Old: o2IN New: o2IN_smallYeast Old: ethIN New: ethIN_smallYeast Old: PGI New: PGI_smallYeast ...and 43 more]
 
 gapFillMILP: merged model has 52 mets, 105 rxns (52 draft, 52 universal).
