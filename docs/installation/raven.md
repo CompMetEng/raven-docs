@@ -73,7 +73,7 @@ checkRaven
 The first run downloads the minimal set of binaries for the platform, tests them and tests model import and export. What to look for in the output:
 
 - Lines that end in `Pass` are good.
-- `Not installed` lines for BLAST+, DIAMOND and HMMER are normal when the output is as in the sample below. These tools are only downloaded by `checkRaven(false, 'full')`.
+- `Not installed` lines for BLAST+, DIAMOND and HMMER are normal when the output is as in the sample. These tools are only downloaded by `checkRaven(false, 'full')`.
 - The last line, `*** checkRaven complete ***`, also appears when there are warnings, so read the lines above it.
 
 A successful run on Linux prints output of this form (the solver section depends on the solvers that are installed and stored, and is shortened):

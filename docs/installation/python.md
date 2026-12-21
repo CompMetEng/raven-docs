@@ -58,7 +58,7 @@ print(raven_toolbox.__version__)
 
 The import package is `raven_toolbox` with an underscore, and the PyPI distribution is `raven-toolbox` with a hyphen.
 
-Python has no counterpart of `checkRaven`. No command tests the solver, the binaries or the downloads in advance, and a missing tool shows when a function first needs it. Two commands are a cheap check:
+Python has no counterpart of `checkRaven`. No command tests the solver, the binaries or the downloads in advance, and a missing tool shows when a function first needs it. Two commands give partial information:
 
 ```bash
 raven-toolbox-binaries --list    # prints the platform and the sets of tools that have a bundle
@@ -90,7 +90,7 @@ python -c "import highspy"       # fails when the HiGHS solver is not installed
 
 ## Solver
 
-[Choosing a solver](index.md#choosing-a-solver) holds the rules for the choice and the default. raven-toolbox uses the solver interface of cobrapy. The solver of the models that are created afterwards is set with:
+[Choosing a solver](index.md#choosing-a-solver) holds the rules for the choice and the default. raven-toolbox uses the solver interface of cobrapy, which solves through optlang, so any installed solver that optlang supports can be named. The solver of the models that are created afterwards is set with:
 
 ```python
 import cobra
