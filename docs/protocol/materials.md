@@ -14,7 +14,7 @@ The protocol runs in MATLAB, together with software to reconstruct and analyse G
 
 - RAVEN drives the reconstruction.
 - libSBML imports and exports the community-standard SBML (`.xml`) format.
-- Simulation needs a linear-programming solver. The protocol uses Gurobi (free academic licence). RAVEN also runs on the open-source GLPK solver that it bundles.
+- Simulation needs a linear-programming solver. The protocol uses Gurobi (free academic licence). RAVEN 3 also runs on the open-source HiGHS solver, which `checkRaven` downloads ([Choosing a solver](../installation/index.md#choosing-a-solver)).
 
 [Installation](../installation/raven.md) describes the complete setup.
 
@@ -48,7 +48,7 @@ Known metabolic behaviour of the target organism improves the quality of the mod
 
 ## Installing RAVEN
 
-After obtaining the software and files, install RAVEN ([Installing RAVEN](../installation/raven.md)). `pathtool` adds the RAVEN folder to the MATLAB path, and RAVEN bundles libSBML. Gurobi is added to the path by its own MATLAB integration ([RAVEN (MATLAB)](../installation/raven.md#solver)), and verify the installation with:
+After obtaining the software and files, install RAVEN ([Installing RAVEN](../installation/raven.md)). `pathtool` adds the RAVEN folder to the MATLAB path, and `checkRaven` downloads libSBML. Gurobi is added to the path by its own MATLAB integration ([RAVEN (MATLAB)](../installation/raven.md#solver)), and verify the installation with:
 
 ```matlab
 checkRaven
