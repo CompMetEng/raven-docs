@@ -1,6 +1,6 @@
 # Download data and binaries
 
-Neither toolbox includes the large files that it needs. The KEGG reference data, the libraries of profile hidden Markov models (HMMs) and the executables of BLAST+, DIAMOND and HMMER are fetched on first use from a shared, checksummed release and cached locally. The sections below describe what is fetched, where it is kept and how each step is overridden.
+Neither toolbox includes the large files that it needs. The solver interfaces, libSBML, the polytope sampler, the KEGG reference data, the libraries of profile hidden Markov models (HMMs) and the executables of BLAST+, DIAMOND and HMMER are fetched from a shared, checksummed release and stored locally. The sections below describe what is fetched, where it is kept and how each step is overridden.
 
 Both toolboxes read from the same [`toolbox-assets`](https://github.com/CompMetEng/toolbox-assets) repository, so RAVEN and raven-toolbox download the same files.
 
@@ -15,7 +15,15 @@ Both toolboxes read from the same [`toolbox-assets`](https://github.com/CompMetE
 | DIAMOND | 3 to 9 MB per platform | the faster homology method |
 | HMMER (`hmmsearch`) | 0.2 to 1.8 MB per platform | searching the KEGG HMM library |
 
-Nothing is downloaded until a function needs it. Loading, editing, simulating and comparing models need none of these files.
+In MATLAB, three sets exist:
+
+| Set | Content | How to get it |
+|---|---|---|
+| Minimal | HiGHS, libSBML and the polytope sampler, for the platform of MATLAB | `checkRaven`, or `downloadRavenBinaries` |
+| Full | The minimal set, the GLPK and SCIP interfaces, the OpenMP build of the polytope sampler (Linux), BLAST+, DIAMOND, HMMER and the KEGG data, for the platform of MATLAB | `checkRaven(false, 'full')`, or `downloadRavenBinaries('full')` |
+| Full package | Everything above for every platform, in one ZIP file | `RAVEN-<version>-full.zip` of a release |
+
+An item that has no build for the platform is left out of the full set without an error. In raven-toolbox nothing is downloaded until a function needs it.
 
 ## Cache locations
 
@@ -49,7 +57,7 @@ The path `~/.cache` is used literally on every platform. The platform convention
 
 The version is part of the path, so two KEGG releases coexist. A pinned run fetches the pinned release when the cache lacks it.
 
-In MATLAB the KEGG artefacts go to the directory `dataDir`, which `getKEGGModelForOrganism` requires as an argument. The executables are stored in `src/external/<tool>` (`blast+`, `diamond`, `hmmer`) in the RAVEN installation directory on every platform.
+In MATLAB the files are stored in `src/external/<item>` of the RAVEN installation, each item in its own folder (`highs`, `libSBML`, `PolytopeSampler`, `blast+`, `diamond`, `hmmer`). When that folder cannot be written, for example in a read-only installation, the files go to a folder of the MATLAB preferences that belongs to the RAVEN version, or to the temporary folder, and the folder is added to the MATLAB path. The MATLAB preference `RAVEN/binaryDir` replaces `src/external` when it is set. The KEGG data of the full set is stored in `src/reconstruction/kegg`, and `getKEGGModelForOrganism` also accepts another `dataDir`.
 
 ## Tool resolution
 
@@ -74,10 +82,14 @@ A download on first use takes place inside the first run. Both toolboxes can fet
 :sync: matlab
 
 ```matlab
-downloadRavenBinaries
+checkRaven                          % minimal set, then tests
+checkRaven(false, 'full')           % full set for this platform
+downloadRavenBinaries               % minimal set
+downloadRavenBinaries('full')       % full set
+downloadRavenBinaries({'blast+', 'diamond'})
 ```
 
-`downloadRavenBinaries` fetches the executables that RAVEN needs into the `src/external/` directory of the RAVEN installation. The KEGG artefacts are fetched separately by the first call of `getKEGGModelForOrganism`, into the `dataDir` given there.
+`downloadRavenBinaries` takes `'default'`, `'full'` or a list of `'highs'`, `'glpk'`, `'scip'`, `'libsbml'`, `'polytope'`, `'polytope-openmp'`, `'kegg'`, `'blast+'`, `'diamond'` and `'hmmer'`. It skips files that are present, checks every download against the checksum in the manifest of toolbox-assets, and returns one entry per item with the folder and the reason when an item failed. It gives a warning and no error for a failed item, and a name-value argument turns the failure into an error. `checkRaven` reports each step and tests what it downloaded. When a download fails, `checkRaven` gives a warning with three remedies: run `downloadRavenBinaries` and read the reason, download the asset for the platform from the [toolbox-assets releases](https://github.com/CompMetEng/toolbox-assets/releases) into `src/external/<item>`, or use the full package of a release.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -102,7 +114,7 @@ For data artefacts, an explicit directory replaces the cache. `get_kegg_model_fo
 
 ## Platform support
 
-Every tool is invoked as a subprocess, so the availability of a native build for the platform determines the support. The bundles in `toolbox-assets` are built for Linux on x86-64, macOS on Apple silicon (arm64) and Windows on x86-64. Intel Macs and Linux on arm64 have no bundle, and the table applies to the three bundle platforms.
+Every tool is invoked as a subprocess, so the availability of a native build for the platform determines the support. The bundles in `toolbox-assets` are built for Linux on x86-64, macOS on Apple silicon (arm64) and Windows on x86-64. macOS on Intel (x86-64) has bundles of BLAST+, DIAMOND and HMMER; the BLAST+ build needs macOS 14 or later, and the DIAMOND and HMMER builds macOS 13.4 or later. Linux on arm64 has no bundle. The table applies to Linux, macOS on Apple silicon and Windows.
 
 | Tool | Linux | macOS | Windows |
 |---|---|---|---|

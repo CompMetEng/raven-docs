@@ -20,7 +20,11 @@ The clone is the development version. The [tags page](https://github.com/CompMet
 git clone --depth=1 https://github.com/CompMetEng/RAVEN.git
 ```
 
-Add the folder to the MATLAB path and run `checkRaven`, which reports whether the installation and the solver work.
+Add the folder to the MATLAB path and run `checkRaven`. It downloads the minimal set of binaries for the platform (the HiGHS solver, libSBML and the polytope sampler), tests them and reports whether the installation works. `checkRaven(false, 'full')` downloads every binary for the platform, including BLAST+, DIAMOND, HMMER and the KEGG data.
+:::
+:::{tab-item} MATLAB (full package)
+
+The full package of a release is a ZIP file that holds the binaries for every platform and the KEGG data, so RAVEN needs no download afterwards. It suits machines without network access. Extract it, add the folder to the MATLAB path and run `checkRaven`. See [RAVEN (MATLAB)](installation/raven.md#install).
 :::
 :::{tab-item} MATLAB (Add-Ons)
 
@@ -45,7 +49,7 @@ pip install -e raven-toolbox/
 :::
 ::::
 
-[Installation](installation/index.md) lists the requirements, the solvers and how to verify an installation.
+[Installation](installation/index.md) lists the requirements, the solvers and how to verify an installation. [Download data and binaries](installation/data-and-binaries.md) describes the minimal and the full download.
 
 ## Key features
 
