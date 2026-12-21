@@ -108,7 +108,20 @@ The command skips anything that is on the `PATH` already, verifies every downloa
 
 ## Working offline
 
+[Offline and managed machines](index.md#offline-and-managed-machines) gives the order of the steps for each situation. Each step was verified on its own, and no complete recipe from start to finish was tested.
+
+### MATLAB
+
+- The full package `RAVEN-<version>-full.zip` of a release holds the binaries for every platform and the KEGG data. After the extraction RAVEN downloads nothing. The full package exists from the release after the documented release.
+- Alternatively, run `checkRaven(false, 'full')` on a connected machine and copy the whole RAVEN folder to the machine without internet. The binaries are in `src/external` and the KEGG data in `src/reconstruction/kegg` of that folder.
+- When the folder is read-only, the files go to the fallback folder described under [Cache locations](#cache-locations), or to the folder that the preference `RAVEN/binaryDir` names. MATLAB stores its preferences in the home folder of the user, so the fallback folder, `RAVEN/binaryDir` and the stored solver belong to that user.
+- On compute nodes, prepare the folder on a connected login node that the nodes can read, and add it to the MATLAB path in the job. A job that runs with another home folder sets `RAVEN/binaryDir` and the solver itself.
+
+### Python
+
 `RAVEN_PYTHON_AUTOFETCH` set to `0`, `false`, `no` or `off` stops raven-toolbox from reaching the network. Resolution then stops at the `PATH` and raises an error that names the missing tool, without downloading it. The explicit command `raven-toolbox-binaries` fetches when it is run. An air-gapped setup fetches once on a connected machine, copies the cache and sets the variable.
+
+On compute nodes, the order is: on a connected login node, set `XDG_CACHE_HOME` to a folder that the nodes can read and run `raven-toolbox-binaries --set runtime`; in the job, set the same `XDG_CACHE_HOME` and `RAVEN_PYTHON_AUTOFETCH=0`. KEGG data is fetched on first use into the same cache, and no command that fetches it ahead was verified. Installing the package and its dependencies without network access is not covered here.
 
 For data artefacts, an explicit directory replaces the cache. `get_kegg_model_for_organism_from_artefacts` and the related functions take an `artefact_dir=` argument, and `dataDir` of MATLAB is explicit already.
 

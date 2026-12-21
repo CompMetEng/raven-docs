@@ -4,9 +4,13 @@ raven-toolbox is the Python implementation of RAVEN, built on [cobrapy](https://
 
 ## Requirements
 
-- Python 3.11 or later.
-- cobrapy, which is installed as a dependency.
-- A solver. GLPK, which is bundled with cobrapy, works for small and medium models, and [Gurobi](https://www.gurobi.com/) is recommended for genome-scale work ([Choosing a solver](index.md#choosing-a-solver)).
+raven-toolbox needs Python 3.11 or later and installs cobrapy and `highspy` as dependencies. [Requirements](index.md#requirements) lists the requirements of both toolboxes.
+
+---
+
+## Install
+
+The documented release is a pre-release. PyPI also holds the stable release 0.4.0, and `pip` selects that release unless `--pre` is given.
 
 A virtual environment is recommended. It is created and activated with:
 
@@ -17,20 +21,23 @@ source .venv/bin/activate      # Windows: .venv\Scripts\activate
 
 raven-toolbox fetches KEGG data and the reconstruction binaries (BLAST+, DIAMOND and HMMER) on first use. [Download data and binaries](data-and-binaries.md) describes how to prepare a machine without network access in advance.
 
----
-
-## Install
-
-The release documented on this site, 3.0.0b3, is a pre-release. PyPI also holds the stable release 0.4.0, and `pip` selects that release unless `--pre` is given.
-
-::::{tab-set}
-:::{tab-item} {octicon}`package;1em` From PyPI
+### From PyPI
 
 ```bash
 pip install --pre raven-toolbox
 ```
-:::
-:::{tab-item} {octicon}`git-branch;1em` From source
+
+The option `--pre` selects the newest pre-release. A pre-release newer than the documented one can exist.
+
+### Pinned release
+
+```bash
+pip install --pre "raven-toolbox==3.0.0b3"
+```
+
+`pip` pins the package and not its dependencies, which can differ between two installs.
+
+### From source
 
 The source installation provides the latest unreleased code and is the route for contributors:
 
@@ -39,8 +46,6 @@ git clone https://github.com/CompMetEng/raven-toolbox.git
 cd raven-toolbox
 pip install -e .
 ```
-:::
-::::
 
 ---
 
@@ -53,40 +58,49 @@ print(raven_toolbox.__version__)
 
 The import package is `raven_toolbox` with an underscore, and the PyPI distribution is `raven-toolbox` with a hyphen.
 
+Python has no counterpart of `checkRaven`. No command tests the solver, the binaries or the downloads in advance, and a missing tool shows when a function first needs it. Two commands give partial information:
+
+```bash
+raven-toolbox-binaries --list    # prints the platform and the sets of tools that have a bundle
+python -c "import highspy"       # fails when the HiGHS solver is not installed
+```
+
+[If a check fails](index.md#if-a-check-fails) lists the cases.
+
 ---
 
 ## Upgrade
 
-::::{tab-set}
-:::{tab-item} {octicon}`package;1em` From PyPI
-
-```bash
-pip install --pre --upgrade raven-toolbox
-```
-:::
-:::{tab-item} {octicon}`git-branch;1em` From source
-
-```bash
-git pull origin develop
-```
-:::
-::::
+| Method | How to upgrade |
+|---|---|
+| From PyPI | `pip install --pre --upgrade raven-toolbox` |
+| Pinned release | Install the new version with `pip install --pre "raven-toolbox==<version>"` |
+| From source | `git pull origin develop` in the clone |
 
 ---
 
 ## Remove
 
-```bash
-pip uninstall raven-toolbox
-```
+| Method | How to remove |
+|---|---|
+| From PyPI and pinned release | `pip uninstall raven-toolbox` |
+| From source | `pip uninstall raven-toolbox`, then delete the clone |
 
 ---
 
 ## Solver
 
-raven-toolbox uses the solver interface of cobrapy:
+[Choosing a solver](index.md#choosing-a-solver) holds the rules for the choice and the default. raven-toolbox uses the solver interface of cobrapy, which solves through optlang, so any installed solver that optlang supports can be named. The solver of the models that are created afterwards is set with:
 
 ```python
 import cobra
-cobra.Configuration().solver = "gurobi"   # or "glpk"
+cobra.Configuration().solver = "gurobi"
 ```
+
+The environment variable `RAVEN_PYTHON_SOLVER` names the solver that raven-toolbox uses in place of the default, for example `RAVEN_PYTHON_SOLVER=highs`. A model that exists already keeps its solver. The MILP functions take a `backend` argument.
+
+---
+
+## Getting help
+
+Installation problems are reported as an issue on [GitHub](https://github.com/CompMetEng/raven-toolbox/issues).

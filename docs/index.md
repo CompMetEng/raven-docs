@@ -11,45 +11,80 @@
 
 ## Installation
 
-::::{tab-set}
-:::{tab-item} MATLAB (git)
+Choose MATLAB or Python, then one way to install the documented release.
 
-The clone is the development version. The [tags page](https://github.com/CompMetEng/RAVEN/tags) lists the releases.
+::::::{tab-set}
+:::::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+::::{tab-set}
+:::{tab-item} Add-Ons manager
+
+The Add-Ons manager installs RAVEN 2.x until RAVEN 3.0 is published there, so it does not install the documented release. The documented release is installed from the archive, from git or from the full package. See [Add-Ons manager](installation/raven.md#add-ons-manager).
+:::
+:::{tab-item} Archive
+
+Download [the archive of the tag 3.0.0b3](https://github.com/CompMetEng/RAVEN/archive/refs/tags/3.0.0b3.zip) and extract it to any folder. Git is not needed. In MATLAB, run `pathtool`, choose Add Folder, select the RAVEN folder and choose Save. Then run:
+
+```matlab
+checkRaven
+```
+
+The first run downloads the files that RAVEN needs, so it needs internet access. A successful run ends with `*** checkRaven complete ***`. The end line also appears when the run printed warnings, so read the lines above it.
+:::
+:::{tab-item} Git
+
+A plain clone follows the development branch. The commands check out the tag of the documented release:
 
 ```bash
 git clone --depth=1 https://github.com/CompMetEng/RAVEN.git
+cd RAVEN
+git fetch --depth=1 origin tag 3.0.0b3
+git checkout 3.0.0b3
 ```
 
-Add the folder to the MATLAB path and run `checkRaven`. It downloads the minimal set of binaries for the platform (the HiGHS solver, libSBML and the polytope sampler), tests them and reports whether the installation works. `checkRaven(false, 'full')` downloads every binary for the platform, including BLAST+, DIAMOND, HMMER and the KEGG data.
+Add the RAVEN folder to the MATLAB path and run `checkRaven`.
 :::
-:::{tab-item} MATLAB (full package)
+:::{tab-item} Full package (offline)
 
-The full package of a release is a ZIP file that holds the binaries for every platform and the KEGG data, so RAVEN needs no download afterwards. It suits machines without network access. Extract it, add the folder to the MATLAB path and run `checkRaven`. See [RAVEN (MATLAB)](installation/raven.md#install).
+The full package `RAVEN-<version>-full.zip` is attached to a release on the [releases page](https://github.com/CompMetEng/RAVEN/releases). It holds the binaries for every platform and the KEGG data, so nothing is downloaded after the extraction. It suits machines without network access. It exists from the release after the documented release. Extract it, add the folder to the MATLAB path and run `checkRaven`. See [Full package](installation/raven.md#full-package).
 :::
-:::{tab-item} MATLAB (Add-Ons)
+::::
+:::::
+:::::{tab-item} 🐍 Python
+:sync: python
 
-The Add-Ons manager installs the latest stable release, RAVEN 2.x. RAVEN 3 is installed from git or from a source archive; see [RAVEN (MATLAB)](installation/raven.md).
-:::
-:::{tab-item} Python (pip)
+::::{tab-set}
+:::{tab-item} pip
 
 ```bash
 pip install --pre raven-toolbox
 ```
 
-PyPI also holds the stable release 0.4.0, which `pip` selects unless `--pre` is given. The option `--pre` selects the pre-release that this site documents.
-:::
-:::{tab-item} Python (git)
-
-The clone is the development version. The [tags page](https://github.com/CompMetEng/raven-toolbox/tags) lists the releases.
+Then check the installation:
 
 ```bash
-git clone --depth=1 https://github.com/CompMetEng/raven-toolbox.git
+python -c "import raven_toolbox; print(raven_toolbox.__version__)"
+```
+
+The command prints the installed version. PyPI also holds the stable release 0.4.0, which `pip` selects unless `--pre` is given. The option `--pre` selects the newest pre-release, and [Pinned release](installation/python.md#pinned-release) installs a fixed one.
+:::
+:::{tab-item} Git
+
+The commands install the tag of the documented release from a clone:
+
+```bash
+git clone --depth=1 --branch v3.0.0b3 https://github.com/CompMetEng/raven-toolbox.git
 pip install -e raven-toolbox/
 ```
+
+A clone without `--branch` is the development version.
 :::
 ::::
+:::::
+::::::
 
-[Installation](installation/index.md) lists the requirements, the solvers and how to verify an installation. [Download data and binaries](installation/data-and-binaries.md) describes the minimal and the full download.
+[Installation](installation/index.md) lists the requirements, how to choose a solver, how to work offline and what to do when a check fails. [Download data and binaries](installation/data-and-binaries.md) describes the minimal and the full download.
 
 ## Key features
 

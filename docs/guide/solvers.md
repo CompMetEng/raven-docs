@@ -82,7 +82,7 @@ cobrapy has two levels. `Configuration()` holds the default for models created a
 
 ## Changing the solver
 
-RAVEN (MATLAB) uses HiGHS by default, which solves LPs and MILPs and is downloaded by `checkRaven`. cobrapy includes GLPK, which also solves LPs and MILPs. Either runs every example on this site except the quadratic MOMA. RAVEN warns when it sends a MILP to GLPK and recommends HiGHS or Gurobi. GLPK solves problems of the size of these examples, but gap-filling and ftINIT on a genome-scale model take much longer than with Gurobi, which is free for academic use. A QP needs a solver that supports QPs, such as Gurobi or CPLEX. RAVEN has no function that solves a QP.
+[Choosing a solver](../installation/index.md#choosing-a-solver) gives the rules for the choice and the default. HiGHS or GLPK runs every example on this site except the quadratic MOMA. A QP needs a solver that supports QPs, such as Gurobi or CPLEX. RAVEN has no function that solves a QP.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -267,4 +267,4 @@ An infeasible model is over-constrained, and no solution satisfies the constrain
 
 - [Simulating growth with FBA](fba.md): the solve.
 - [Growth media and conditions](media.md): the constraints that determine whether a problem is feasible.
-- [Installation](../installation/index.md): installation and test of a solver.
+- [Choosing a solver](../installation/index.md#choosing-a-solver): the rules for the choice and the default.
