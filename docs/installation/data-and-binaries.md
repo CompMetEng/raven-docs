@@ -108,7 +108,7 @@ The command skips anything that is on the `PATH` already, verifies every downloa
 
 ## Working offline
 
-The text below covers offline use of both toolboxes. [Offline and managed machines](index.md#offline-and-managed-machines) gives the order of the steps for each situation. Each step was verified on its own, and no complete recipe from start to finish was tested.
+[Offline and managed machines](index.md#offline-and-managed-machines) gives the order of the steps for each situation. Each step was verified on its own, and no complete recipe from start to finish was tested.
 
 ### MATLAB
 

@@ -4,9 +4,9 @@ RAVEN runs in MATLAB (the RAVEN toolbox) and in Python (the package raven-toolbo
 
 ## Start here
 
-| Your situation | Go to |
+| Situation | Go to |
 |---|---|
-| I use MATLAB and install for the first time, with internet | [First time in MATLAB](#first-time-in-matlab), four steps below |
+| I use MATLAB and install for the first time, with internet | [First time in MATLAB](#first-time-in-matlab), four steps |
 | I use Python, with internet | [Install](python.md#install), then [verify](python.md#verify) |
 | The machine has no internet, the folder is read-only, or the version must not change | [Offline and managed machines](#offline-and-managed-machines) |
 | `checkRaven` printed warnings, or a Python tool is missing | [If a check fails](#if-a-check-fails) |
@@ -15,7 +15,7 @@ RAVEN runs in MATLAB (the RAVEN toolbox) and in Python (the package raven-toolbo
 
 ## First time in MATLAB
 
-You need MATLAB and internet access. Git is not needed. The Add-Ons manager of MATLAB installs RAVEN 2.x, so do not use it for the documented release.
+The steps need MATLAB and internet access. Git is not needed. The Add-Ons manager of MATLAB installs RAVEN 2.x, so do not use it for the documented release.
 
 1. Download [the archive of the documented release](https://github.com/CompMetEng/RAVEN/archive/refs/tags/3.0.0b3.zip) and extract it to any folder.
 2. In MATLAB, type `pathtool` in the command window. In the dialog, choose Add Folder, select the RAVEN folder and choose Save.
@@ -26,7 +26,7 @@ Other ways to install are on [RAVEN (MATLAB)](raven.md#install).
 
 ## Requirements
 
-| | RAVEN (MATLAB) | raven-toolbox (Python) |
+| Requirement | RAVEN (MATLAB) | raven-toolbox (Python) |
 |---|---|---|
 | Runtime | MATLAB, no extra MathWorks toolboxes ([details](raven.md#requirements)) | Python 3.11 or later, in a virtual environment ([details](python.md#requirements)) |
 | Solver | HiGHS, downloaded by `checkRaven`; Gurobi is optional | HiGHS, installed with the package; Gurobi is optional |
@@ -43,11 +43,12 @@ Other ways to install are on [RAVEN (MATLAB)](raven.md#install).
 | GLPK | Open source | Small models; MILP on a large model is slow and warns in MATLAB (`RAVEN:glpkMILP`) |
 | SCIP | Open source | MILP in MATLAB |
 | COBRA Toolbox | Depends on its solver | MATLAB only; RAVEN solves with the solver that the COBRA Toolbox has configured |
+| Other optlang solvers | Depends on the solver | Python only; any solver for which optlang has an interface and that is installed |
 
-| | MATLAB | Python |
+| Topic | MATLAB | Python |
 |---|---|---|
 | Default | `checkRaven` tests Gurobi, HiGHS, GLPK, SCIP and the COBRA Toolbox in that order and stores the first that works. A solve with no stored solver uses HiGHS | Gurobi when it is installed and licensed, otherwise HiGHS (`highspy` is installed with the package) |
-| Change it | `setRavenSolver`; a solver that was chosen earlier stays while it works | `RAVEN_PYTHON_SOLVER` or `cobra.Configuration().solver` |
+| Change it | `setRavenSolver`; a solver that was chosen earlier stays while it works | `RAVEN_PYTHON_SOLVER` or `cobra.Configuration().solver`, with the name that cobrapy uses for the solver. raven-toolbox solves through cobrapy and optlang, so any installed solver that optlang supports can be selected |
 | MILP functions | `getMinimalMedium`, ftINIT and some gap-filling run on HiGHS and Gurobi, and warn on GLPK | They take a `backend` argument |
 | Commands | [RAVEN (MATLAB)](raven.md#solver) | [raven-toolbox (Python)](python.md#solver) |
 
@@ -55,7 +56,7 @@ Other ways to install are on [RAVEN (MATLAB)](raven.md#install).
 
 ## Offline and managed machines
 
-[Working offline](data-and-binaries.md#working-offline) holds the one full text for both toolboxes. The subsections below give the order of the steps for each situation. Each step was verified on its own, and no complete recipe from start to finish was tested.
+[Working offline](data-and-binaries.md#working-offline) holds the one full text for both toolboxes. Each step of the subsections was verified on its own, and no complete recipe from start to finish was tested.
 
 ### Without internet
 

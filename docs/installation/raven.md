@@ -51,7 +51,7 @@ The full package `RAVEN-<version>-full.zip` is attached to every release on the 
 
 ### Add-Ons manager
 
-The installation runs from within MATLAB and needs no separate download. The installed version is the latest stable release (RAVEN 2.x), which is older than the documented release, as the warning above states.
+The installation runs from within MATLAB and needs no separate download. The installed version is the latest stable release (RAVEN 2.x), which is older than the documented release.
 
 1. Open the Home tab and select Add-Ons, then Get Add-Ons.
 2. Search for RAVEN Toolbox and select Add, then Add to MATLAB.

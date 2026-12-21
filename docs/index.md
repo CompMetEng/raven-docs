@@ -17,9 +17,11 @@ Choose MATLAB or Python, then one way to install the documented release.
 :::::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
 
-The Add-Ons manager of MATLAB installs RAVEN 2.x, not the documented release. Use one of the other ways below.
-
 ::::{tab-set}
+:::{tab-item} Add-Ons manager
+
+The Add-Ons manager installs RAVEN 2.x until RAVEN 3.0 is published there, so it does not install the documented release. The documented release is installed from the archive, from git or from the full package. See [Add-Ons manager](installation/raven.md#add-ons-manager).
+:::
 :::{tab-item} Archive
 
 Download [the archive of the tag 3.0.0b3](https://github.com/CompMetEng/RAVEN/archive/refs/tags/3.0.0b3.zip) and extract it to any folder. Git is not needed. In MATLAB, run `pathtool`, choose Add Folder, select the RAVEN folder and choose Save. Then run:
@@ -46,10 +48,6 @@ Add the RAVEN folder to the MATLAB path and run `checkRaven`.
 :::{tab-item} Full package (offline)
 
 The full package `RAVEN-<version>-full.zip` is attached to a release on the [releases page](https://github.com/CompMetEng/RAVEN/releases). It holds the binaries for every platform and the KEGG data, so nothing is downloaded after the extraction. It suits machines without network access. It exists from the release after the documented release. Extract it, add the folder to the MATLAB path and run `checkRaven`. See [Full package](installation/raven.md#full-package).
-:::
-:::{tab-item} Add-Ons manager
-
-The Add-Ons manager installs RAVEN 2.x, not the documented release. RAVEN 3 is installed from an archive, from git or from the full package. See [Add-Ons manager](installation/raven.md#add-ons-manager).
 :::
 ::::
 :::::
