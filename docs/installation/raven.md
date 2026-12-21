@@ -5,8 +5,8 @@ The RAVEN Toolbox runs in MATLAB and works independently. It does not require th
 ## Requirements
 
 - MATLAB. No minimum release is stated, and the code has no check that rejects an older release. `readYAMLmodel` has a fallback for releases before R2020b, `parseTaskList` calls `readcell` (R2019a) for Excel task lists, and `addIdentifierPrefix` calls `regexpPattern` (R2020b). Continuous integration tests R2024b, and older releases are not tested. No additional MathWorks toolboxes are required.
-- A linear-programming solver: [Gurobi](https://www.gurobi.com/) (free academic licence, recommended) or GLPK, which is bundled with RAVEN and needs no separate installation. See [Solver](#solver).
-- RAVEN bundles `libSBML` and the GLPK mex files for Windows, macOS and Linux. `BLAST+`, `DIAMOND` and `HMMER` are not bundled. RAVEN fetches the build for the platform on first use, so the reconstruction functions need internet access the first time they run. `downloadRavenBinaries` fetches them in advance. [Download data and binaries](data-and-binaries.md) lists the full set, the cache location and the preparation of an offline machine.
+- A linear-programming solver. HiGHS is the default and is downloaded by `checkRaven`. [Gurobi](https://www.gurobi.com/) (free academic licence) is used first when it works. See [Solver](#solver).
+- RAVEN does not include compiled files. `checkRaven` downloads the minimal set for the platform it runs on (HiGHS, libSBML and the polytope sampler), so the first run needs internet access. `checkRaven(false, 'full')` downloads everything for the platform, and the full package of a release holds everything for every platform for a machine without network access. [Download data and binaries](data-and-binaries.md) lists the sets, the locations and the offline preparation.
 
 ---
 
@@ -17,6 +17,8 @@ The RAVEN Toolbox runs in MATLAB and works independently. It does not require th
 
 This site documents RAVEN 3.0.0b3, a pre-release. The Add-Ons manager and the normal releases page of the release download offer the latest stable release (RAVEN 2.x), so neither installs 3.0.0b3. The Clone with git tab or the archive link of the Release download tab installs it.
 :::
+
+The release that follows 3.0.0b3 adds the download of binaries by `checkRaven`, its `'full'` option and the full package. 3.0.0b3 itself downloads the binaries it needs on first use.
 
 ::::{tab-set}
 :::{tab-item} {octicon}`plug;1em` Add-Ons manager
@@ -36,6 +38,13 @@ This method suits offline and managed environments. The [RAVEN releases page](ht
 1. Download [the 3.0.0b3 archive](https://github.com/CompMetEng/RAVEN/archive/refs/tags/3.0.0b3.zip), which works without git.
 2. Extract it to any location.
 3. In MATLAB, add the RAVEN folder to the path (`pathtool`) and [verify](#verify).
+:::
+:::{tab-item} {octicon}`archive;1em` Full package
+
+The full package `RAVEN-<version>-full.zip` is attached to every release on the [RAVEN releases page](https://github.com/CompMetEng/RAVEN/releases). It holds the RAVEN code, the binaries for Linux, macOS (Apple silicon and Intel) and Windows, and the KEGG data. It suits offline and managed machines, and nothing is downloaded after the extraction.
+
+1. Download `RAVEN-<version>-full.zip` and extract it to any location.
+2. In MATLAB, add the RAVEN folder to the path (`pathtool`) and [verify](#verify).
 :::
 :::{tab-item} {octicon}`git-branch;1em` Clone with git
 
@@ -63,42 +72,58 @@ In the MATLAB command window:
 checkRaven
 ```
 
-A successful run prints output of this form:
+The first run downloads the minimal set of binaries for the platform, tests them and tests model import and export. A successful run on Linux prints output of this form (the solver section depends on the solvers that are installed and stored, and is shortened):
 
 ```text
 *** THE RAVEN TOOLBOX ***
-
  > Installation type                    Advanced (via git)
  > Checking RAVEN release               3.0.0b3
- > Checking MATLAB release              R2024b
+ > Checking MATLAB release              2023a
+ > Checking system architecture         glnxa64
  > Set RAVEN in MATLAB path             Pass
  > Save MATLAB path                     Pass
-
+=== Binaries ===
+ > Downloading the default binaries for glnxa64 (those that are missing)
+   Run checkRaven(false,'full') to get all binaries
+Downloading highsmex-1.15.1-linux-x86_64.zip... COMPLETE
+Downloading libsbmlmex-5.22.0-linux-x86_64.zip... COMPLETE
+Downloading polytopesampler-v1-linux-x86_64.zip... COMPLETE
+   > highs                              Pass (src/external/highs)
+   > libsbml                            Pass (src/external/libSBML)
+   > polytope                           Pass (src/external/PolytopeSampler/resources/bin/serial)
+ > Testing the binaries
+   > HiGHS (callhighs)                  Pass
+   > Polytope sampler (sampleCRHMC)     Pass
 === Model import and export ===
- > Checking libSBML version             5.20.0
+ > Checking libSBML version             5.22.0
  > Checking model import and export
-   > Import SBML format                Pass
-   > Export SBML format                Pass
-   > Import YAML format                Pass
-   > Export YAML format                Pass
-   > Export Excel format               Pass
-
+   > Import SBML format                 Pass
+   > Export SBML format                 Pass
+   > Import YAML format                 Pass
+   > Export YAML format                 Pass
+   > Export Excel format                Pass
 === Model solvers ===
  > Checking for LP solvers
-   > glpk                               Pass
-   > gurobi                             Pass
- > Set RAVEN solver                     gurobi
-
-=== Essential binary executables ===
- > Checking BLAST+                      Pass
- > Checking DIAMOND                     Pass
- > Checking HMMER                       Pass
-
+   > gurobi                             Not installed
+   > highs                              Pass
+   ...
+=== Homology search executables ===
+ > Checking BLAST+                      Not installed
+   This is needed to run getBlast(); run checkRaven(false,'full') to download it
+ > Checking DIAMOND                     Not installed
+   This is needed to run getDiamond(); run checkRaven(false,'full') to download it
+ > Checking HMMER                       Not installed
+   This is needed to run getKEGGModelFromHomology() with a FASTA file as input; run checkRaven(false,'full') to download it
 === Compatibility ===
- > Checking function uniqueness
-
+ > Checking function uniqueness         Pass
 *** checkRaven complete ***
 ```
+
+`checkRaven(false, 'full')` downloads every binary for the platform, and `checkRaven(false, 'none')` neither downloads nor tests binaries. `checkRaven` never stops with an error because of a binary. A binary that cannot be downloaded or does not work gives a warning with three ways to get it:
+
+1. Run `downloadRavenBinaries` (or `downloadRavenBinaries('full')`) and read the reason that it reports.
+2. Download the asset for the platform from the [toolbox-assets releases](https://github.com/CompMetEng/toolbox-assets/releases) and extract it into `src/external/` of the RAVEN folder, in the folder of the item.
+3. Use the [full package](#install) of a release, which needs no download.
 
 MATLAB can report that it could not save the path, which is common on shared or managed installations without write access to the `pathdef.m` of MATLAB. `addRavenToUserPath` then writes a `startup.m` that adds RAVEN to the path on every MATLAB start and leaves the shared path file unchanged. `addRavenToUserPath('overwrite', false)` appends to an existing `startup.m`, which is replaced otherwise.
 
@@ -162,20 +187,25 @@ The cloned RAVEN folder is then deleted from disk.
 (choosing-a-solver-matlab)=
 ## Solver
 
-| Solver | LP | MILP | Relative speed | Licence |
-|---|---|---|---|---|
-| GLPK | yes | yes (RAVEN warns; slow on large problems) | 1x (baseline) | open source, bundled with RAVEN |
-| SCIP | yes | yes | 0.33x | open source; `setRavenSolver('scip')` downloads the MEX file on Windows (from the RAVEN v2.8.6 GitHub release), and macOS and Linux need a separate installation |
-| Gurobi | yes | yes | 4.2x | free academic licence |
-| COBRA Toolbox | yes | depends on the COBRA solver configured | depends on the COBRA solver configured | depends on the COBRA solver configured |
+| Solver | LP | MILP | Licence |
+|---|---|---|---|
+| HiGHS | yes | yes | open source, the default, downloaded by `checkRaven` |
+| Gurobi | yes | yes | free academic licence; used first by `checkRaven` when it works |
+| GLPK | yes | yes (RAVEN warns; slow on large problems) | open source, downloaded when selected |
+| SCIP | yes | yes | open source, downloaded when selected |
+| COBRA Toolbox | yes | depends on the COBRA solver configured | depends on the COBRA solver configured |
 
-The functions that solve MILPs (`getMinimalMedium`, ftINIT and some gap-filling algorithms) also run on the bundled GLPK and give a warning that recommends Gurobi. On genome-scale models GLPK can be slower than Gurobi, which runs at 4.2 times the speed of GLPK in the table.
+`checkRaven` solves a small LP with each solver and stores the first one that works, in the order Gurobi, HiGHS, GLPK, SCIP and the COBRA Toolbox. A solver that was selected earlier stays selected when it still works. GLPK and SCIP are tested only when their interfaces are present or the check is `'full'`. When no solver is stored, the first solve selects HiGHS and downloads it if needed.
 
-`setRavenSolver` sets the active solver and takes `'gurobi'`, `'glpk'`, `'scip'` or `'cobra'`:
+The functions that solve MILPs (`getMinimalMedium`, ftINIT and some gap-filling algorithms) run on HiGHS and on Gurobi. They give a warning that recommends another solver when they run on GLPK.
+
+`setRavenSolver` sets the active solver and takes `'highs'`, `'gurobi'`, `'glpk'`, `'scip'` or `'cobra'`. It downloads the interface of HiGHS, GLPK or SCIP with `downloadRavenBinaries` when it is missing:
 
 ```matlab
 setRavenSolver('gurobi');
 ```
+
+The choice is a MATLAB preference, which every RAVEN folder of the MATLAB installation shares and which later sessions use. `setRavenSolver('gurobi', 'persist', false)` selects the solver for the current session only and leaves the stored preference unchanged. When the interface of the stored solver is not on the MATLAB path, the first solve stops with a message that names `checkRaven` and `setRavenSolver`.
 
 ### Gurobi
 

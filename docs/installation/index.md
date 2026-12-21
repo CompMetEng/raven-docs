@@ -26,14 +26,14 @@ Both versions need a linear-programming solver:
 
 | Solver | Licence | Suited to |
 |---|---|---|
-| Gurobi | Free academic | Genome-scale models, ftINIT, gap-filling, and in MATLAB the legacy tINIT method (recommended) |
-| GLPK   | Open source   | Small and medium models, and getting started |
-| HiGHS  | Open source   | LP in Python through the scipy interface of cobrapy, which ships with SciPy |
-| SCIP   | Open source   | MILP problems (MATLAB); `setRavenSolver('scip')` downloads the binary on Windows |
+| HiGHS  | Open source   | The default of RAVEN (MATLAB) and of the MILP functions of raven-toolbox; LP and MILP on models of any size |
+| Gurobi | Free academic | Genome-scale models, ftINIT, gap-filling, and in MATLAB the legacy tINIT method (recommended when available) |
+| GLPK   | Open source   | Small models, and the fallback of cobrapy |
+| SCIP   | Open source   | MILP problems (MATLAB) |
 
-GLPK is bundled with both toolboxes, so the guide examples run without a further installation. On a genome-scale model a MILP on GLPK is much slower than on Gurobi and warns in MATLAB (`RAVEN:glpkMILP`), so Gurobi is recommended for ftINIT and gap-filling ([Gap-filling](../guide/gap-filling.md)).
+RAVEN (MATLAB) downloads HiGHS the first time that `checkRaven` runs, so the guide examples run without a further installation. raven-toolbox installs `highspy` with the package. In MATLAB, a solver that was selected with `setRavenSolver` is used. When no solver is stored, `checkRaven` tests Gurobi, HiGHS, GLPK, SCIP and the COBRA Toolbox in that order and stores the first one that works, and a solve without a stored solver uses HiGHS. GLPK and SCIP are downloaded when `setRavenSolver` selects them. On a genome-scale model a MILP on GLPK is much slower than on HiGHS or Gurobi and warns in MATLAB (`RAVEN:glpkMILP`) ([Gap-filling](../guide/gap-filling.md)).
 
-In MATLAB, `setRavenSolver('gurobi')` selects the active solver. In raven-toolbox, the solver is configured through cobrapy (`cobra.Configuration`).
+In MATLAB, `setRavenSolver('gurobi')` selects the active solver. In raven-toolbox, the solver of a model is configured through cobrapy (`cobra.Configuration`), and the MILP functions take a `backend` argument (default: `"highs"`, or `"gurobi"` for a model on the Gurobi interface).
 
 ```{toctree}
 :hidden:

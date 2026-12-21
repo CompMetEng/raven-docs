@@ -82,17 +82,17 @@ cobrapy has two levels. `Configuration()` holds the default for models created a
 
 ## Changing the solver
 
-Both toolboxes include GLPK, which solves LPs and MILPs and therefore runs every example on this site except the quadratic MOMA. RAVEN warns when it sends a MILP to GLPK and recommends Gurobi. GLPK solves problems of the size of these examples, but gap-filling and ftINIT on a genome-scale model take much longer than with Gurobi, which is free for academic use. A QP needs a solver that supports QPs, such as Gurobi or CPLEX. RAVEN has no function that solves a QP.
+RAVEN (MATLAB) uses HiGHS by default, which solves LPs and MILPs and is downloaded by `checkRaven`. cobrapy includes GLPK, which also solves LPs and MILPs. Either runs every example on this site except the quadratic MOMA. RAVEN warns when it sends a MILP to GLPK and recommends HiGHS or Gurobi. GLPK solves problems of the size of these examples, but gap-filling and ftINIT on a genome-scale model take much longer than with Gurobi, which is free for academic use. A QP needs a solver that supports QPs, such as Gurobi or CPLEX. RAVEN has no function that solves a QP.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
 
 ```matlab
-setRavenSolver('glpk');     % 'gurobi', 'scip', or 'cobra' to hand over to the COBRA Toolbox
+setRavenSolver('highs');    % 'glpk', 'gurobi', 'scip', or 'cobra' to hand over to the COBRA Toolbox
 ```
 
-The accepted values are `'glpk'`, `'gurobi'`, `'scip'` and `'cobra'`. `'glpk'` uses the binaries that RAVEN includes and needs no further installation. `'gurobi'` needs Gurobi on the MATLAB path, and `'scip'` needs the SCIP MATLAB interface. `'cobra'` translates the problem to the format of the COBRA Toolbox and uses the solver last selected with `changeCobraSolver`. It requires an initialised COBRA Toolbox, which `setRavenSolver` checks, and it raises an error without storing a preference that cannot work.
+The accepted values are `'highs'`, `'glpk'`, `'gurobi'`, `'scip'` and `'cobra'`. `'highs'`, `'glpk'` and `'scip'` use interfaces that `setRavenSolver` downloads with `downloadRavenBinaries` when they are missing. `'gurobi'` needs Gurobi on the MATLAB path, and `'scip'` needs the SCIP MATLAB interface. `'cobra'` translates the problem to the format of the COBRA Toolbox and uses the solver last selected with `changeCobraSolver`. It requires an initialised COBRA Toolbox, which `setRavenSolver` checks, and it raises an error without storing a preference that cannot work.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -124,7 +124,7 @@ The scipy interface of optlang solves with HiGHS, which ships with SciPy, so a P
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
 
-RAVEN solves through `solveLP` with GLPK, Gurobi or SCIP and has no scipy solver. A failed solve returns `sol.stat` of `-1`, as shown under Failed solves below.
+RAVEN solves through `solveLP` with HiGHS, GLPK, Gurobi or SCIP and has no scipy solver. A failed solve returns `sol.stat` of `-1`, as shown under Failed solves below.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -258,7 +258,7 @@ An infeasible model is over-constrained, and no solution satisfies the constrain
 :class: warning
 
 - A solver is set and missing. `setRavenSolver('gurobi')` stores the preference whether or not Gurobi is present, and the failure appears at the next solve. `checkRaven` tests the solver directly.
-- A large MILP runs on GLPK. Both toolboxes send MILPs to GLPK, and RAVEN warns with the identifier `RAVEN:glpkMILP` when it does. Gap-filling and ftINIT on a genome-scale model run for hours on GLPK where Gurobi takes minutes.
+- A large MILP runs on GLPK. cobrapy sends MILPs to GLPK by default, and RAVEN does so when GLPK is the selected solver. RAVEN warns with the identifier `RAVEN:glpkMILP` when it does. Gap-filling and ftINIT on a genome-scale model run for hours on GLPK where Gurobi takes minutes.
 - Fluxes are read after a solve that is not optimal. `sol.stat` of `0` means that a feasible point was found without a proof of optimality, and `-2` means that the parsimonious step failed after an optimal first solve. Both return numbers.
 - Solvers give slightly different results. Alternative optima allow two solvers to return different flux distributions with the same objective value. Fix one solver for any comparison.
 :::

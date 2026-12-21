@@ -75,8 +75,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # RAVEN comes from the submodule, together with the GLPK and libSBML
-          # mex files it bundles -- nothing else has to be installed.
+          # RAVEN comes from the submodule. The solver interfaces and the libSBML
+          # MEX files are downloaded when the examples start (scripts/project.yml).
           submodules: recursive
 
       # Free of charge on GitHub-hosted runners for public repositories.
@@ -97,7 +97,7 @@ jobs:
         run: python -m pip install pyyaml
 
       # Gurobi's MATLAB interface, for the examples marked `needs-gurobi`: MILPs
-      # that RAVEN also solves on its bundled GLPK, but that the page runs on
+      # that RAVEN also solves on GLPK, but that the page runs on
       # Gurobi. Both steps are no-ops when the repository has no licence secrets.
       - name: Install Gurobi for MATLAB
         env:
