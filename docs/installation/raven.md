@@ -104,7 +104,7 @@ Downloading polytopesampler-v1-linux-x86_64.zip... COMPLETE
    > Export Excel format                Pass
 === Model solvers ===
  > Checking for LP solvers
-   > gurobi                             Fail
+   > gurobi                             Not installed
    > highs                              Pass
    ...
 === Homology search executables ===
@@ -195,7 +195,7 @@ The cloned RAVEN folder is then deleted from disk.
 | SCIP | yes | yes | open source, downloaded when selected |
 | COBRA Toolbox | yes | depends on the COBRA solver configured | depends on the COBRA solver configured |
 
-`checkRaven` solves a small LP with each solver and stores the first one that works, in the order Gurobi, HiGHS, GLPK, SCIP and the COBRA Toolbox. A solver that was selected earlier stays selected when it still works. When no solver is stored, the first solve selects HiGHS and downloads it if needed.
+`checkRaven` solves a small LP with each solver and stores the first one that works, in the order Gurobi, HiGHS, GLPK, SCIP and the COBRA Toolbox. A solver that was selected earlier stays selected when it still works. GLPK and SCIP are tested only when their interfaces are present or the check is `'full'`. When no solver is stored, the first solve selects HiGHS and downloads it if needed.
 
 The functions that solve MILPs (`getMinimalMedium`, ftINIT and some gap-filling algorithms) run on HiGHS and on Gurobi. They give a warning that recommends another solver when they run on GLPK.
 
@@ -204,6 +204,8 @@ The functions that solve MILPs (`getMinimalMedium`, ftINIT and some gap-filling 
 ```matlab
 setRavenSolver('gurobi');
 ```
+
+The choice is a MATLAB preference, which every RAVEN folder of the MATLAB installation shares and which later sessions use. `setRavenSolver('gurobi', 'persist', false)` selects the solver for the current session only and leaves the stored preference unchanged. When the interface of the stored solver is not on the MATLAB path, the first solve stops with a message that names `checkRaven` and `setRavenSolver`.
 
 ### Gurobi
 
