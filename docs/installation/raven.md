@@ -14,8 +14,8 @@ Without the Statistics and Machine Learning Toolbox, `compareMultipleModels` ski
 
 The installation runs within MATLAB. The Add-On holds the RAVEN code and the binaries for Linux, macOS (Apple silicon and Intel) and Windows. The KEGG data is downloaded when a KEGG reconstruction needs it, or by `checkRaven(false, 'full')`.
 
-1. In MATLAB, open the Home tab and select Add-Ons, then Get Add-Ons.
-2. Search for RAVEN Toolbox and select Add, then Add to MATLAB.
+1. In MATLAB, open the **Home** tab and click **Add-Ons** in the section **Environment**. The Add-On Explorer opens.
+2. Search for `RAVEN Toolbox`, open its page and click **Add** or **Install**.
 3. [Verify](#verify) the installation.
 
 When MATLAB does not load the toolbox after step 2, `matlab.addons.enableAddon("RAVEN Toolbox")` enables it.
@@ -112,7 +112,7 @@ RAVEN 2 and RAVEN 3 have functions with the same names, so only one of them can 
 
 | Method | How to upgrade |
 |---|---|
-| Add-Ons manager | In MATLAB, open Help, then Check for Updates, select Update for RAVEN Toolbox, and run `checkRaven` |
+| Add-Ons manager | On the **Home** tab, open **Help** and click **Check for Updates**. Click **Update** for RAVEN Toolbox, then run `checkRaven` |
 | Source archive | Close MATLAB, delete the old RAVEN folder, download and extract the new archive, and run `checkRaven` |
 | Git clone | Run `git pull` in the clone, then `checkRaven`. A checkout of a tag has nothing to pull. A clone made with `--branch develop` follows the development branch, which can contain unreleased changes |
 | Full package | Close MATLAB, delete the old RAVEN folder, extract the new package, and run `checkRaven` |
@@ -123,7 +123,7 @@ RAVEN 2 and RAVEN 3 have functions with the same names, so only one of them can 
 
 | Method | How to remove |
 |---|---|
-| Add-Ons manager | Uninstall RAVEN Toolbox under Add-Ons, then Manage Add-Ons (from MATLAB R2025a: the Add-Ons panel). A following call of `checkRaven` should report an unrecognised-function error, which confirms that RAVEN is off the path |
+| Add-Ons manager | Before MATLAB R2025a: on the **Home** tab, open the menu of **Add-Ons**, click **Manage Add-Ons** and uninstall RAVEN Toolbox. From R2025a: open the **Add-Ons** panel in the left sidebar, and uninstall RAVEN Toolbox with its **Options** button. A following call of `checkRaven` should report an unrecognised-function error, which confirms that RAVEN is off the path |
 | Source archive, git clone and full package | In MATLAB, run `which checkRaven` to locate the RAVEN folder, and `removeRavenFromPath('<RAVEN folder>')` to remove it from the MATLAB path. Then delete the folder from disk |
 
 ---

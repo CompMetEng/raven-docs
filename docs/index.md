@@ -10,11 +10,13 @@
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
 
-In MATLAB, open the Home tab and select Add-Ons, then Get Add-Ons. Search for RAVEN Toolbox and select Add, then Add to MATLAB. Then run:
+1. In MATLAB, open the **Home** tab and click **Add-Ons**. The Add-On Explorer opens.
+2. Search for `RAVEN Toolbox`, open its page and click **Add** or **Install**.
+3. In the MATLAB command window, run:
 
-```matlab
-checkRaven
-```
+   ```matlab
+   checkRaven
+   ```
 
 `checkRaven` tests the installation and selects a solver. [Verify](installation/raven.md#verify) explains the output.
 :::
