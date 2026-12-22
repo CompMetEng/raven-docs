@@ -60,7 +60,7 @@ The folder `deprecated/` holds `makeSomething`, `consumeSomething`, `canProduce`
 | `INIT/ftINITFillGapsMILP.m` | `solver/getMinNrFluxes.m` | `getMinNrFluxes` with `'formulation', 'reversible'` is the counterpart, and `ftINITFillGaps` calls it in this form. The new option `resolveTies` works with this formulation, and the default `'irrev'` raises an error with it. The option `proveAbsGap` belongs to `ftINIT` |
 | `INIT/ftINITFillGapsForAllTasks.m` | `gapfilling/ftINITFillGaps.m` and the gap-fill mode `'preMerged'` of `fitTasks` | None. `ftINITFillGaps` exists in RAVEN 2 as well |
 | `getGenesFromKEGG`, `getMetsFromKEGG` and `getRxnsFromKEGG` | `reconstruction/kegg/readKEGGTable.m` (with `buildGlobalKEGGModel` and `buildGlobalGPR`) and the KEGG artefacts of `toolbox-assets` | The data source differs, so the signatures are not compatible (see [Reconstruction: KEGG and homology pipelines](#kegg-reconstruction)) |
-| `core/parallelPoolRAVEN.m` | `utils/parallelWorkersRAVEN.m` | `parallelWorkersRAVEN` returns a worker count for `parfor` (`0` or `Inf`) and starts no pool. `parallelPoolRAVEN` returns `[ps, oldPoolAutoCreate]` |
+| `core/parallelPoolRAVEN.m` | `utils/parallelWorkersRAVEN.m` | `parallelWorkersRAVEN` returns a worker count for `parfor`. With `0` the loop runs without a pool. With `Inf`, the function starts a pool when none exists and gives its workers the solver of the session. `parallelPoolRAVEN` returns `[ps, oldPoolAutoCreate]` |
 | `installation/checkInstallation.m` | `checkRaven.m` in the repository root | The signature is identical. `checkInstallation.m` in the repository root forwards to `checkRaven` and issues a `RAVEN:deprecated` warning on every call |
 
 ### Gene scoring with `scoreModel`
