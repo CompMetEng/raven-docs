@@ -1,6 +1,6 @@
 # Legacy tutorials
 
-Five tutorials belonged to the original RAVEN 1 paper (Agren et al., 2013). The scripts run with the current version of RAVEN, and the exercises are otherwise unchanged from the original. They use the MATLAB toolbox and progress from a simulation with an existing model to the reconstruction of a genome-scale model from sequence data. The scripts and their data files are in the [`tutorials/`](https://github.com/CompMetEng/RAVEN/tree/develop/tutorials) folder of the RAVEN repository.
+Five tutorials belonged to the original RAVEN 1 paper (Agren et al., 2013). The scripts were adapted to RAVEN 3, and the exercises are otherwise unchanged from the original. The documentation build does not run them. They use the MATLAB toolbox and progress from a simulation with an existing model to the reconstruction of a genome-scale model from sequence data. The scripts and their data files are in the [`tutorials/`](https://github.com/CompMetEng/RAVEN/tree/develop/tutorials) folder of the RAVEN repository.
 
 | # | Tutorial | Content |
 |---|---|---|
@@ -17,7 +17,7 @@ Five tutorials belonged to the original RAVEN 1 paper (Agren et al., 2013). The 
 - A section of a script runs in MATLAB when it is highlighted and "Evaluate selection" is chosen from the context menu.
 - Tutorials 2, 3 and 4 have a companion script `*_solutions.m` with the completed exercise.
 
-The reconstruction concepts apply to raven-toolbox. The `snake_case` form of a RAVEN function name is the name of the raven-toolbox function for some functions. Some RAVEN functions map to cobrapy (`solveLP` to `model.optimize()`), and some have no Python counterpart (there is no Excel reader). The [API reference](../api/index.md) lists the functions, and [Comparison of RAVEN and raven-toolbox](../raven3-vs-raven-toolbox.md) shows what maps where.
+The reconstruction concepts apply to raven-toolbox. The `snake_case` form of a RAVEN function name is the name of the raven-toolbox function for some functions. Some RAVEN functions map to cobrapy (`solveLP` to `model.optimize()`), and some have no Python counterpart (for example `runSimpleOptKnock`). The [API reference](../api/index.md) lists the functions, and [Comparison of RAVEN and raven-toolbox](../raven3-vs-raven-toolbox.md) shows what maps where.
 
 ```{toctree}
 :hidden:

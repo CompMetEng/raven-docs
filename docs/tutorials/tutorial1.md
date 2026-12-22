@@ -52,11 +52,11 @@ sol = solveLP(model, 1);
 printFluxes(model, sol.x, false, 10^-7);
 ```
 
-The solution that minimises the sum of fluxes has far fewer active reactions than the first solution.
+The solution that minimises the sum of fluxes has no fluxes at ±1000.
 
 ### 5. Optimising for growth and comparing carbon sources
 
-For growth, change the objective to biomass production (`bmOUT`). The growth rate on glucose is 0.084/h, and the system also requires sulfate, phosphate, NH3, thiamin and pimelate. Compare with growth on ethanol at a molar flux three times as large, because ethanol has 2 carbons and glucose has 6. The `eq` flag sets the lower and the upper bound to the same value.
+For growth, change the objective to biomass production (`bmOUT`). The growth rate on glucose is 0.085/h, and the system also requires sulfate, phosphate, NH3, thiamin and pimelate. Compare with growth on ethanol at a molar flux three times as large, because ethanol has 2 carbons and glucose has 6. The `eq` flag sets the lower and the upper bound to the same value.
 
 ```matlab
 model = setParam(model, 'obj', {'bmOUT'}, 1);

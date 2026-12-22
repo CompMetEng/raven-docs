@@ -65,7 +65,7 @@ fprintf(['Glycerol production is ' num2str(maxGlycerol) ...
     ' after deletion of ' originalGenes{genes(okSolutions(J),:)} '\n']);
 ```
 
-The model predicts a glycerol production of 0.23 `mmol/gDW/h` for the unperturbed anaerobic case. The best gene deletion turns off the `ZWF` reaction (`ZWF1`, `YNL241C`). Compare the deletion strain with the wild type, and follow the changed fluxes around the redox metabolites:
+The model predicts a glycerol production of 0.23 `mmol/gDW/h` for the unperturbed anaerobic case. Two gene deletions give the highest glycerol production, 0.37 `mmol/gDW/h`: `ZWF1` (`YNL241C`) and `TAL1` (`YLR354C`). The script prints one of them. The deletion of `ZWF1` turns off the `ZWF` reaction. Compare the deletion strain with the wild type, and follow the changed fluxes around the redox metabolites:
 
 ```matlab
 model2 = setParam(model, 'eq', {'ZWF'}, 0);
