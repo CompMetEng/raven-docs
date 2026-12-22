@@ -65,7 +65,7 @@ The first run downloads the binaries of the minimal set that the installation do
 
 - The import and export lines under `Model import and export` must end in `Pass`.
 - The line `Set RAVEN solver` must name a solver. `Not installed` is normal for the other solvers, and `Fail` is normal for `cobra` when the COBRA Toolbox is not initialised.
-- `Not installed` lines for BLAST+, DIAMOND and HMMER are normal after a plain `checkRaven` of a source archive or git clone. These tools are only downloaded by `checkRaven(false, 'full')`.
+- `Not installed` lines for BLAST+, DIAMOND and HMMER are normal after a plain `checkRaven` of a source archive or git clone. `checkRaven(false, 'full')` downloads these tools, and so does the first function that needs them.
 - The last line, `*** checkRaven complete ***`, also appears when there are warnings, so read the lines above it.
 
 A successful run prints output of this form. The sample leaves out most lines and sections, and the solver section depends on the solvers that are installed and stored.
