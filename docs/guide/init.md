@@ -10,7 +10,7 @@ ftINIT is the recommended method. The legacy method tINIT (`getINITModel`) exist
 
 ## Reference run
 
-The outputs that use Human-GEM come from runs made by hand in October and November 2026, with Human-GEM commit `6812be2a`, Gurobi 13.0.1 and four cores. In Python, the Gurobi library is most likely the one of gurobipy 13.0.3. Preparation took 47 minutes in MATLAB and 37 minutes in Python, so the workflow that runs the examples ([About the examples](executed-examples.md)) does not repeat it. The [Human-GEM guide](https://sysbiochalmers.github.io/Human-GEM-guide/gem_extraction/) presents the same workflow in MATLAB and compares the extracted models.
+The outputs that use Human-GEM come from runs made by hand in October and November 2026, with Human-GEM commit `6812be2a`, Gurobi 13.0.1 and four cores. In Python, the Gurobi library is most likely the one of gurobipy 13.0.3. Preparation took 47 minutes in MATLAB and 37 minutes in Python, so the workflow that runs the examples ([About the examples](index.md#about-the-examples)) does not repeat it. The [Human-GEM guide](https://sysbiochalmers.github.io/Human-GEM-guide/gem_extraction/) presents the same workflow in MATLAB and compares the extracted models.
 
 ## Functions
 

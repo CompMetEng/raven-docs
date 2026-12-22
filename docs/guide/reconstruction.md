@@ -183,7 +183,7 @@ print(f"{len(model.reactions)} reactions in the draft")
 :::
 ::::
 
-The example keeps the biomass composition of the template. For a real organism the composition is replaced by measurements ([Biomass composition](biomass.md)), and [the protocol for *H. polymorpha*](../protocol/biomass.md#origin-of-the-coefficients) shows how each coefficient follows from a measurement or from the genome.
+The example keeps the biomass composition of the template. For a real organism the composition is replaced by measurements ([Biomass composition](biomass.md)), and [Origin of the biomass coefficients](../protocol/index.md#origin-of-the-biomass-coefficients) shows how each coefficient follows from a measurement or from the genome.
 
 **Check:** the components of the biomass sum to about 1 g/gDW. `smallYeast` has no formula for its biomass, so the example leaves this check out.
 
@@ -440,12 +440,7 @@ Curation takes the longest. [Thiele and Palsson (2010)](https://doi.org/10.1038/
 
 ### A published case
 
-The [reconstruction protocol for *H. polymorpha*](../protocol/index.md) follows a published reconstruction from two yeast templates to a genome-scale draft that grows on methanol. It uses MATLAB, and its commands are not run when this site is built. These pages hold what the example leaves out:
-
-- [Materials and installation](../protocol/materials.md): the input files and where they come from.
-- [Biomass composition](../protocol/biomass.md): the origin of the coefficients.
-- [Curation of lipid reactions](../protocol/lipid-curation.md): lipid classes and acyl chains.
-- [Manual curation](../protocol/manual-curation.md): replacing template genes and adding methanol metabolism.
+[A published reconstruction](../protocol/index.md) follows these steps for *H. polymorpha*, from two yeast templates to a genome-scale draft that grows on methanol. It uses MATLAB, and its commands are not run when this site is built. It covers what the example leaves out: the sources of the input files, the origin of the biomass coefficients, the lipid reactions, the genes of the templates and the methanol metabolism.
 
 :::{admonition} Troubleshooting
 :class: warning

@@ -20,7 +20,7 @@ The conversion was written for yeast-GEM, whose published model is a SLIME model
 
 ## The two formulations
 
-The SLIME formalism (Split Lipids Into Measurable Entities) is described in the [lipid curation](../protocol/lipid-curation.md) step of the protocol. The SLIMEr paper ([Sánchez et al., 2019, BMC Systems Biology 13:4](https://doi.org/10.1186/s12918-018-0673-8)) describes two earlier ways to represent lipids in a model and adds a third. In a permissive representation, any species can form a lipid class, and the acyl chains are not constrained. In a restrictive representation, every lipid class has the same distribution of acyl chains; the pooled model is of this type. The SLIME model constrains the total of each lipid class and the total of each chain, and the model chooses the species within these totals.
+The SLIME formalism (Split Lipids Into Measurable Entities) splits each lipid species into a backbone and its acyl chains, which are measured separately ([Lipid reactions](../protocol/index.md#lipid-reactions) shows the reactions). The SLIMEr paper ([Sánchez et al., 2019, BMC Systems Biology 13:4](https://doi.org/10.1186/s12918-018-0673-8)) describes two earlier ways to represent lipids in a model and adds a third. In a permissive representation, any species can form a lipid class, and the acyl chains are not constrained. In a restrictive representation, every lipid class has the same distribution of acyl chains; the pooled model is of this type. The SLIME model constrains the total of each lipid class and the total of each chain, and the model chooses the species within these totals.
 
 | Property | SLIME model | Pooled model |
 |---|---|---|
@@ -279,4 +279,4 @@ The conversion from a pooled model to a SLIME model needs a lipid config of the 
 ## See also
 
 - [Biomass composition](biomass.md): the biomass composition that the class and chain abundances feed.
-- [Curation of lipid reactions](../protocol/lipid-curation.md): curating the lipid pathways of a model.
+- [Lipid reactions of *H. polymorpha*](../protocol/index.md#lipid-reactions): the lipid reactions of a new model.
