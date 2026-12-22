@@ -8,8 +8,8 @@ A draft model has holes: reactions that cannot carry flux because an upstream st
 |---|---|---|
 | `gapReport` | `gap_report` | find the holes first |
 | `fillGaps` | `connect_blocked_reactions` | add template reactions so that blocked reactions can carry flux |
-| `gapFillFastLP` | `fill_gaps_fast_lp` | the linear programming (LP) formulation (fastGapFill) |
-| `gapFillMILP` | `fill_gaps_milp` | the mixed-integer linear programming (MILP) formulation, for the cases where the LP is not sufficient |
+| `gapFillFastLP` | `fill_gaps_fast_lp` | add template reactions so that blocked reactions can carry flux, with linear programming (LP, fastGapFill); more additions |
+| `gapFillMILP` | `fill_gaps_milp` | add the fewest template reactions so that the model grows, with a mixed-integer linear program (MILP) |
 | `gapFillTopological` | `analyse_topology` | connectivity without solving an LP |
 | `fitTasks` | `fill_tasks` | fill until a task passes ([Metabolic tasks](tasks.md)) |
 
@@ -134,7 +134,7 @@ print(f"{len(result.added_reactions)} added: "
 :::
 ::::
 
-Both toolboxes return the reaction that was removed, and this identity is the result to report. `fillGaps` (Python `connect_blocked_reactions`) solves a MILP. It also returns the newly connected reactions and the reactions that it does not connect. For these two lists, a reaction counts as blocked when its flux cannot exceed 1, and the limit in the check of the holes is 1e-6. With the glucose uptake of 1 in this example, both lists therefore contain reactions that carry a smaller flux in the draft. In Python, `threshold=1e-6` gives `ethOUT` as newly connected and `ethIN` as not connected, which are the two reactions that the check of the holes finds. Several reactions of the draft have a maximum flux of exactly 1, which is the limit itself.
+Both toolboxes return the reaction that was removed, and this identity is the result to report. `fillGaps` (Python `connect_blocked_reactions`) solves a MILP. It also returns the newly connected reactions and the reactions that it does not connect. For these two lists, a reaction counts as blocked when it cannot carry flux whatever the size of the bounds, so the glucose uptake of 1 in this example does not matter. Here, `ethOUT` is newly connected and `ethIN` is not connected, which are the two reactions that the check of the holes finds. A bound of 0 stays 0, so the uptake reactions of the medium have to be open ([Comparison of gap-filling methods](../parameter-tuning/studies/gap-filling-methods.md)).
 
 `allowNetProduction` (Python `allow_net_production`) sets how strict the test is. A reaction can be blocked because a substrate is unavailable or because a product has nowhere to go. With net production allowed, the first case counts. Turning it off asks the harder question and usually adds more reactions.
 
@@ -159,8 +159,8 @@ gapFillFastLP: 2 blocked reaction(s) found in draft model.
 
 gapFillFastLP: 1 reaction(s) cannot be rescued by the universal database.
 gapFillFastLP: 1/2 blocked reaction(s) are rescuable.
-gapFillFastLP: added 4 reaction(s) from universal database.
-4 reactions added
+gapFillFastLP: added 5 reaction(s) from universal database.
+5 reactions added
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -174,7 +174,7 @@ print(f"{len(result.added_reactions)} reactions added")
 ```
 
 ```text
-1 reactions added
+2 reactions added
 ```
 :::
 ::::
@@ -182,12 +182,12 @@ print(f"{len(result.added_reactions)} reactions added")
 `gapFillFastLP` (Python `fill_gaps_fast_lp`) merges the whole template into the draft and renames every identifier that the draft already has. The MATLAB function lists the renamed identifiers in a warning. The merged model therefore holds a second copy of the reactions of the draft, with the suffix `_smallYeast` here. A flux through a reaction and through its copy have the same cost, so the LP has alternative optima and the solver selects one. `ADH1` is in every result, and an added reaction with the suffix is a copy of a reaction that the draft already has.
 
 :::{difference} The number of added reactions depends on the toolbox and the solver
-In this example, `gapFillFastLP` adds 4 reactions with GLPK, 8 with Gurobi and 15 with HiGHS. `fill_gaps_fast_lp` adds 1 reaction with GLPK, 8 with Gurobi and 7 with HiGHS.
+With another solver, this example adds more copies of draft reactions. `ADH1` is in every result.
 :::
 
 ## MILP formulation
 
-The MILP formulation applies when the LP formulation adds too much or when a set that is provably the smallest is wanted. At this size GLPK solves it in both toolboxes. On a genome-scale model it is much slower, and Gurobi is preferable.
+The MILP formulation answers another question: which template reactions does the model need to grow. It adds the smallest set and does not connect other blocked reactions ([Comparison of gap-filling methods](../parameter-tuning/studies/gap-filling-methods.md)). At this size GLPK solves it in both toolboxes. On a genome-scale model it is much slower, and Gurobi is preferable.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB

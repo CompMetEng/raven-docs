@@ -568,3 +568,14 @@ sortReversible                # sortModel argument
 load_yaml_model               # cobra.io.load_yaml_model, named in yaml-format.md
 euk90_kegg116                 # suffix of the dataDir folder of RAVEN 2
 prok90_kegg116                # suffix of the dataDir folder of RAVEN 2
+
+# -- arguments named on the parameter-tuning pages ----------------------------
+bigM                          # gapFillMILP argument
+compartment_map               # load_compartments argument
+feasTol                       # optimizeProb parameter
+min_growth                    # fill_gaps_milp argument
+multi_compartment_penalty     # predict_localization argument
+multiCompartmentPenalty       # assignCompartments argument
+not_restored                  # status of fill_gaps_milp
+prodWeight                    # runINIT argument
+skipScaling                   # prepINITModel argument

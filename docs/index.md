@@ -36,7 +36,7 @@ The second command prints the installed version. The version specifier selects t
 
 - New to these models: [What is a genome-scale model?](guide/genome-scale-models.md)
 - Coming from RAVEN 2: [Upgrade from RAVEN 2](raven3-migration.md) and [Find a function](find-a-function.md#names-of-raven-2)
-- Reviewing a result: [Tuned parameter defaults](tuned-parameters.md), [Differences in results between functions](raven3-vs-raven-toolbox/same-function-different-answer.md) and [Citations](references.md)
+- Reviewing a result: [Defaults and evidence](parameter-tuning/index.md), [Differences in results between functions](raven3-vs-raven-toolbox/same-function-different-answer.md) and [Citations](references.md)
 
 ## All tasks
 

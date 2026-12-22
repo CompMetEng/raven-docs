@@ -7,9 +7,10 @@ RAVEN 3 changes gap-filling and the extraction of context-specific models with `
 
 | Aspect | RAVEN 2 | RAVEN 3 |
 |---|---|---|
-| `fillGaps` algorithm | One built-in mixed-integer linear programming (MILP) strategy that maximises connectivity | The same strategy is the default (`algorithm` `'reference'`). The option `algorithm` adds `'fastLP'`, `'gapfillMILP'` and `'topological'` |
+| `fillGaps` algorithm | One built-in mixed-integer linear programming (MILP) strategy that maximises connectivity | The same strategy is the default (`algorithm` `'reference'`). The option `algorithm` adds `'fastLP'`, `'gapfillMILP'` and `'topological'`. The bounds are widened to find the blocked reactions, so a growth medium does not decide which reactions are blocked ([study](../parameter-tuning/studies/gap-filling-methods.md)) |
 | `fillGaps` positional arguments | `allowNetProduction, useModelConstraints, supressWarnings, rxnScores` | The first four optional arguments are unchanged. `params` is the 7th and `algorithm` the 8th argument, followed by `epsilon`, `minGrowth` and `verbose`. All can also be given as name-value pairs |
-| `ftINIT` tie-breaking | Depends on the solver seed, and the retries of the MILP set the seed to 1234 | The option `resolveTies` adds a best-effort selection among tied solutions |
+| `ftINIT` expression reference | Without `transcrData.threshold`, each gene is compared with its mean over all samples in the data | The default is 1 TPM, the standard for ftINIT. `transcrData.threshold = mean(transcrData.levels,2,'omitnan')` gives the reference of RAVEN 2 ([study](../parameter-tuning/studies/ftinit-expression-reference.md)) |
+| `ftINIT` tie-breaking | Depends on the solver seed, and the retries of the MILP set the seed to 1234 | The option `resolveTies` adds a best-effort selection among tied solutions ([study](../parameter-tuning/studies/ftinit-determinism.md)) |
 | `ftINIT` proof of optimality | Retries with an increasing relative gap, which is derived from an absolute-gap setting and the last objective value | The option `proveAbsGap` proves each stage to a fixed absolute gap in one solve (`MIPGap` 0) |
 | `ftINIT` positional arguments | `transcrData` to `verbose` are the 5th to 11th arguments | Unchanged. `resolveTies` and `proveAbsGap` follow `verbose` as the 12th and 13th arguments and are off by default |
 | `fitTasks` gap-fill mode | One behaviour, equivalent to `'merge'` | `gapFillMode` is `'merge'` (default, as in RAVEN 2) or `'preMerged'` |
@@ -17,7 +18,7 @@ RAVEN 3 changes gap-filling and the extraction of context-specific models with `
 
 Positions in the migration pages count all arguments of the call, required ones included. The functions `getINITModel` and `runINIT` are described in [Changes that raise warnings](backward-incompatible.md#changes-that-raise-warnings).
 
-[Gap-filling](../guide/gap-filling.md) and [Context-specific models with ftINIT](../guide/init.md) describe the functions. [Tuned parameter defaults](../tuned-parameters.md) describes the options `resolveTies` and `proveAbsGap`.
+[Gap-filling](../guide/gap-filling.md) and [Context-specific models with ftINIT](../guide/init.md) describe the functions. [Defaults and evidence](../parameter-tuning/index.md) describes the options `resolveTies` and `proveAbsGap`.
 
 ### Gap-filling in `fitTasks`
 

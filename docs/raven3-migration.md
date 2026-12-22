@@ -10,6 +10,7 @@ Scripts that call reconstruction, KEGG, localisation or gene-deletion functions 
 :class: warning
 
 - A homology-based or KEGG-based reconstruction call returns a different draft model without an error (see [Reconstruction: KEGG and homology pipelines](#kegg-reconstruction)).
+- `ftINIT` without `transcrData.threshold` returns a different model without an error, because genes are compared with 1 TPM and not with their mean over the samples (see [Backward-incompatible changes](raven3-migration/backward-incompatible.md#backward-incompatible-changes)).
 - A script that uses WoLF PSORT localisation scores raises an error (see [Backward-incompatible changes](raven3-migration/backward-incompatible.md#backward-incompatible-changes)).
 :::
 
@@ -38,7 +39,7 @@ A positional call keeps its meaning where the parameter order is unchanged. This
 3. Rebuild and validate every draft model from `getModelFromKEGG`, `getKEGGModelForOrganism` or `getModelFromHomology`. The default cut-offs, the KEGG data source and the best-hit criterion differ, so an unchanged call gives a different draft (see [Reconstruction: KEGG and homology pipelines](#kegg-reconstruction)). Check the positional calls of the six functions in [Calling convention](#calling-convention).
 4. Convert `.xlsx` curation templates to the `.tsv` format of `curateModelFromTables`. The function `importExcelModel` does not exist in RAVEN 3 (see [Excel I/O](raven3-migration/formats-and-reconstruction.md#excel-io)).
 5. Replace WoLF PSORT scores (`getWoLFScores`, or `parseScores` with `'wolf'`) with DeepLoc 2, MULocDeep, COMPARTMENTS or UniProt. The default predictor of `parseScores` differs (see [Backward-incompatible changes](raven3-migration/backward-incompatible.md#backward-incompatible-changes)).
-6. Run task-based gap-filling and context-specific model extraction (`fitTasks`, `checkTasks`, `ftINIT`) with RAVEN 3 and compare the task results. `simplifyModel` keeps the boundary constraint of a task on a metabolite without reactions, which RAVEN 2 removed, so the task check can give a different result in RAVEN 2 and RAVEN 3 (see [Gap-filling and context-specific model extraction](#ftinit)). The function `fitTasks` returns a third output, `failedTasks`.
+6. Run task-based gap-filling and context-specific model extraction (`fitTasks`, `checkTasks`, `ftINIT`) with RAVEN 3 and compare the task results. Set `transcrData.threshold` in calls of `ftINIT` that relied on the mean over the samples. `simplifyModel` keeps the boundary constraint of a task on a metabolite without reactions, which RAVEN 2 removed, so the task check can give a different result in RAVEN 2 and RAVEN 3 (see [Gap-filling and context-specific model extraction](#ftinit)). The function `fitTasks` returns a third output, `failedTasks`.
 7. Expect differences in YAML and SBML files on the next export of a model under version control. The changelog of RAVEN 3 lists changes in quoting, EC-code annotation and ΔG fields (see [File formats and model I/O](raven3-migration/formats-and-reconstruction.md#file-formats-and-model-io)).
 8. Compare the output of the validation pipeline of the model (model size, growth rate and task results) between RAVEN 2 and RAVEN 3 before using RAVEN 3 results.
 

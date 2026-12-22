@@ -1,0 +1,35 @@
+# Solver tolerance
+
+The feasibility tolerance of the solver is the error that it accepts in each mass balance. RAVEN sets 1e-8. raven-toolbox sets 1e-9 for models that it reads from YAML and MAT files, and a model that cobrapy reads has the default of cobrapy, 1e-7.
+
+At 1e-8 and 1e-9, Gurobi and HiGHS gave the same growth rates, flux ranges and gene deletions in five models, and GLPK in four of them. At 1e-7, some essential genes were called dispensable.
+
+| Tolerance | Used for | Wrong gene calls |
+|---|---|---|
+| 1e-9 | Python, models from YAML or MAT files | 0 |
+| 1e-8 | MATLAB | 0 |
+| 1e-7 | Python, models read with cobrapy | 7 |
+| 1e-6 | not used | 9 |
+
+The calls are the sum over five models and three solvers, with 150 gene deletions per model. A call is wrong when it differs from the call of Gurobi at 1e-9 at a growth ratio of 0.01.
+
+The wrong calls concern three genes in yeast-GEM and ecYeastGEM and trace components of the biomass. Without *HEM13* or *HEM15*, yeast makes no haem. The biomass reaction needs so little haem that the accepted error covers the demand, and the model grows.
+
+## Setting in Python
+
+```python
+model = cobra.io.read_sbml_model("model.xml")
+model.tolerance = 1e-9
+```
+
+`set_raven_tolerance` of `raven_toolbox.utils.solver` sets the same value.
+
+## Limits
+
+- A feasibility tolerance of 1e-9 makes GLPK 5.0 stop with an error on yeast-GEM in RAVEN, which is the reason for 1e-8 there. In raven-toolbox, GLPK solved yeast-GEM at 1e-9.
+- GLPK stopped on iJN1463 with a wrong "infeasible" at all four tolerances.
+- The gene deletions were 150 random genes per model, so the number of wrong calls in a complete screen is higher.
+
+## Set-up
+
+iML1515, iJN1463, yeast-GEM, ecYeastGEM and Human-GEM 2.2.0 in raven-toolbox `ccddaa5`. Per model: the maximal growth, 150 gene deletions, the flux ranges of 100 reactions at 99.9 % of the maximal growth, and the largest production of each biomass component. In RAVEN, all 907 gene deletions of yeast-GEM were equal with Gurobi, HiGHS and GLPK at 1e-8.

@@ -49,7 +49,7 @@ model = getModelFromHomology({modelSce, modelRhto}, blast, 'hanpo', ...
 model = contractModel(model);   % merge identical reactions with different grRules
 ```
 
-The largest E-value is `1e-30`, which is the default. The shortest alignment is 150 residues (default 100), and the lowest identity is 35 % (default 40 %). In the [calibration study](../parameter-tuning/studies/homology-cutoff-calibration.md), an alignment length of 150 scored at most 0.003 lower than 100.
+The largest E-value is `1e-30`, which is the default. The shortest alignment is 150 residues (default 100), and the lowest identity is 35 % (default 40 %). [Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md) compares values for each cut-off.
 
 Exchange reactions have no gene, so those of the medium are copied by identifier. They are ammonium, CO₂, glycerol, H⁺, iron, O₂, phosphate, sulfate, water and biomass:
 

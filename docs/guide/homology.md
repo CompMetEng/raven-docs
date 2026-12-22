@@ -106,7 +106,7 @@ Both call the same BLAST+ executables with the same parameters, so the hit count
 
 In Python, `run_blast` and `run_diamond` use every CPU that the process can run on unless `threads` is given. In MATLAB, `getBlast` and `getDiamond` use the cores assigned to MATLAB (`feature('numcores')`), and only `runSuppOrth` has a `threads` option.
 
-`getDiamond` (Python `run_diamond`) searches with DIAMOND, which was 12 and 14 times faster than BLASTP on two pairs of complete proteomes ([Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md)). It finds fewer weak hits. After the same identity, length and E-value cut-offs, the two programs kept 88 to 92 % of the same gene pairs. DIAMOND kept at most 25 hits per protein in that study, and `getDiamond` (Python `run_diamond`) keeps up to 500, as BLASTP does.
+`getDiamond` (Python `run_diamond`) searches with DIAMOND, which is faster than BLASTP on complete proteomes and finds fewer weak hits. With the same cut-offs, the gene pairs from the two programs agreed equally well with the reference annotation ([Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md)). Both keep up to 500 hits per protein.
 
 `makeFakeBlastStructure` (Python `make_ortholog_hits`) puts orthology assignments from another source (OrthoFinder, OMA or a published table) into the structure that the transfer step expects, and no search is run.
 
@@ -171,13 +171,13 @@ Of the 16 template reactions that the draft lacks, 14 have no gene in the templa
 
 ## Hit cut-offs
 
-Three cut-offs select the accepted hits, and tightening any of them reduces the size of the draft. The values below come from the [Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md), which scored the draft of four organisms against KEGG.
+Three cut-offs select the accepted hits, and tightening any of them reduces the size of the draft. The values below come from the [Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md), which compared drafts with ten curated models. For a template that is not a close relative, the page recommends `strictness` 3 with an identity of 25 %.
 
-`minIde` / `min_identity` (`40`) is the minimum percentage of identical residues across the alignment. It is the cut-off with the largest effect: the score changed by 0.062 to 0.275 between 25 and 50 %. The best value was between 35 and 45 %, and the score fell quickly above 45 %. Values of 25 and 30 % gave a lower score than 35 % in all four organisms.
+`minIde` / `min_identity` (`40`) is the minimum percentage of identical residues across the alignment. It is the cut-off with the largest effect. With a distant template, most homologues have an identity below 40 %.
 
-`minLen` / `min_align_len` (`100`) is the minimum aligned length in residues. It rejects hits that share only a short conserved domain. Values of 50 to 150 gave nearly the same score, and 200 and 300 gave lower scores.
+`minLen` / `min_align_len` (`100`) is the minimum aligned length in residues. It rejects hits that share only a short conserved domain. Lengths of 50 and 100 gave the same score, and 200 a lower one.
 
-`maxE` / `max_evalue` (`1e-30`) is the maximum BLAST E-value, and it keeps the value of RAVEN 2. Values from `1e-4` to `1e-30` gave the same score in four organisms.
+`maxE` / `max_evalue` (`1e-30`) is the maximum BLAST E-value. It removes 1 to 2 % of the pairs that pass the other two cut-offs, mainly short proteins.
 
 A fourth parameter, `strictness`, sets how the two BLAST directions are combined. Level 2 is the loosest and accepts a hit in one direction. Level 1, the default, requires a hit that passes the cut-offs in both directions. Level 3 is the strictest. It keeps only the hits with the highest bitscore of each gene in each direction, all of them when several tie, and then requires both directions. The bitscore separates strong hits that all have an E-value of 0, as 97 of the 337 hits in the example do.
 
@@ -273,7 +273,7 @@ A homology draft is a set of claims about the reactions of the organism. Three s
 - UniProt headers are not accepted as gene ids. Gene ids that contain whitespace, parentheses, `|` or `&` cannot be written into a gene rule, and `getModelFromHomology` (Python `get_model_from_homology`) stops with an error. Reduce a header such as `sp|P33284|HXK_KLULA` to the accession before the search.
 - One template has the bias of one organism. Every reaction of the draft comes from the template, so the draft cannot have anything that the template lacks. Several templates, ordered with `preferredOrder` (Python `preferred_order`), spread the risk.
 - Absence is read as evidence. A missing reaction means that no acceptable hit was found, and it does not show that the organism lacks the capability. Sequencing gaps, divergent sequences and short proteins look the same.
-- Complete proteomes take longer. The example finishes in seconds because the template proteome has 61 sequences. Two complete yeast proteomes took 140 to 152 s with BLASTP and 11 to 12 s with DIAMOND on 4 threads ([Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md)).
+- Complete proteomes take longer. The example finishes in seconds because the template proteome has 61 sequences. Two complete yeast proteomes took 140 to 152 s with BLASTP and 11 to 12 s with DIAMOND on 4 threads.
 :::
 
 ## See also
