@@ -4,7 +4,7 @@ raven-toolbox is the Python implementation of RAVEN, built on [cobrapy](https://
 
 ## Requirements
 
-raven-toolbox needs Python 3.11 or later and installs cobrapy and `highspy` as dependencies. [Requirements](index.md#requirements) lists the requirements of both toolboxes.
+raven-toolbox needs Python 3.11 or later and installs cobrapy and `highspy` as dependencies. The release 3.0.0b3 does not install `highspy` ([Differences in the release 3.0.0b3](index.md#differences-in-the-release-300b3)). [Requirements](index.md#requirements) lists the requirements of both toolboxes.
 
 ---
 

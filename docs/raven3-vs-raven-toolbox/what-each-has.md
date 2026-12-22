@@ -18,7 +18,7 @@ RAVEN loads published artefacts and does not produce them. The function `buildGl
 
 ### Checksum registry for binaries and data
 
-Both implementations fetch BLAST+, DIAMOND, HMMER and the KEGG tables on demand and do not bundle them. RAVEN bundles other components: the GLPK and libSBML MEX files and `keggPhylDist.mat`. [Download data and binaries](../installation/data-and-binaries.md) describes the download behaviour.
+Both implementations fetch BLAST+, DIAMOND, HMMER and the KEGG tables on demand and do not include them. RAVEN also fetches the solver interfaces, libSBML and the polytope sampler, which Python installs as packages where it uses them, and includes `keggPhylDist.mat`. [Download data and binaries](../installation/data-and-binaries.md) describes the download behaviour.
 
 The checksum handling differs.
 

@@ -20,7 +20,7 @@ Choose MATLAB or Python, then one way to install the documented release.
 ::::{tab-set}
 :::{tab-item} Add-Ons manager
 
-The Add-Ons manager installs RAVEN 2.x until RAVEN 3.0 is published there, so it does not install the documented release. The documented release is installed from the archive, from git or from the full package. See [Add-Ons manager](installation/raven.md#add-ons-manager).
+The Add-Ons manager installs RAVEN 2.x until RAVEN 3.0 is published there, so it does not install the documented release. RAVEN 2.x has [its own documentation](https://github.com/SysBioChalmers/RAVEN/wiki). The documented release is installed from the archive, from git or from the full package. See [Add-Ons manager](installation/raven.md#add-ons-manager).
 :::
 :::{tab-item} Archive
 
@@ -47,7 +47,7 @@ Add the RAVEN folder to the MATLAB path and run `checkRaven`.
 :::
 :::{tab-item} Full package (offline)
 
-The full package `RAVEN-<version>-full.zip` is attached to a release on the [releases page](https://github.com/CompMetEng/RAVEN/releases). It holds the binaries for every platform and the KEGG data, so nothing is downloaded after the extraction. It suits machines without network access. It exists from the release after the documented release. Extract it, add the folder to the MATLAB path and run `checkRaven`. See [Full package](installation/raven.md#full-package).
+The full package `RAVEN-<version>-full.zip` is attached to a release on the [releases page](https://github.com/CompMetEng/RAVEN/releases). It holds the binaries for every platform and, from the release after 3.0.0b3, the KEGG data. It suits machines without network access. Extract it, add the folder to the MATLAB path and run `checkRaven`. See [Full package](installation/raven.md#full-package).
 :::
 ::::
 :::::
@@ -94,7 +94,7 @@ A clone without `--branch` is the development version.
 :link: guide/homology
 :link-type: doc
 
-Transfers reactions from template models to a new genome, using BLAST+, DIAMOND or HMMER to find the homologous genes.
+Transfers reactions from template models to a new genome, using BLAST+ or DIAMOND to find the homologous genes.
 :::
 
 :::{grid-item-card} KEGG-based reconstruction
