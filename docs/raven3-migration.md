@@ -1,6 +1,6 @@
-# RAVEN 2 to RAVEN 3
+# Upgrade from RAVEN 2
 
-RAVEN 3 is a breaking release. A script written for RAVEN 2 can stop with an error, or run and return a different model. The sections below list what to check first, give the calling convention for optional arguments and provide a checklist for the upgrade. Four detail pages hold the lists.
+RAVEN 3 is a breaking release. A script written for RAVEN 2 can stop with an error, or run and return a different model. The sections below list what to check first, give the calling convention for optional arguments and provide a checklist for the upgrade. Three detail pages and the page [Find a function](find-a-function.md#names-of-raven-2) hold the lists.
 
 The comparison is with RAVEN 2.11. The statements come from a comparison of the code. The comparison with the Python package is in [Comparison of RAVEN and raven-toolbox](raven3-vs-raven-toolbox.md).
 
@@ -34,7 +34,7 @@ A positional call keeps its meaning where the parameter order is unchanged. This
 ## Upgrade checklist
 
 1. Install RAVEN 3 and run `checkRaven`. It checks the installation type, the MATLAB release, the libSBML version, SBML import and export, the LP solvers, the BLAST+, DIAMOND and HMMER binaries, and function names that overlap with other toolboxes. It downloads HiGHS, libSBML and the polytope sampler when they are missing. `checkRaven(false, 'full')` also downloads BLAST+, DIAMOND, HMMER, the GLPK and SCIP interfaces and the KEGG data (see [Toolbox dependencies and installation](#toolbox-deps)). The function `checkInstallation` forwards to `checkRaven` and warns on every call.
-2. Search the scripts for the names of RAVEN 2 that changed. The page [Find a function](find-a-function.md#names-of-raven-2) lists them, with the replacement in RAVEN 3 where there is one; the details are in [Removed functionality](raven3-migration/structure-and-renames.md#removed-functionality) and in [Renamed and merged functions](#renamed-merged-and-consolidated-functions). Replace or delete those calls. The wrappers in `deprecated/` (`makeSomething`, `consumeSomething`, `canProduce`, `canConsume`) work and warn once per session, as do `getINITModel` and `runINIT`.
+2. Search the scripts for the names of RAVEN 2 that changed. The page [Find a function](find-a-function.md#names-of-raven-2) lists them, with the replacement in RAVEN 3 where there is one; [Names and folders](#names-and-folders) describes the groups. Replace or delete those calls. The wrappers in `deprecated/` (`makeSomething`, `consumeSomething`, `canProduce`, `canConsume`) work and warn once per session, as do `getINITModel` and `runINIT`.
 3. Rebuild and validate every draft model from `getModelFromKEGG`, `getKEGGModelForOrganism` or `getModelFromHomology`. The default cut-offs, the KEGG data source and the best-hit criterion differ, so an unchanged call gives a different draft (see [Reconstruction: KEGG and homology pipelines](#kegg-reconstruction)). Check the positional calls of the six functions in [Calling convention](#calling-convention).
 4. Convert `.xlsx` curation templates to the `.tsv` format of `curateModelFromTables`. The function `importExcelModel` does not exist in RAVEN 3 (see [Excel I/O](raven3-migration/formats-and-reconstruction.md#excel-io)).
 5. Replace WoLF PSORT scores (`getWoLFScores`, or `parseScores` with `'wolf'`) with DeepLoc 2, MULocDeep, COMPARTMENTS or UniProt. The default predictor of `parseScores` differs (see [Backward-incompatible changes](raven3-migration/backward-incompatible.md#backward-incompatible-changes)).
@@ -42,10 +42,24 @@ A positional call keeps its meaning where the parameter order is unchanged. This
 7. Expect differences in YAML and SBML files on the next export of a model under version control. The changelog of RAVEN 3 lists changes in quoting, EC-code annotation and ΔG fields (see [File formats and model I/O](raven3-migration/formats-and-reconstruction.md#file-formats-and-model-io)).
 8. Compare the output of the validation pipeline of the model (model size, growth rate and task results) between RAVEN 2 and RAVEN 3 before using RAVEN 3 results.
 
+(names-and-folders)=
+## Names and folders
+
+RAVEN 3 removes 65 functions of RAVEN 2, merges or renames 8, and keeps 5 names of RAVEN 2 as wrappers. [Find a function](find-a-function.md#names-of-raven-2) lists these 78 names. These parts of RAVEN 2 have no successor:
+
+| Part | Content |
+|---|---|
+| `pathway/`, `plotting/` | Drawing and colouring of pathway maps |
+| `external/metacyc/` | Draft reconstruction from MetaCyc |
+| `legacy/` | Import from CellDesigner and code from before RAVEN 2 |
+| `software/apache-poi` | Import of models from Excel |
+| `solver/qMOMA`, `solver/solveQP` | Quadratic programming |
+
+The code of RAVEN 3 is in `src/`, in folders by function area. A script that calls RAVEN functions by name keeps working when the whole RAVEN folder, subfolders included, is on the MATLAB path. A script needs a change in three cases: it has the path of a `.m` file of RAVEN, it calls a function that was removed or merged without a wrapper, or it contains a function with the name of a RAVEN 3 function. `checkFunctionUniqueness` warns about the last case.
+
 ```{toctree}
 :hidden:
 
-raven3-migration/structure-and-renames
 raven3-migration/backward-incompatible
 raven3-migration/formats-and-reconstruction
 raven3-migration/new-and-environment

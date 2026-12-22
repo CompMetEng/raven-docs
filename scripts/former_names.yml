@@ -7,15 +7,12 @@
 #   cobrapy -- the replacement in cobrapy, when RAVEN 3 has none
 #   change  -- removed, renamed, merged or wrapper (renamed, with the RAVEN 2 name kept)
 #   note    -- what a reader has to know besides the names
-#
-# docs/raven3-migration/structure-and-renames.md explains the changes.
 version: RAVEN 2
 current: RAVEN 3
 text: >-
   The names of RAVEN 2 (2.11.4) that RAVEN 3 removed, renamed or merged. A name that is not
   listed is the same in RAVEN 3; the arguments can differ, see
-  [Upgrade from RAVEN 2](raven3-migration.md). The details of each row are in
-  [Structure, removals and renames](raven3-migration/structure-and-renames.md).
+  [Upgrade from RAVEN 2](raven3-migration.md).
 names:
   # Renamed or merged
   - former: [makeSomething]
@@ -40,13 +37,15 @@ names:
   - former: [compareRxnsGenesMetsComps]
     now: [compareMultipleModels]
     change: merged
+    note: The overlap of the models is part of its output.
   - former: [scoreComplexModel]
     now: [scoreModel]
     change: merged
+    note: The first six optional arguments are the same.
   - former: [ftINITFillGapsMILP]
     now: [getMinNrFluxes]
     change: merged
-    note: Use the option `'formulation', 'reversible'`.
+    note: Use the option `'formulation', 'reversible'`, which also allows `resolveTies`. `proveAbsGap` is an option of `ftINIT`.
   - former: [ftINITFillGapsForAllTasks]
     now: [ftINITFillGaps, fitTasks]
     change: merged
@@ -58,7 +57,7 @@ names:
   - former: [parallelPoolRAVEN]
     now: [parallelWorkersRAVEN]
     change: renamed
-    note: The function returns a number of workers and starts no pool.
+    note: The function returns a number of workers for `parfor`, and starts a pool when it is needed.
 
   # Pathway maps
   - former:
@@ -141,6 +140,7 @@ names:
   - former: [printModel]
     now: [printModelStats, printFluxes]
     change: removed
+    note: No function prints all reactions of a model without fluxes. `constructEquations` returns their equations.
   - former: [getMetsInComp]
     change: removed
     note: Use `model.metComps == compIndex`.
@@ -160,7 +160,7 @@ names:
   - former: [mapCompartments]
     now: [parseScores, getUniProtScores]
     change: removed
-    note: Use the option `compartmentMap`.
+    note: Use the option `compartmentMap`. Merged columns take the highest score, and a label that the map does not contain is dropped.
   - former: [getWoLFScores]
     change: removed
     note: RAVEN 3 does not read the output of WoLF PSORT.
@@ -176,7 +176,7 @@ names:
   - former: [getBlastFromExcel]
     now: [makeFakeBlastStructure]
     change: removed
-    note: "`makeFakeBlastStructure` builds the input of `getModelFromHomology` from a list of ortholog pairs."
+    note: "`makeFakeBlastStructure` builds the input of `getModelFromHomology` from a list of at least 10 ortholog pairs."
   - former: [emptyOrLogicalScalar, emptyOrTextOrCellOfText, emptyOrTextScalar]
     now: [parseRAVENargs]
     change: removed

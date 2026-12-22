@@ -1,11 +1,11 @@
 # Comparison of RAVEN and raven-toolbox
 
-RAVEN exists in two implementations: the MATLAB toolbox RAVEN 3 and the Python package raven-toolbox. The text below and the two detail pages help a reader who chooses between them or ports a workflow from one to the other.
+RAVEN exists in two implementations: the MATLAB toolbox RAVEN 3 and the Python package raven-toolbox. The sections below help a reader who chooses between them or ports a workflow from one to the other.
 
 - RAVEN runs in MATLAB without the COBRA Toolbox.
 - raven-toolbox is built on [cobrapy](https://cobrapy.readthedocs.io/), and a model is a `cobra.Model`.
 
-The implementations differ in function names, in functions that a single one of them has, in the form of the results and in the results of some functions. [Features specific to each implementation](raven3-vs-raven-toolbox/what-each-has.md) covers the functions that exist in a single implementation. [Differences in results between functions](raven3-vs-raven-toolbox/same-function-different-answer.md) covers functions that exist in both and return different results.
+The implementations differ in function names, in functions that a single one of them has, in the form of the results and in the results of some functions. [Features of one implementation](#features-of-one-implementation) covers the functions that exist in a single implementation. [Differences in results between functions](raven3-vs-raven-toolbox/same-function-different-answer.md) covers functions that exist in both and return different results.
 
 ## Choosing an implementation
 
@@ -55,9 +55,28 @@ The two implementations set the solver differently.
 
 [Choosing a solver](installation/index.md#choosing-a-solver) gives a recommendation by model size. In the measurements of the parameter-tuning studies, the ftINIT extraction of raven-toolbox returned different reaction sets for different solvers, seeds and thread counts. [Alternative optima of mixed-integer problems](raven3-vs-raven-toolbox/same-function-different-answer.md#alternative-optima-of-mixed-integer-problems) gives the conclusion for a port. The figures are in [ftINIT on different solvers](parameter-tuning/studies/init-solver-benchmark.md) and [ftINIT reproducibility with `resolve_ties` and `prove_abs_gap`](parameter-tuning/studies/ftinit-determinism.md).
 
-```{toctree}
-:hidden:
+## Features of one implementation
 
-raven3-vs-raven-toolbox/what-each-has
-raven3-vs-raven-toolbox/same-function-different-answer
-```
+[Find a function](find-a-function.md) lists every function that exists in one implementation, with the reason for those in MATLAB only. The features below need more than a line.
+
+### Building the KEGG artefacts
+
+raven-toolbox builds the KEGG reference files. It parses a KEGG release into tables of reactions and compounds, assembles the reference model with `build_reference_model`, builds the FASTA sets and HMM libraries per KEGG Orthology (KO) entry, and derives the phylogenetic distance matrix. The download of a KEGG release requires a KEGG FTP subscription.
+
+RAVEN loads the published files and does not build them. `buildGlobalKEGGModel` joins a downloaded bundle onto the reference model, and the phylogenetic distance matrix is a file included with RAVEN (`keggPhylDist.mat`). `getModelFromKEGG` therefore loads what `build_reference_model` builds.
+
+### Curated localization
+
+Three features of raven-toolbox have no counterpart in RAVEN: `localization.relocate_reactions`, which places reactions in compartments chosen by a curator and repairs the model around that decision; `localization.triage_localization`; and the `confidence` module, which scores the localization, the equation and the gene association of a reaction and stores the scores in the reaction notes.
+
+### Legacy tINIT method
+
+`getINITModel` and `runINIT` are the legacy tINIT method, which ftINIT replaces. RAVEN keeps them for models built with them, so such a model is reproduced in MATLAB ([Context-specific models with ftINIT](guide/init.md)). raven-toolbox has ftINIT only, as a design decision.
+
+### COBRA Toolbox conversion
+
+`ravenCobraWrapper` converts a model in memory between the RAVEN structure and the COBRA Toolbox structure, and a round trip drops some fields. The model of raven-toolbox is a `cobra.Model`, which needs no conversion, and cobrapy writes the COBRA layout to a file.
+
+### Dynamic FBA
+
+`runDynamicFBA` has no counterpart in raven-toolbox by design. Python packages for dynamic FBA include [dfba](https://pypi.org/project/dfba/) and [mewpy](https://pypi.org/project/mewpy/).
