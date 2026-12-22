@@ -1,0 +1,324 @@
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "COLO792", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "OAW42", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "effect", "arm": "scores not used for tasks", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "use_scores_for_tasks": false}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "NCIH3122", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "KMRC2", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "effect", "arm": "no_gene_score -1", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "no_gene_score": -1.0}}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "HCC1954", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "effect", "arm": "no_gene_score -4", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "no_gene_score": -4.0}}
+{"study": "ref-hart", "arm": "2", "data": "hart", "line": "HCT116", "ref": 2, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "OAW42", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "HCC1954", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "SW756", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "OAW42", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "OAW42", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "repro", "arm": "resolve+prove", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "seed": 1}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "KELLY", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "CCLFPEDS0008T", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "repro", "arm": "default", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"seed": 1}}
+{"study": "ref-hart", "arm": "p25", "data": "hart", "line": "RPE1", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "CCLFPEDS0008T", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-hart", "arm": "5", "data": "hart", "line": "HELA", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "MERO48A", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "COLO792", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "repro", "arm": "resolve+prove", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "seed": 7}}
+{"study": "noise", "arm": "noise 0.25", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "noise": 0.25, "draw": 0}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "RPE1SS51", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "noise", "arm": "noise 0.25", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "noise": 0.25, "draw": 0}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "RT11284", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "table", "arm": "3 samples", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "table": ["DLD1", "HELA", "RPE1"], "draw": 1}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "TANOUE", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "JAR", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "TANOUE", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "repro", "arm": "default", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"seed": 1}}
+{"study": "repro", "arm": "default", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"seed": 1234}}
+{"study": "ref-hart", "arm": "median", "data": "hart", "line": "HCT116", "ref": "median", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "CCSW1", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "noise", "arm": "noise 0.25", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "noise": 0.25, "draw": 1}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "TT2609C02", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "UPCISCC154", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "RDES", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "RT11284", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "effect", "arm": "scores not used for tasks", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "use_scores_for_tasks": false}}
+{"study": "noise", "arm": "noise 0.25", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "noise": 0.25, "draw": 0}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "RPE1SS51", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-hart", "arm": "5", "data": "hart", "line": "DLD1", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "LN319", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "table", "arm": "3 samples", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "table": ["GBM", "HCT116", "HELA"], "draw": 1}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "KMRC2", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "table", "arm": "2 samples", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "table": ["HCT116", "HELA"], "draw": 1}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "OAW42", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "JHH6", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-hart", "arm": "1", "data": "hart", "line": "DLD1", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "noise", "arm": "noise 0.05", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "noise": 0.05, "draw": 1}
+{"study": "repro", "arm": "resolve", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"seed": 7, "resolve_ties": true}}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "TT2609C02", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "LN319", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "KELLY", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "EM2", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-hart", "arm": "5", "data": "hart", "line": "HCT116", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "effect", "arm": "remove_genes off", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "remove_genes": false}}
+{"study": "repro", "arm": "default", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"seed": 7}}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "NCIH3122", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "table", "arm": "2 samples", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "table": ["DLD1", "RPE1"], "draw": 0}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "SW756", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-hart", "arm": "median", "data": "hart", "line": "HELA", "ref": "median", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "SNU254", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "JHH6", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "repro", "arm": "default", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"seed": 1}}
+{"study": "effect", "arm": "series 1+0", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "series": "1+0"}}
+{"study": "ref-hart", "arm": "0.5", "data": "hart", "line": "DLD1", "ref": 0.5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "table", "arm": "3 samples", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "table": ["HCT116", "HELA", "RPE1"], "draw": 0}
+{"study": "repro", "arm": "default", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"seed": 1}}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "PACADD188", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "table", "arm": "2 samples", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "table": ["DLD1", "HCT116"], "draw": 0}
+{"study": "repro", "arm": "default", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"seed": 1}}
+{"study": "effect", "arm": "no gap-filling of tasks", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "fill_gaps": false}}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "PACADD188", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "JHH6", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-hart", "arm": "0.5", "data": "hart", "line": "HCT116", "ref": 0.5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "repro", "arm": "resolve", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"seed": 1234, "resolve_ties": true}}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "CCSW1", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "repro", "arm": "default", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"seed": 7}}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "HCC1954", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "JHH6", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "repro", "arm": "resolve+prove", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "seed": 1234}}
+{"study": "table", "arm": "2 samples", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "table": ["HCT116", "HELA"], "draw": 0}
+{"study": "repro", "arm": "default", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"seed": 7}}
+{"study": "repro", "arm": "resolve+prove", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "seed": 7}}
+{"study": "effect", "arm": "series 2+1", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "series": "2+1"}}
+{"study": "effect", "arm": "series 2+1", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "series": "2+1"}}
+{"study": "repro", "arm": "default", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"seed": 1234}}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "TE10", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "effect", "arm": "scores not used for tasks", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "use_scores_for_tasks": false}}
+{"study": "effect", "arm": "no_gene_score -1", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "no_gene_score": -1.0}}
+{"study": "noise", "arm": "noise 0.05", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "noise": 0.05, "draw": 0}
+{"study": "table", "arm": "3 samples", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "table": ["DLD1", "HELA", "RPE1"], "draw": 0}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "LN319", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "table", "arm": "3 samples", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "table": ["DLD1", "GBM", "RPE1"], "draw": 0}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "SNU254", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "repro", "arm": "resolve", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"seed": 1, "resolve_ties": true}}
+{"study": "repro", "arm": "resolve+prove", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "seed": 1234}}
+{"study": "effect", "arm": "series 1+0", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "series": "1+0"}}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "TT2609C02", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "effect", "arm": "no gap-filling of tasks", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "fill_gaps": false}}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "SNU254", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "EM2", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "SHMAC5", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "SW756", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "LN319", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "effect", "arm": "remove_genes off", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "remove_genes": false}}
+{"study": "repro", "arm": "resolve+prove", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "seed": 7}}
+{"study": "effect", "arm": "no_gene_score -4", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "no_gene_score": -4.0}}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "RDES", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "table", "arm": "2 samples", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "table": ["GBM", "HCT116"], "draw": 1}
+{"study": "repro", "arm": "resolve", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"seed": 1, "resolve_ties": true}}
+{"study": "ref-hart", "arm": "2", "data": "hart", "line": "RPE1", "ref": 2, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "JHH6", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "SHMAC5", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "noise", "arm": "noise 0.25", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "noise": 0.25, "draw": 1}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "PACADD188", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "effect", "arm": "scores not used for tasks", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "use_scores_for_tasks": false}}
+{"study": "effect", "arm": "remove_genes off", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "remove_genes": false}}
+{"study": "repro", "arm": "resolve+prove", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "seed": 7}}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "NCIH3122", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "table", "arm": "3 samples", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "table": ["DLD1", "HCT116", "RPE1"], "draw": 0}
+{"study": "repro", "arm": "resolve+prove", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "seed": 1234}}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "KELLY", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "EM2", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "PACADD188", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "repro", "arm": "resolve+prove", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "seed": 1}}
+{"study": "ref-hart", "arm": "1", "data": "hart", "line": "GBM", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "table", "arm": "2 samples", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "table": ["DLD1", "HELA"], "draw": 1}
+{"study": "ref-hart", "arm": "1", "data": "hart", "line": "HCT116", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "NCIH3122", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-hart", "arm": "median", "data": "hart", "line": "GBM", "ref": "median", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "noise", "arm": "noise 0.05", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "noise": 0.05, "draw": 0}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "TE10", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "noise", "arm": "noise 0.25", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "noise": 0.25, "draw": 1}
+{"study": "repro", "arm": "resolve", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"seed": 1, "resolve_ties": true}}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "MERO48A", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "table", "arm": "3 samples", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "table": ["HCT116", "HELA", "RPE1"], "draw": 1}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "MERO48A", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "effect", "arm": "no_gene_score -4", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "no_gene_score": -4.0}}
+{"study": "table", "arm": "3 samples", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "table": ["DLD1", "GBM", "HELA"], "draw": 0}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "CCSW1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "repro", "arm": "resolve", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"seed": 1234, "resolve_ties": true}}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "COLO792", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "effect", "arm": "series 1+0", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "series": "1+0"}}
+{"study": "ref-hart", "arm": "p25", "data": "hart", "line": "GBM", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "effect", "arm": "no_gene_score -4", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "no_gene_score": -4.0}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "COLO792", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-hart", "arm": "10", "data": "hart", "line": "GBM", "ref": 10, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "SNU254", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "HCC1954", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "effect", "arm": "scores not used for tasks", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "use_scores_for_tasks": false}}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "TE10", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "effect", "arm": "no_gene_score -1", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "no_gene_score": -1.0}}
+{"study": "noise", "arm": "noise 0.05", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "noise": 0.05, "draw": 0}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "UPCISCC154", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-hart", "arm": "0.5", "data": "hart", "line": "RPE1", "ref": 0.5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "repro", "arm": "default", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"seed": 1234}}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "CCLFPEDS0008T", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "KELLY", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "effect", "arm": "scaling off", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "prep": 0}
+{"study": "noise", "arm": "noise 0.05", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "noise": 0.05, "draw": 0}
+{"study": "ref-hart", "arm": "0.5", "data": "hart", "line": "HELA", "ref": 0.5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "CCSW1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "TT2609C02", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-hart", "arm": "10", "data": "hart", "line": "RPE1", "ref": 10, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "table", "arm": "2 samples", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "table": ["GBM", "RPE1"], "draw": 1}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "EM2", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "effect", "arm": "scaling off", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "prep": 0}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "MERO48A", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-hart", "arm": "10", "data": "hart", "line": "HELA", "ref": 10, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "SW756", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-hart", "arm": "median", "data": "hart", "line": "RPE1", "ref": "median", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "repro", "arm": "resolve", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"seed": 7, "resolve_ties": true}}
+{"study": "repro", "arm": "resolve", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"seed": 1234, "resolve_ties": true}}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "TE10", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "repro", "arm": "resolve+prove", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "seed": 1234}}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "RPE1SS51", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "effect", "arm": "scaling off", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "prep": 0}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "UPCISCC154", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "TANOUE", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "SHMAC5", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "SW756", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "effect", "arm": "no gap-filling of tasks", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "fill_gaps": false}}
+{"study": "table", "arm": "3 samples", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "table": ["GBM", "HCT116", "RPE1"], "draw": 1}
+{"study": "effect", "arm": "remove_genes off", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "remove_genes": false}}
+{"study": "repro", "arm": "default", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"seed": 7}}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "RT11284", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "effect", "arm": "scaling off", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "prep": 0}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "RPE1SS51", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-hart", "arm": "1", "data": "hart", "line": "RPE1", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "JAR", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "repro", "arm": "default", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"seed": 7}}
+{"study": "effect", "arm": "no gap-filling of tasks", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "fill_gaps": false}}
+{"study": "repro", "arm": "default", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"seed": 1234}}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "RDES", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-hart", "arm": "2", "data": "hart", "line": "GBM", "ref": 2, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "NCIH3122", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "KMRC2", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "KMRC2", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "JAR", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "noise", "arm": "noise 0.05", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "noise": 0.05, "draw": 1}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "COLO792", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-hart", "arm": "p25", "data": "hart", "line": "HCT116", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "KMRC2", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "effect", "arm": "remove_genes off", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "remove_genes": false}}
+{"study": "repro", "arm": "resolve", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"seed": 1, "resolve_ties": true}}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "TE10", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "noise", "arm": "noise 0.05", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "noise": 0.05, "draw": 1}
+{"study": "noise", "arm": "noise 0.25", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "noise": 0.25, "draw": 0}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "TT2609C02", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "repro", "arm": "resolve+prove", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "seed": 7}}
+{"study": "ref-hart", "arm": "0.5", "data": "hart", "line": "GBM", "ref": 0.5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "RPE1SS51", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "effect", "arm": "scaling off", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "prep": 0}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "SHMAC5", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "TANOUE", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "KMRC2", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "effect", "arm": "series 2+1", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "series": "2+1"}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "JAR", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "TE10", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "LN319", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "SNU254", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "COLO792", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "RDES", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-hart", "arm": "5", "data": "hart", "line": "RPE1", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "noise", "arm": "noise 0.05", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "noise": 0.05, "draw": 1}
+{"study": "ref-hart", "arm": "5", "data": "hart", "line": "GBM", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "JAR", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-hart", "arm": "1", "data": "hart", "line": "HELA", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "repro", "arm": "resolve", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"seed": 1, "resolve_ties": true}}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "OAW42", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "UPCISCC154", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "noise", "arm": "noise 0.25", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "noise": 0.25, "draw": 0}
+{"study": "effect", "arm": "no gap-filling of tasks", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "fill_gaps": false}}
+{"study": "repro", "arm": "resolve+prove", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "seed": 1}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "PACADD188", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "RDES", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "repro", "arm": "resolve", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"seed": 7, "resolve_ties": true}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "RT11284", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "CCSW1", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "RT11284", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "noise", "arm": "noise 0.25", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "noise": 0.25, "draw": 1}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "CCLFPEDS0008T", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "effect", "arm": "series 2+1", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "series": "2+1"}}
+{"study": "repro", "arm": "resolve+prove", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "seed": 1}}
+{"study": "ref-hart", "arm": "10", "data": "hart", "line": "HCT116", "ref": 10, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "TT2609C02", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "TANOUE", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "KELLY", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "HCC1954", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "repro", "arm": "resolve", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"seed": 1234, "resolve_ties": true}}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "MERO48A", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "JAR", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "TANOUE", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "noise", "arm": "noise 0.05", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "noise": 0.05, "draw": 1}
+{"study": "effect", "arm": "series 1+0", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "series": "1+0"}}
+{"study": "noise", "arm": "noise 0.25", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "noise": 0.25, "draw": 1}
+{"study": "table", "arm": "3 samples", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "table": ["GBM", "HCT116", "HELA"], "draw": 1}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "HCC1954", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "SW756", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "effect", "arm": "no_gene_score -1", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "no_gene_score": -1.0}}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "KELLY", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "table", "arm": "2 samples", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "table": ["DLD1", "HELA"], "draw": 0}
+{"study": "effect", "arm": "series 2+1", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "series": "2+1"}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "LN319", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "effect", "arm": "series 1+0", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "series": "1+0"}}
+{"study": "ref-dep", "arm": "mean", "data": "dep", "line": "SHMAC5", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "CCLFPEDS0008T", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "table", "arm": "2 samples", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "table": ["HCT116", "HELA"], "draw": 1}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "JHH6", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "SHMAC5", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "PACADD188", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-hart", "arm": "p25", "data": "hart", "line": "HELA", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "UPCISCC154", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "repro", "arm": "resolve", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"seed": 7, "resolve_ties": true}}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "MERO48A", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-hart", "arm": "10", "data": "hart", "line": "DLD1", "ref": 10, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-hart", "arm": "2", "data": "hart", "line": "DLD1", "ref": 2, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-hart", "arm": "median", "data": "hart", "line": "DLD1", "ref": "median", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "NCIH3122", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "effect", "arm": "no_gene_score -1", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "no_gene_score": -1.0}}
+{"study": "effect", "arm": "no_gene_score -4", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "no_gene_score": -4.0}}
+{"study": "repro", "arm": "resolve+prove", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "seed": 1}}
+{"study": "ref-dep", "arm": "5", "data": "dep", "line": "EM2", "ref": 5, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "repro", "arm": "resolve", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"seed": 1234, "resolve_ties": true}}
+{"study": "ref-dep", "arm": "1", "data": "dep", "line": "CCLFPEDS0008T", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "SNU254", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "ref-hart", "arm": "p25", "data": "hart", "line": "DLD1", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "RDES", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "table", "arm": "2 samples", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "table": ["GBM", "RPE1"], "draw": 0}
+{"study": "ref-hart", "arm": "2", "data": "hart", "line": "HELA", "ref": 2, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "UPCISCC154", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "CCSW1", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "perm-dep", "arm": "mean", "data": "dep", "line": "EM2", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "ref-dep", "arm": "p25", "data": "dep", "line": "RT11284", "ref": "p25", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}}
+{"study": "noise", "arm": "noise 0.05", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "noise": 0.05, "draw": 0}
+{"study": "repro", "arm": "resolve+prove", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0, "seed": 1234}}
+{"study": "repro", "arm": "default", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"seed": 1234}}
+{"study": "perm-dep", "arm": "1", "data": "dep", "line": "RPE1SS51", "ref": 1, "opt": {"resolve_ties": true, "prove_abs_gap": 1.0, "time_limit": 900.0}, "perm": 1}
+{"study": "repro", "arm": "resolve", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"seed": 7, "resolve_ties": true}}
+{"study": "solver", "arm": "highs", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"backend": "highs"}, "ess": true}
+{"study": "solver", "arm": "glpk", "data": "hart", "line": "DLD1", "ref": "mean", "opt": {"backend": "glpk"}, "ess": false}
+{"study": "solver", "arm": "highs", "data": "hart", "line": "DLD1", "ref": 1, "opt": {"backend": "highs"}, "ess": true}
+{"study": "solver", "arm": "glpk", "data": "hart", "line": "DLD1", "ref": 1, "opt": {"backend": "glpk"}, "ess": false}
+{"study": "solver", "arm": "highs", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"backend": "highs"}, "ess": true}
+{"study": "solver", "arm": "glpk", "data": "hart", "line": "GBM", "ref": "mean", "opt": {"backend": "glpk"}, "ess": false}
+{"study": "solver", "arm": "highs", "data": "hart", "line": "GBM", "ref": 1, "opt": {"backend": "highs"}, "ess": true}
+{"study": "solver", "arm": "glpk", "data": "hart", "line": "GBM", "ref": 1, "opt": {"backend": "glpk"}, "ess": false}
+{"study": "solver", "arm": "highs", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"backend": "highs"}, "ess": true}
+{"study": "solver", "arm": "glpk", "data": "hart", "line": "HCT116", "ref": "mean", "opt": {"backend": "glpk"}, "ess": false}
+{"study": "solver", "arm": "highs", "data": "hart", "line": "HCT116", "ref": 1, "opt": {"backend": "highs"}, "ess": true}
+{"study": "solver", "arm": "glpk", "data": "hart", "line": "HCT116", "ref": 1, "opt": {"backend": "glpk"}, "ess": false}
+{"study": "solver", "arm": "highs", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"backend": "highs"}, "ess": true}
+{"study": "solver", "arm": "glpk", "data": "hart", "line": "HELA", "ref": "mean", "opt": {"backend": "glpk"}, "ess": false}
+{"study": "solver", "arm": "highs", "data": "hart", "line": "HELA", "ref": 1, "opt": {"backend": "highs"}, "ess": true}
+{"study": "solver", "arm": "glpk", "data": "hart", "line": "HELA", "ref": 1, "opt": {"backend": "glpk"}, "ess": false}
+{"study": "solver", "arm": "highs", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"backend": "highs"}, "ess": true}
+{"study": "solver", "arm": "glpk", "data": "hart", "line": "RPE1", "ref": "mean", "opt": {"backend": "glpk"}, "ess": false}
+{"study": "solver", "arm": "highs", "data": "hart", "line": "RPE1", "ref": 1, "opt": {"backend": "highs"}, "ess": true}
+{"study": "solver", "arm": "glpk", "data": "hart", "line": "RPE1", "ref": 1, "opt": {"backend": "glpk"}, "ess": false}
