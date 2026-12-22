@@ -4,7 +4,7 @@ raven-toolbox is the Python implementation of RAVEN, built on [cobrapy](https://
 
 ## Requirements
 
-raven-toolbox needs Python 3.11 or later and installs cobrapy and `highspy` as dependencies. The release 3.0.0b3 does not install `highspy` ([Differences in the release 3.0.0b3](index.md#differences-in-the-release-300b3)). [Requirements](index.md#requirements) lists the requirements of both toolboxes.
+[Requirements](index.md#requirements) lists the requirements of both toolboxes, and [Differences in the release 3.0.0b3](index.md#differences-in-the-release-300b3) lists what the documented release does not install.
 
 ---
 
@@ -101,9 +101,3 @@ cobra.Configuration().solver = "gurobi"
 Import `raven_toolbox` before the solver is set. The import makes `"highs"` available to cobrapy and sets the default solver, which replaces a choice that was made earlier.
 
 The environment variable `RAVEN_PYTHON_SOLVER` names the solver that raven-toolbox uses in place of the default, for example `RAVEN_PYTHON_SOLVER=highs`. A model that exists already keeps its solver. `ftinit` and `run_ftinit` take a `backend` argument (`"gurobi"`, `"highs"` or `"glpk"`). The gap-filling functions use the solver of the model.
-
----
-
-## Getting help
-
-Installation problems are reported as an issue on [GitHub](https://github.com/CompMetEng/raven-toolbox/issues).

@@ -29,37 +29,16 @@ An item that has no build for the platform is left out of the full set without a
 
 ## Cache locations
 
-In Python, raven-toolbox caches under `$XDG_CACHE_HOME`, or under `~/.cache` when that variable is not set, with the same rule on every platform:
+In Python, the files are in `~/.cache/raven_toolbox` on every platform, also on Windows and macOS, where `%LOCALAPPDATA%` and `~/Library/Caches` are not used. When `XDG_CACHE_HOME` is set, the folder is `$XDG_CACHE_HOME/raven_toolbox`.
 
-::::{tab-set}
-:::{tab-item} Linux
-
-| Item | Path |
+| Item | Folder |
 |---|---|
-| Data artefacts | `/home/<user>/.cache/raven_toolbox/data/<dataset>-<version>/` |
-| Binaries | `/home/<user>/.cache/raven_toolbox/binaries/` |
-:::
-:::{tab-item} macOS
-
-| Item | Path |
-|---|---|
-| Data artefacts | `/Users/<user>/.cache/raven_toolbox/data/<dataset>-<version>/` |
-| Binaries | `/Users/<user>/.cache/raven_toolbox/binaries/` |
-:::
-:::{tab-item} Windows
-
-| Item | Path |
-|---|---|
-| Data artefacts | `C:\Users\<user>\.cache\raven_toolbox\data\<dataset>-<version>\` |
-| Binaries | `C:\Users\<user>\.cache\raven_toolbox\binaries\` |
-:::
-::::
-
-The path `~/.cache` is used literally on every platform. The platform conventions (`%LOCALAPPDATA%` on Windows and `~/Library/Caches` on macOS) do not apply.
+| Data | `data/<dataset>-<version>/` |
+| Executables | `binaries/` |
 
 The version is part of the path, so the data of two KEGG releases can be stored beside each other. raven-toolbox downloads the KEGG release that its own version pins, which is `kegg120`. Another release is used only from a folder that is given as `artefact_dir`.
 
-In MATLAB the files are stored in `src/external/<item>` of the RAVEN installation, each item in its own folder (`highs`, `libSBML`, `PolytopeSampler`, `blast+`, `diamond`, `hmmer`). When that folder cannot be written, for example in a read-only installation, the solver interfaces, libSBML and the polytope sampler go to a folder of the MATLAB preferences, or to the temporary folder. The MATLAB preference `RAVEN/binaryDir`, when it is set, replaces `src/external` for the solver interfaces and libSBML. BLAST+, DIAMOND and HMMER must be in `src/external`, because `getBlast`, `getDiamond` and `getKEGGModelForOrganism` run them from that folder only. The KEGG data of the full set is stored in `src/reconstruction/kegg`, and the HMM library can also be in another folder, which the argument `dataDir` of `getKEGGModelForOrganism` names.
+In MATLAB the files are stored in `src/external/<item>` of the RAVEN installation, each item in its own folder (`highs`, `libSBML`, `PolytopeSampler`, `blast+`, `diamond`, `hmmer`). When that folder cannot be written, for example in a read-only installation, the solver interfaces, libSBML and the polytope sampler go to a folder of the MATLAB preferences, or to the temporary folder. The MATLAB preference `RAVEN/binaryDir`, when it is set with `setpref('RAVEN', 'binaryDir', '<folder>')` before `checkRaven`, replaces `src/external` for the solver interfaces and libSBML. BLAST+, DIAMOND and HMMER must be in `src/external`, because `getBlast`, `getDiamond` and `getKEGGModelForOrganism` run them from that folder only. The KEGG data of the full set is stored in `src/reconstruction/kegg`, and the HMM library can also be in another folder, which the argument `dataDir` of `getKEGGModelForOrganism` names.
 
 ## Tool resolution
 
@@ -79,7 +58,7 @@ In Python, an existing installation therefore takes precedence, and the bundled 
 
 ## Fetching before first use
 
-A download on first use takes place inside the first run. Both toolboxes can fetch the files before that run. Every download is checked against the checksum that the manifest of toolbox-assets lists for it. In MATLAB, a file is kept unchecked with a warning when the manifest cannot be read or does not list the file.
+A download on first use takes place inside the first run. Both toolboxes can fetch the files before that run. Every download is checked against the checksum that the manifest of toolbox-assets lists for it. In MATLAB, a file is kept unchecked with a warning when the manifest cannot be read or does not list the file. A file that is already stored is used without a new check. In Python, `ensure_data_file` with `verify=True` checks a stored data file and downloads it again when the checksum differs.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -115,7 +94,7 @@ The command skips anything that is on the `PATH` already and reports tools witho
 
 ## Working offline
 
-[Offline and managed machines](index.md#offline-and-managed-machines) gives the order of the steps for each situation. Each step was verified on its own, and no complete recipe from start to finish was tested.
+Each step was verified on its own, and no complete recipe from start to finish was tested.
 
 ### MATLAB
 
@@ -128,33 +107,19 @@ The command skips anything that is on the `PATH` already and reports tools witho
 
 `RAVEN_PYTHON_AUTOFETCH` set to `0`, `false`, `no` or `off` stops raven-toolbox from downloading executables and the library of the CRHMC sampler. Resolution then stops at the `PATH` and raises an error that names the missing tool. A copy in the cache is not used either, so leave the variable unset on a machine that works from a copied cache. A file in the cache is used without network access. The explicit command `raven-toolbox-binaries` fetches when it is run. The variable has no effect on the KEGG data, which a function downloads when the cache lacks them. An air-gapped setup fetches once on a connected machine and copies the cache.
 
-On compute nodes, the order is: on a connected login node, set `XDG_CACHE_HOME` to a folder that the nodes can read and run `raven-toolbox-binaries --set runtime`; in the job, set the same `XDG_CACHE_HOME`. A reconstruction from KEGG also needs the KEGG data in that cache: on the login node, `ensure_kegg_data()` of `raven_toolbox.data` fetches the KEGG core bundle, and `ensure_kegg_hmm_library` fetches the HMM library of a domain. One call of `random_sampling` on the login node stores the library of the default sampling method in the cache. Installing the package and its dependencies without network access is not covered here.
+On compute nodes, the order is: on a connected login node, set `XDG_CACHE_HOME` to a folder that the nodes can read and run `raven-toolbox-binaries --set runtime`; in the job, activate the virtual environment and set the same `XDG_CACHE_HOME`. A reconstruction from KEGG also needs the KEGG data in that cache: on the login node, `ensure_kegg_data()` of `raven_toolbox.data` fetches the KEGG core bundle, and `ensure_kegg_hmm_library` fetches the HMM library of a domain. One call of `random_sampling` on the login node stores the library of the default sampling method in the cache. Installing the package and its dependencies without network access is not covered here.
 
 For data artefacts, an explicit directory replaces the cache. `get_kegg_model_for_organism_from_artefacts` and the related functions take an `artefact_dir=` argument, and `dataDir` of MATLAB is explicit already.
 
 ## Platform support
 
-Every tool is invoked as a subprocess, so the availability of a native build for the platform determines the support. The bundles in `toolbox-assets` are built for Linux on x86-64, macOS on Apple silicon (arm64) and Windows on x86-64. macOS on Intel (x86-64) has bundles of BLAST+, DIAMOND and HMMER; the BLAST+ build needs macOS 14 or later, and the DIAMOND and HMMER builds macOS 13.4 or later. Linux on arm64 has no bundle. The table applies to Linux, macOS on Apple silicon and Windows. `hmmbuild`, MAFFT and CD-HIT build HMM libraries, which raven-toolbox does and RAVEN does not.
-
-| Tool | Linux | macOS | Windows |
-|---|---|---|---|
-| BLAST+ | yes | yes | yes |
-| DIAMOND | yes | yes | yes |
-| HMMER `hmmsearch` | yes | yes | yes |
+Every tool is invoked as a subprocess, so the availability of a native build for the platform determines the support. BLAST+, DIAMOND and HMMER have bundles for Linux and Windows on x86-64 and for macOS on both processors. Linux on arm64 has no bundle. On macOS, the BLAST+ build needs macOS 14 or later, and the DIAMOND and HMMER builds macOS 13.4 or later. `hmmbuild`, MAFFT and CD-HIT build HMM libraries, which raven-toolbox does and RAVEN does not.
 
 On Windows, homology reconstruction and the KEGG query path run natively, because they need these three tools. Building an HMM library needs MAFFT and CD-HIT, which have no Windows builds. Building runs in Windows Subsystem for Linux 2 (WSL2), with Python and the binaries both inside it, because raven-toolbox calls the resolved executable directly and does not translate paths between Windows and WSL.
 
-:::{admonition} Troubleshooting
-:class: warning
+## Disk space
 
-| Problem | Possible reason | Solution |
-|---|---|---|
-| A machine without network | The first reconstruction needs to download files, which fails without a network. | Fetch on a connected machine and copy the files. In MATLAB, run `checkRaven(false, 'full')` and copy the RAVEN folder. In Python, copy `~/.cache/raven_toolbox`. |
-| An unexpected version of a tool in Python | The `PATH` takes precedence over the pinned bundle, so a conda environment with an old BLAST+ supplies it without a message. | Point the `RAVEN_PYTHON_*` variable at the intended binary. |
-| A read-only or unusual home directory in Python | The cache follows `XDG_CACHE_HOME`. | Set `XDG_CACHE_HOME` to a writable location on a shared or containerised machine. |
-| Building HMM libraries on Windows | MAFFT and CD-HIT have no Windows builds. | Use WSL2 with Python and the binaries both inside it. |
-| Disk space | The HMM libraries are the largest item, and the first KEGG model build needs a few hundred MB of working space beyond the download. | Free the space, or store the files elsewhere. In MATLAB, a `dataDir` on another disk holds the HMM library. In Python, `XDG_CACHE_HOME` sets the folder ([Cache locations](#cache-locations)). |
-:::
+The HMM libraries are the largest item, and the first KEGG model build needs a few hundred MB of working space beyond the download. In MATLAB, a `dataDir` on another disk holds the HMM library. In Python, `XDG_CACHE_HOME` sets the folder ([Cache locations](#cache-locations)).
 
 ## See also
 
