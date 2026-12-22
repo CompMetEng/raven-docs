@@ -8,7 +8,8 @@ The tables have the numerical defaults of RAVEN (MATLAB) and raven-toolbox (Pyth
 
 | Setting | Default | Basis |
 |---|---|---|
-| `strictness` | 1 | Requires a hit in both directions. For a distant bacterial template, 3 with an identity of 25 % found more reactions |
+| `preferredOrder` (Python `preferred_order`) | the order of the templates in the call | A gene gives reactions from one template. With all templates combined (`'all'`), half as large a fraction of the reactions was right |
+| `strictness` | 1 | Requires a hit in both directions. For a distant bacterial template, 3 with an identity of 25 % found more reactions; for eukaryotes it was not better |
 | `minIde` (Python `min_identity`) | 40 | Kept from RAVEN 2; suits a close template |
 | `minLen` (Python `min_align_len`) | 100 | 50 and 100 gave equal scores and 200 a lower one. RAVEN 2 used 200 |
 | `maxE` (Python `max_evalue`) | 1e-30 | Kept from RAVEN 2; removes 1 to 2 % of the pairs that pass the other cut-offs |
@@ -17,7 +18,7 @@ The tables have the numerical defaults of RAVEN (MATLAB) and raven-toolbox (Pyth
 
 Studies:
 
-- [Homology cut-off calibration](studies/homology-cutoff-calibration.md): mutual best hits with a lower identity suit a distant bacterial template, and the defaults suit a close relative.
+- [Homology cut-off calibration](studies/homology-cutoff-calibration.md): mutual best hits with a lower identity suit a distant bacterial template, and the defaults suit a close relative and eukaryotes.
 - [Sources of a draft model](studies/draft-sources.md): KEGG and one close template together found 84 % of the metabolic genes, and one close template alone 45 %.
 
 ## KEGG-based reconstruction
@@ -94,7 +95,8 @@ Studies:
 |---|---|---|
 | `method` | `crhmc` | On yeast-GEM, the largest R-hat was 1.003 for `crhmc`, 2.455 for `achr` and 3.567 for `chrr` ([Sampling methods](../guide/sampling-methods.md)) |
 | `nSamples` (Python `n_samples`) | 1000 | Convention |
-| `thinning` | 100 | Default of cobrapy, for `achr` and `chrr`; not sufficient for a genome-scale model |
+| `thinning` | 1000 for `achr`, 100 for `chrr` | For `achr`, more independent samples than with the 100 of cobrapy; not sufficient for a genome-scale model |
+| `maxTime` of `sampleCRHMC` (Python `max_time` of `sample_crhmc`) | 8 hours | The former limit of 1 hour stopped runs on ecYeastGEM before 1000 effective samples. The function warns when it stops at the limit |
 | `nBurnin` (Python `warmup`) | 1000 | For `chrr`; not tested |
 | `nObjectives` (Python `n_objectives`) | 2 | [Bordel et al. 2010](https://doi.org/10.1371/journal.pcbi.1000859) |
 | `replaceBoundsWithInf` (Python `replace_max_bound`) | true | Random objectives without the largest bound of the model |
@@ -117,7 +119,7 @@ Study: [Flux sampling convergence and settings](studies/sampling-convergence-cal
 | Setting | Default | Basis |
 |---|---|---|
 | `feasTol` in RAVEN | 1e-8 | Correct gene calls. A value of 1e-9 stops GLPK on yeast-GEM in RAVEN |
-| `tolerance` of a model in raven-toolbox | 1e-9 for models from YAML and MAT files | Correct gene calls. The 1e-7 of cobrapy gave wrong ones |
+| `tolerance` of a model with raven-toolbox | 1e-9 | Correct gene calls. The 1e-7 of cobrapy gave wrong ones |
 
 Study: [Solver tolerance](studies/solver-tolerance.md): a tolerance of 1e-8 or tighter is needed for correct gene calls.
 

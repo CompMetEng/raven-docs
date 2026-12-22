@@ -1,14 +1,14 @@
 # Solver tolerance
 
-The feasibility tolerance of the solver is the error that it accepts in each mass balance. RAVEN sets 1e-8. raven-toolbox sets 1e-9 for models that it reads from YAML and MAT files, and a model that cobrapy reads has the default of cobrapy, 1e-7.
+The feasibility tolerance of the solver is the error that it accepts in each mass balance. RAVEN sets 1e-8. raven-toolbox sets 1e-9 for the models that it reads and, when it is imported, as the default of cobrapy. Without raven-toolbox, the default of cobrapy is 1e-7.
 
 At 1e-8 and 1e-9, Gurobi and HiGHS gave the same growth rates, flux ranges and gene deletions in five models, and GLPK in four of them. At 1e-7, some essential genes were called dispensable.
 
 | Tolerance | Used for | Wrong gene calls |
 |---|---|---|
-| 1e-9 | Python, models from YAML or MAT files | 0 |
+| 1e-9 | Python with raven-toolbox | 0 |
 | 1e-8 | MATLAB | 0 |
-| 1e-7 | Python, models read with cobrapy | 7 |
+| 1e-7 | cobrapy without raven-toolbox | 7 |
 | 1e-6 | not used | 9 |
 
 The calls are the sum over five models and three solvers, with 150 gene deletions per model. A call is wrong when it differs from the call of Gurobi at 1e-9 at a growth ratio of 0.01.
@@ -17,12 +17,11 @@ The wrong calls concern three genes in yeast-GEM and ecYeastGEM and trace compon
 
 ## Setting in Python
 
+The import of `raven_toolbox` sets the tolerance of the models that are created or read afterwards. A model that was read before keeps its tolerance, and so does a value that was set in `cobra.Configuration()` before the import. The tolerance of a single model is changed with:
+
 ```python
-model = cobra.io.read_sbml_model("model.xml")
 model.tolerance = 1e-9
 ```
-
-`set_raven_tolerance` of `raven_toolbox.utils.solver` sets the same value.
 
 ## Limits
 
