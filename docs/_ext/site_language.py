@@ -8,7 +8,8 @@
 * ``:::{difference} SUMMARY`` explains a difference between the languages. It is
   always visible.
 * "`name` (Python `name`)" and "`name` / `name`" on a guide or installation page
-  are shown as one name after a language is chosen.
+  are shown as one name after a language is chosen. The same applies to the lists
+  "`a`, `b` and `c` (Python `a`, `b` and `c`)".
 * A longer note "(Python: ...)" or "(MATLAB: ...)" on these pages is hidden after
   the other language is chosen. A note that names both languages stays.
 
@@ -27,7 +28,7 @@ from sphinx.util.docutils import SphinxDirective
 
 NAMES = {"matlab": "MATLAB", "python": "Python"}
 # Pages on which a pair of names is shown as one name. The migration pages compare the names.
-ONE_NAME = ("index", "guide/", "installation/")
+ONE_NAME = ("index", "guide/", "installation/", "gecko3-upgrade-project", "gecko4-")
 # Applies the stored language before the page is drawn; language-sync.js does the rest.
 EARLY = """(function () {
   var asked = (new URLSearchParams(location.search).get("lang") || "").toLowerCase(), stored = null;
@@ -142,10 +143,40 @@ class NamePairs(SphinxPostTransform):
         if not self.env.docname.startswith(ONE_NAME):
             return
         self.brackets()
+        self.lists()
         self.slashes()
         for parent in list(self.document.findall(nodes.TextElement)):
             if not isinstance(parent, (nodes.literal, nodes.FixedTextElement)):
                 self.notes(parent)
+
+    def lists(self):
+        """Mark "`a`, `b` and `c` (Python `a`, `b` and `c`)", with the same number of names in both lists."""
+        joins = (", ", " and ", " or ", ", and ", ", or ")
+        for between in list(self.document.findall(nodes.Text)):
+            if between.astext() not in (" (Python ", " (Python: ") or between.parent is None:
+                continue
+            parent = between.parent
+            at = next(i for i, node in enumerate(parent.children) if node is between)
+            end = at + 1
+            while end + 2 < len(parent) and self.is_name(parent[end]) and parent[end + 1].astext() in joins:
+                end += 2
+            count = (end - at + 1) // 2
+            start = at - 2 * count + 1
+            if count < 2 or start < 0 or end + 1 >= len(parent) or not self.is_name(parent[end]):
+                continue
+            after = parent[end + 1]
+            if not isinstance(after, nodes.Text) or not after.astext().startswith(")"):
+                continue
+            matlab, python = parent[start:at], parent[at + 1 : end + 1]
+            if not all(self.is_name(node) for node in matlab[::2]) or any(node.astext() not in joins for node in matlab[1::2]):
+                continue
+            parent[start : end + 2] = [
+                nodes.inline("", "", *matlab, classes=["paired-name", "matlab"]),
+                nodes.inline("", " (Python ", classes=["paired-name", "bracket"]),
+                nodes.inline("", "", *python, classes=["paired-name", "python"]),
+                nodes.inline("", ")", classes=["paired-name", "bracket"]),
+                nodes.Text(after.astext()[1:]),
+            ]
 
     def slashes(self):
         for between in list(self.document.findall(nodes.Text)):

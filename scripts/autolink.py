@@ -39,9 +39,9 @@ COBRA_INDEX = COBRAPY_URL
 
 _FENCE = re.compile(r"^\s*(```|~~~)")
 _HEADING = re.compile(r"^#{1,6}\s")
-# An inline code span that is not the text of a markdown link ([`x`](...)) and
-# not the content of a role ({bdg-link-secondary}`...`).
-_SPAN = re.compile(r"(?<![\[}`])`([^`\n]+)`(?![`\]])")
+# A markdown link, which is kept as it is, or an inline code span that is not the
+# content of a role ({bdg-link-secondary}`...`).
+_SPAN = re.compile(r"\[(?:`[^`\n]+`|[^`\[\]\n])*\]\([^()\n]*\)|(?<![\[}`])`([^`\n]+)`(?![`\]])")
 _BADGE = re.compile(r"\{bdg-link-secondary\}`cobrapy <" + re.escape(COBRA_INDEX) + r">`")
 _IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$")
 _SNAKE = re.compile(r"^[a-z][a-z0-9]+(?:_[a-z0-9]+)+$")
@@ -127,6 +127,8 @@ class Linker:
 
         def replace(m: re.Match) -> str:
             raw = m.group(1)
+            if raw is None:
+                return m.group(0)
             token = raw.strip()
             token = token[:-2] if token.endswith("()") else token
             found = self.target(token, badged, up)
