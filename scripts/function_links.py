@@ -46,6 +46,15 @@ def python_imports(code: str, package: str) -> set[str]:
     return names
 
 
+def functions_tables(docs_root: Path) -> dict[str, set[str]]:
+    """{page: the names in its table of functions} for the guide pages."""
+    return {
+        path.relative_to(docs_root).as_posix(): spans("\n".join(_FUNCTIONS_SECTION.findall(path.read_text(encoding="utf-8"))))
+        for folder in PROJECT.guide_folders
+        for path in sorted((docs_root / folder).rglob("*.md"))
+    }
+
+
 def guide_links(docs_root: Path, matlab: set[str], python: set[str]) -> dict[str, dict[str, list[tuple[str, str]]]]:
     """{"matlab" or "python": {function: [(page title, page)]}} for the guide pages.
 
