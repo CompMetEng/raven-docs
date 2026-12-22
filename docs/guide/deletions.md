@@ -294,6 +294,7 @@ The reference is computed before the knockout. Without `solution=`, cobrapy take
 - Gene and reaction knockouts are confused. Deleting a gene silences a reaction when the gene rule says so. Isozymes mask single knockouts, which the double deletions test.
 - A knockout looks lethal because the medium is wrong. Essentiality is relative to the medium and the objective, and both are stated with the result ([Growth media and conditions](media.md)).
 - Essentiality is read from a threshold. `growth < 1e-6` is a numerical limit. State the threshold with the result, because `1e-6` counts only the complete loss of growth.
+- An essential gene appears dispensable. A solver that accepts errors of 1e-7 or more in the mass balances can hide the demand for a trace component of the biomass, such as haem. The defaults of RAVEN and raven-toolbox avoid this, and a model that cobrapy read before `raven_toolbox` was imported keeps 1e-7 ([Tolerance](solvers.md#tolerance)).
 - A double deletion runs on a genome-scale model. The run time grows with the square of the number of genes, so restrict the lists or accept the wait.
 :::
 
