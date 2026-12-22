@@ -15,6 +15,7 @@ The pages of the [user guide](../guide/index.md) load these files with a short p
 | [`zeroFlux.tsv`](zeroFlux.tsv) | 0.02 kB | written for this guide | [Comparing a model with measured conditions](../guide/experiments.md) |
 | [`tasks.txt`](tasks.txt) | 0.3 kB | written for this guide | [Metabolic tasks](../guide/tasks.md) and [Gap-filling](../guide/gap-filling.md): a task list for `smallYeast.yml` |
 | [`curation-mets.tsv`](curation-mets.tsv) | 0.3 kB | written for this guide | [Table-driven curation](../guide/curation.md): a metabolite curation table |
+| [`curation-genes.tsv`](curation-genes.tsv), [`curation-rxns.tsv`](curation-rxns.tsv), [`curation-rxns-coeffs.tsv`](curation-rxns-coeffs.tsv) | 0.3 kB together | written for this guide | [Table-driven curation](../guide/curation.md): the tables that add a gene and a reaction |
 | [`hpa-sample.tsv`](hpa-sample.tsv) | 0.6 kB | an excerpt of ten rows in Human Protein Atlas format | [Context-specific models with ftINIT](../guide/init.md) |
 
 The two small yeast models are part of the RAVEN Toolbox (GPL-3.0 licence). yeast-GEM is the consensus genome-scale model of *Saccharomyces cerevisiae* ([SysBioChalmers/yeast-GEM](https://github.com/SysBioChalmers/yeast-GEM), CC-BY-4.0). It is pinned at release v9.1.0, so the numbers printed in the guide stay reproducible while the model develops.

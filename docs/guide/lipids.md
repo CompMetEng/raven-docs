@@ -260,6 +260,8 @@ growth: 0.0795 /h
 :::
 ::::
 
+The change also raises the lipid content, here by 0.013 g/gDW, so the biomass sums to 1.013 g/gDW. Rescale another component afterwards so that it sums to 1 g/gDW again ([Biomass composition](biomass.md#changing-one-component)).
+
 ## Using it for another model
 
 The conversion from a pooled model to a SLIME model needs a lipid config of the model. For a model that already has a SLIME layer, `unslimer` derives the config. To write a config by hand, start from the files that `unslimer` writes for yeast-GEM and replace their content. `validate_config` (Python) checks a config against a pooled model before the conversion.

@@ -106,7 +106,7 @@ Nothing is inferred beyond what the stoichiometry supports. On a model with wron
 
 Database cross-references are stored in MIRIAM form as a namespace and an identifier, for example `chebi/CHEBI:15589`. RAVEN keeps them in `metMiriams` and `rxnMiriams`. `extractMiriam` reads them, and `editMiriam` changes one without affecting the others. cobrapy keeps the same information in the `annotation` dictionary of each object, which is read and written as an ordinary dictionary. [Reading and writing models](io.md) covers how both forms survive a round trip.
 
-Thermodynamic data is kept in a separate file. `loadDeltaG` (Python `load_delta_g`) reads tab-delimited or CSV files of standard Gibbs free energies onto the metabolites and reactions, and `saveDeltaG` (Python `save_delta_g`) writes them. The delimiter is a tab by default and a comma for a file with the extension `.csv`. Keeping the data in a table file lets a thermodynamics run be versioned and reviewed apart from the model and be applied again after the model changes.
+Thermodynamic data is kept in a separate file. `loadDeltaG` (Python `load_delta_g`) reads tab-delimited or CSV files of standard Gibbs free energies onto the metabolites and reactions, and `saveDeltaG` (Python `save_delta_g`) writes them. The delimiter is a tab by default and a comma for a file with the extension `.csv`. A table can have a placeholder for a missing value, such as 10000000 in the tables of yeast-GEM v9.1.0 (777 of 4102 reactions and 316 of 2748 metabolites). The functions store it as a number, so remove these rows before loading. Keeping the data in a table file lets a thermodynamics run be versioned and reviewed apart from the model and be applied again after the model changes.
 
 ## Names and sequences
 
