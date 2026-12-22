@@ -68,7 +68,7 @@ The next reaction is hexokinase, which needs ATP, ADP and glucose-6-phosphate in
 metsToAdd.mets = {'m5', 'm6', 'm7'};
 metsToAdd.metNames = {'ATP', 'ADP', 'glucose-6-phosphate'};
 metsToAdd.compartments = 'e';
-metsToAdd.metFormulas = {'C10H12N5O13P3', 'C10H12N5O10P2', 'C6H11O9P'};
+metsToAdd.metFormulas = {'C10H16N5O13P3', 'C10H15N5O10P2', 'C6H13O9P'};
 model = addMets(model, metsToAdd);
 fprintf('%d metabolites\n', numel(model.mets));
 ```
@@ -84,9 +84,9 @@ fprintf('%d metabolites\n', numel(model.mets));
 from cobra import Metabolite
 
 model.add_metabolites([
-    Metabolite("m5", name="ATP", formula="C10H12N5O13P3", compartment="e"),
-    Metabolite("m6", name="ADP", formula="C10H12N5O10P2", compartment="e"),
-    Metabolite("m7", name="glucose-6-phosphate", formula="C6H11O9P", compartment="e"),
+    Metabolite("m5", name="ATP", formula="C10H16N5O13P3", compartment="e"),
+    Metabolite("m6", name="ADP", formula="C10H15N5O10P2", compartment="e"),
+    Metabolite("m7", name="glucose-6-phosphate", formula="C6H13O9P", compartment="e"),
 ])
 print(len(model.metabolites), "metabolites")
 ```
@@ -97,7 +97,7 @@ print(len(model.metabolites), "metabolites")
 :::
 ::::
 
-A metabolite is given a formula and a compartment when it is added. [Quality control](quality-control.md) checks both, and adding them later means revisiting every reaction written in between.
+A metabolite is given a formula and a compartment when it is added. Without the formula, the balance of every reaction with this metabolite is undecidable ([Quality control](quality-control.md)).
 
 ## Adding a reaction
 
@@ -169,8 +169,8 @@ The arrow sets the bounds, so an irreversible reaction needs no bounds, and boun
 RAVEN takes the default from `model.annotation.defaultUB` when the model has this field, and uses `Inf` otherwise. The Python function takes the default upper bound of cobrapy, which is 1000.
 :::
 
-:::{difference} An unknown gene or metabolite raises an error in MATLAB and is created in Python
-In MATLAB, `allowNewGenes` and `allowNewMets` default to `false`. `addRxns` raises an error for an unknown identifier unless the option is set, and a mistyped identifier does not create a new entity. In Python, `allow_new_genes` and `allow_new_mets` default to `True`, and a typo creates a new gene or metabolite without an error.
+:::{difference} An unknown gene raises an error in MATLAB and is created in Python
+In MATLAB, `allowNewGenes` and `allowNewMets` default to `false`. `addRxns` raises an error for an unknown identifier unless the option is set, and a mistyped identifier does not create a new entity. In Python, `allow_new_genes` and `allow_new_mets` default to `True`. A mistyped gene is created without an error. A mistyped metabolite is created when its compartment is known, from the argument `compartment` or from a token `name[comp]`, and raises `ValueError` otherwise.
 :::
 
 ## Adding exchanges
@@ -207,7 +207,7 @@ print(sorted(rxn.id for rxn in model.exchanges))
 ['EX_m1', 'EX_m2', 'EX_m3', 'EX_m4', 'EX_m5', 'EX_m6', 'EX_m7']
 ```
 
-`add_boundary` determines that `e` is the external compartment. It raises an error when no compartment looks external, which is the usual cause of a failure in a small hand-built model. A compartment with a recognisable name, or an exchange built as an ordinary reaction with a single metabolite, avoids the error. `type="demand"` and `type="sink"` add the other two kinds of boundary reactions, which cobrapy keeps in separate collections.
+`add_boundary` determines that `e` is the external compartment. It raises an error when no compartment looks external, and when the metabolite is in a compartment other than the external one. A recognisable name for the external compartment avoids the first error. An exchange built as an ordinary reaction with a single metabolite avoids both. `type="demand"` and `type="sink"` add the other two kinds of boundary reactions, which cobrapy keeps in separate collections.
 :::
 ::::
 
@@ -247,7 +247,7 @@ HEX1 flux: 1000.00
 :::{admonition} Troubleshooting
 :class: warning
 
-- A typo creates a metabolite. The defaults differ: in Python, `add_reactions_from_equations` creates unknown metabolites and genes, and in MATLAB, `addRxns` raises a `RAVEN:badInput` error unless `allowNewMets` and `allowNewGenes` are set. `m7` and `M7` therefore become two metabolites in Python and an error in MATLAB. In Python, `allow_new_mets=False` and `allow_new_genes=False` are set once everything is defined.
+- A typo creates a gene or a metabolite. The defaults differ: in Python, `add_reactions_from_equations` creates unknown genes, and unknown metabolites when `compartment` is given. In MATLAB, `addRxns` raises a `RAVEN:badInput` error unless `allowNewMets` and `allowNewGenes` are set. In Python, `allow_new_mets=False` and `allow_new_genes=False` are set once everything is defined.
 - The model has no exchange reactions. Nothing is taken up or secreted, so growth is zero and no error explains it.
 - The model has no external compartment. In Python, `add_boundary` cannot determine one and raises an error. In MATLAB, `addExchangeRxns` adds exchange reactions for internal metabolites without a warning, which opens the model to the uptake and secretion of intermediates.
 :::

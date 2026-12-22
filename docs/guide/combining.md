@@ -91,14 +91,14 @@ merged: 106 rxns, 52 mets, 61 genes
 
 The number of reactions doubles and the number of metabolites does not. The two models describe the same 52 metabolites, which the merged model shares, and every reaction of both sources is copied.
 
-The asymmetry follows from the matching rules. Metabolites are matched by name and compartment (`metaboliteName[comp]`) and genes by name, so anything that the two models call by the same name becomes one entity. Reactions are matched on nothing, which MATLAB reports in a warning. An identifier that exists in both models receives the identifier of the source model as a suffix (`HXK` and `HXK_second`), which keeps the identifiers unique, and the two reactions are not reconciled. Python renames in the same way and gives no warning.
+The asymmetry follows from the matching rules. Metabolites are matched by name and compartment (`metaboliteName[comp]`) and genes by identifier, so anything that the two models call by the same name or gene identifier becomes one entity. Reactions are matched on nothing, which MATLAB reports in a warning. An identifier that exists in both models receives the identifier of the source model as a suffix (`HXK` and `HXK_second`), which keeps the identifiers unique, and the two reactions are not reconciled. Python renames in the same way and gives no warning.
 
 The option `metParam` (Python `match_by`) selects what metabolites are matched on. The value `"metNames"` (Python `"name"`) is the default and is used in the example, and `"mets"` (Python `"id"`) matches on identifier. Matching on identifier suits two models from the same database, where the identifiers have the same meaning and the names may differ.
 
 :::{admonition} Name-based merging
 :class: warning
 
-Two models built from different databases usually share almost no metabolite names either. The merge then gives a model with two disconnected halves. Merging assumes consistent naming, and the naming should be checked before the merge.
+Two databases can use different names for one metabolite, and each such metabolite becomes two in the merged model. If most names differ, the merged model has two disconnected halves. Count the shared names before the merge.
 :::
 
 ## Contraction and simplification
@@ -144,6 +144,7 @@ Every RAVEN function here returns a new model struct and leaves its input unchan
 | Python | Behaviour |
 |---|---|
 | `contract_model` | changes the model in place and returns the ids of the removed reactions |
+| `expand_model` | changes the model in place and returns the ids of the new reactions |
 | `simplify_model` | changes the model in place and returns `None` |
 | `merge_models`, `merge_compartments` | return a new model |
 
@@ -234,6 +235,8 @@ print(f"{len(dropped)} transport reactions dropped")
 ::::
 
 Seven metabolites of this model exist in both compartments, so 52 metabolites collapse to 45. The three reactions that moved a metabolite across the mitochondrial membrane become `A -> A`, contain no information and are dropped.
+
+In MATLAB, the metabolites that have the same name are merged. In Python, the metabolites whose identifiers are equal without the compartment suffix are merged, such as `ACCOA_c` and `ACCOA_m`. A model with other identifiers, such as yeast-GEM with `s_0373` and `s_0376` for acetyl-CoA, has no such pairs. The Python function then returns the model without merged metabolites and gives no warning. The call `merge_compartments(model, base_metabolite=lambda m: m.name)` merges by name, as RAVEN does. On yeast-GEM it reduces 2748 metabolites to 1337.
 
 The merged metabolite is one of its copies, with all fields of that copy (identifier, name, formula, charge, annotation), and raven-toolbox also adds `notes["merged_base_id"]`. The copy is the one in the merged compartment if there is one, and otherwise the copy whose identifier sorts first (`ACCOA_c` before `ACCOA_m`). The identifier can therefore name a compartment that the merged model does not contain.
 

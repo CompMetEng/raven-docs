@@ -32,7 +32,7 @@ A data folder holds up to three files, and each is optional:
 
 - `Condition` is the name of the carbon source. The exchange column with the same metabolite name is the carbon source of the row, and a name can occur in several rows.
 - `Ptot` is the total protein content in g/gDW and `grRate` the growth rate in 1/h. `Ptot` is empty (`NaN`) when it was not measured.
-- One column per exchange reaction, with the header `<metabolite> (<reaction id>)`, holds the flux in mmol/gDW/h. The sign follows the model, so in yeast-GEM an uptake is negative. `NaN` means that the flux was not measured, and `-1000` or `1000` means an uptake or an excretion that is not limited.
+- One column per exchange reaction, with the header `<metabolite> (<reaction id>)`, holds the flux in mmol/gDW/h. An uptake is negative and an excretion is positive. `NaN` means that the flux was not measured, and `-1000` or `1000` means an uptake or an excretion that is not limited. Use `-1000` for the carbon source in `maxGrowth.tsv`. In `fluxData.tsv` write `NaN` for a flux that was not measured, because the distance compares `-1000` as if it were a measurement.
 - `weight` is optional and is the weight of the condition in the distance. A condition with the weight 0 is left out of the simulation and of the distance, and its `Condition` need not match an exchange column, so a row that another step reads, such as a standard condition, can stay in the file. Without the column every condition has the weight 1.
 - `source` is optional and is a free text that says where the row comes from.
 
@@ -112,7 +112,7 @@ maximum-growth conditions: None
 
 ## Constrain the model to one condition
 
-`applyFluxDataConstraints` (Python `apply_flux_data_constraints`) sets the bounds of the biomass reaction and of the measured exchange reactions to one condition, chosen by its number or its name. The biomass reaction gets the measured growth rate as its upper bound. An exchange reaction gets the measured flux as one bound and 0 as the other, so it may carry less than the measured flux. A percentage between 0 and 100 instead sets both bounds around the measured flux, with that percentage in total: 10 gives 0.95 and 1.05 times the flux. The preferred carbon source of the model is closed first, so that the data alone decides which carbon source is used, and its reaction id is the argument `cSource` (Python `c_source`).
+`applyFluxDataConstraints` (Python `apply_flux_data_constraints`) sets the bounds of the biomass reaction and of the measured exchange reactions to one condition, chosen by its number or its name. The biomass reaction gets the measured growth rate as its upper bound. An exchange reaction gets the measured flux as one bound and 0 as the other, so it may carry less than the measured flux. A percentage between 0 and 100 instead sets both bounds around the measured flux, with that percentage in total: 10 gives 0.95 and 1.05 times the flux. The argument `cSource` (Python `c_source`) names a carbon source to close first. Without it, a carbon source that is open in the model stays open when its cell in the row is `NaN`. Here that is glucose, so the examples pass `r_1714`.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -127,7 +127,7 @@ sol = solveLP(constrained);
 fprintf('growth: %.2f /h\n', sol.f);
 
 strict = applyFluxDataConstraints(model, fluxData, 'r_2111', ...
-    'condition', 'ethanol', 'looseStrictFlux', 10);
+    'condition', 'ethanol', 'cSource', 'r_1714', 'looseStrictFlux', 10);
 fprintf('ethanol bounds at 10%%: [%g %g]\n', strict.lb(ethanolIdx), strict.ub(ethanolIdx));
 ```
 
@@ -153,7 +153,8 @@ with model:
 
 with model:
     apply_flux_data_constraints(
-        model, flux, bio_rxn_id="r_2111", condition="ethanol", loose_strict_flux=10,
+        model, flux, bio_rxn_id="r_2111", condition="ethanol", c_source="r_1714",
+        loose_strict_flux=10,
     )
     print(f"ethanol bounds at 10%: {ethanol.bounds}")
 ```
@@ -174,7 +175,7 @@ The measured growth rate is a bound and not a target. The solve returns the high
 
 `simulateConditions` (Python `simulate_conditions`) solves the model once for each condition of one file, flux conditions or maximum-growth conditions, and records the growth rate and the fluxes that are compared with the measurements. The steps for each condition with a weight other than 0 are:
 
-1. close the uptake of every carbon source that occurs in a condition with a weight other than 0, so that the carbon source of one condition cannot carry flux in another;
+1. close the uptake of every carbon source that is the `Condition` of a row with a weight other than 0. A carbon source that is open in the model and occurs in no such row stays open, so close it in the model before the simulation;
 2. open the carbon source of the condition: its lower bound becomes the measured uptake when the argument `constrain` is true (flux conditions), or `-1000` when it is false (maximum-growth conditions, which ask for the best growth on the carbon source);
 3. make the model anaerobic when the oxygen flux of the condition is exactly 0 and a function for it is given, and change the protein content of the model when `Ptot` is given and not 0 and a function for it is given;
 4. solve, and record the growth rate, the flux of every measured exchange and the flux of every reaction in the zero-flux list, except the carbon source of the condition.
@@ -339,7 +340,7 @@ per condition: nan, 3.469, 0.926
 
 The first condition has `skipped` true and `feasible` false, and its value is `NaN`. The distance is the mean of the values of the other two conditions.
 
-A calibration changes a parameter of the model, repeats the simulation and the distance, and keeps the change when the distance falls. `datasetRmse` (Python `dataset_rmse`) gives the distance of one kind of condition, for example when the folder holds only one file.
+The evotune functions of GECKO tune *k*{sub}`cat` values by minimising this distance ([Tune *k*{sub}`cat` values with evotune](inv:gecko:std:doc#guide/evotune)). `datasetRmse` (Python `dataset_rmse`) gives the distance of one kind of condition, for example when the folder holds only one file.
 
 ## Differences between the toolboxes
 
@@ -360,9 +361,9 @@ A calibration changes a parameter of the model, repeats the simulation and the d
 - A condition name has no matching exchange column. The error is `simulateConditions:unmatchedCondition` (Python `ValueError`). The name of a condition is the metabolite name in a column header, so a condition `glucose` needs a column `glucose (r_1714)`. Only conditions with a weight other than 0 are matched, so a row that is not part of the distance can have the weight 0.
 - A condition has the value `NaN`. Its weight is 0, and it is left out of the simulation and of the distance.
 - An anaerobic row grows on oxygen. A row with an oxygen flux of exactly 0 is made anaerobic only when a function for it is given. Without one the row is solved with the oxygen exchange of the model as it is.
-- Every condition has the distance 99. The model is infeasible for the condition, often because a measured flux does not fit the model, such as an uptake that is higher than the model can use or an excretion that it cannot make. Constrain the model to the condition and solve to see which bound conflicts.
+- A condition has the distance 99. The model has no optimal solution for the condition. Possible causes are an uptake of the carbon source that is too small for the maintenance reaction, and an uptake that is written with a positive sign. A missing value (`NaN`) in the column of the carbon source gives an error or the distance 99, depending on the toolbox and the solver. A measured excretion cannot be the cause, because it is compared and is not set as a bound. Set the uptake of the condition in the model and solve it to see the status.
 - A measured zero and a missing value look alike. A flux of `0.0` is a measurement and is compared with the simulated flux. `NaN`, and an empty cell in the file, is not compared.
-- An exchange fixes the sign of its flux. The data follows the sign convention of the model. A model that writes uptake as `=> metabolite` has the opposite sign of yeast-GEM ([Solvers](solvers.md)).
+- The model writes uptake as `=> metabolite`, as smallYeast in [Solvers](solvers.md) does. `simulateConditions` (Python `simulate_conditions`) opens a carbon source by a negative lower bound, so it works only for exchange reactions written as `metabolite <=>`. For another model the simulation gives an error or ignores the measured uptake. Reverse the exchange reactions of the model first.
 :::
 
 ## See also

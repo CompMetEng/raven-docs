@@ -99,7 +99,7 @@ print(len(model.reactions), len(model.metabolites), len(model.genes))
 53 52 61
 ```
 
-The collections are attributes, so their lengths are the totals, and the counts per compartment are obtained by filtering the collections. After a solve, `model.summary()` prints the exchange fluxes and the objective.
+The collections are attributes, so their lengths are the totals, and the counts per compartment are obtained by filtering the collections. `print(model.summary())` solves the model and prints the exchange fluxes and the objective.
 :::
 ::::
 
@@ -277,7 +277,7 @@ An empty dictionary means that the reaction balances. Each entry maps an element
 :class: warning
 
 - A lookup fails. Identifiers are case-sensitive and have the compartment suffix (`G6P_c`). Neither toolbox returns a placeholder for an identifier that is absent: `getIndexes` (Python `get_by_id`) raises the error `Could not find object 'X' in the model` (Python `KeyError`).
-- The model loads and does not grow. In `smallYeast.yml` every uptake reaction is closed (`glcIN` has bounds `[0 0]`). [Growth media and conditions](media.md) opens a medium.
+- The model loads and does not grow. In `smallYeast.yml` the uptake reactions `glcIN`, `o2IN` and `ethIN` have the bounds `[0 0]`. They run into the cell, so the upper bound opens them. With an upper bound of 1 on `glcIN` and 1000 on `o2IN`, the growth rate is 0.122 per hour. [Growth media and conditions](media.md) describes the medium of yeast-GEM, whose exchange reactions are opened by the lower bound.
 - Gene identifiers differ between the model and a FASTA file. RAVEN stores the systematic name (`YBR196C`) as the identifier and the standard name (`PGI1`) as the gene name, and the two are not interchangeable.
 :::
 

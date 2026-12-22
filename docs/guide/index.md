@@ -57,7 +57,7 @@ Each page of the guide covers one task, with MATLAB and Python examples side by 
 | [`yeast-GEM.yml`](../data/yeast-GEM.yml) | yeast-GEM v9.1.0, the consensus *S. cerevisiae* model, for pages that need a genome-scale model |
 | [`yeast-GEM.xml`](../data/yeast-GEM.xml) | yeast-GEM v9.1.0 as SBML |
 | [`anaerobic.yml`](../data/anaerobic.yml) | A condition file: yeast-GEM under anaerobic conditions |
-| [`fluxData.tsv`](../data/fluxData.tsv) | Three conditions with a measured growth rate and exchange fluxes, for yeast-GEM |
+| [`fluxData.tsv`](../data/fluxData.tsv) | Three conditions with a growth rate and exchange fluxes for yeast-GEM, in the format for measured data; the values are not measurements |
 | [`zeroFlux.tsv`](../data/zeroFlux.tsv) | The reactions that carry no flux in those conditions |
 
 ## Protocol and legacy tutorials

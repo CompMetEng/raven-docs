@@ -87,12 +87,12 @@ for issue in issues[:5]:
 ::::
 
 :::{difference} MATLAB reports 2 issues and Python reports 1
-Both report the missing objective. MATLAB also reports that one InChI string matches two metabolite names. This finding follows from the corrupted formula of `F6P_c`, which [Comparison with a trusted model](#comparison-with-a-trusted-model) finds by comparison, and which appears in the annotations.
+Both report the missing objective. MATLAB also reports that one InChI string matches two metabolite names. In this file `F6P_c` has both the InChI and the formula of fructose 1,6-bisphosphate (`F16P_c`). The structural check finds the InChI, and [Comparison with a trusted model](#comparison-with-a-trusted-model) finds the formula.
 :::
 
 ## Reaction balance
 
-An unbalanced reaction can create matter. A reaction that creates ATP or a redox carrier inflates every prediction of the model.
+An unbalanced reaction can create matter. A reaction that creates ATP or a redox carrier can increase the predicted growth.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -159,11 +159,11 @@ for balance in balances:
 :::
 ::::
 
-Exchange reactions are unbalanced by design, because they are where mass enters and leaves, so the number is judged without them. The argument `rxns` (Python `reactions`) restricts the check to a subset.
+Six of the 24 unbalanced reactions are exchange reactions. They are unbalanced by design, because they are where mass enters and leaves, so the number is judged without them. Eleven more, such as `ENO` and `CIT`, have the same imbalance in `smallYeast`, because the model leaves out water. The other seven contain the errors of this file: a wrong coefficient in `PFK`, `FBP` and `ADH1`, a missing CO₂ in `PDC`, and the wrong formula of `F6P_c` in `PGI`, `TAL1` and `TKI1TKI2b`. The argument `rxns` (Python `reactions`) restricts the check to a subset.
 
 ## Reactions that cannot carry flux
 
-A reaction that cannot carry flux under the current bounds is a gap, an error, or a reaction that waits for a medium that is not open. The test uses the bounds as they are and does not explore other media. This is the cheapest of the checks.
+A reaction that cannot carry flux under the current bounds is a gap, an error, or a reaction that waits for a medium that is not open. The test uses the bounds as they are and does not explore other media.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -207,7 +207,7 @@ blocked: ['ACO', 'ACS', 'ADH1', 'ADH2', 'ALD6']
 
 ## Mass from nothing
 
-A correct model with every uptake closed produces nothing. When it makes a metabolite, a reaction is unbalanced or a loop creates mass. This is the most damaging class of error, because such a model grows without a carbon source.
+A correct model with every uptake closed produces nothing. When it makes a metabolite, at least one reaction does not conserve mass. The balance check finds this reaction unless a formula is missing or wrong. This is the most damaging class of error, because such a model grows without a carbon source. The test does not find a loop that makes ATP from ADP and phosphate, because such a loop creates no mass. A `SHOULD FAIL` task that asks for ATP hydrolysis with nothing supplied finds it ([Metabolic tasks](tasks.md)).
 
 The closed model has its sinks and demands closed together with its exchange reactions, because an open sink is an input. A model that is infeasible when closed, for instance because of a forced maintenance flux, cannot show a leak. The feasibility of the closed model should be checked before the leak test.
 
@@ -270,7 +270,7 @@ one leak: ['F6P_c', 'GP_c', 'PYR_c']
 `findLeakMetabolite` returns a single metabolite when one suffices, because it closes the output reactions of all other metabolites before the last solve. `find_leak_metabolite` closes only those of the other metabolites in its first solution, so its result can hold more metabolites.
 :::
 
-`findLeakMetabolite` (Python `find_leak_metabolite`) finds one leak with the smallest total flux, and `minNrFluxes` (Python `min_nr_fluxes`) minimises the number of reactions instead. The leak is a starting point. The function closes nothing, so it receives the closed copy. The direction `'consume'` asks the reverse question: which metabolites the model can take up without limit.
+`findLeakMetabolite` (Python `find_leak_metabolite`) finds one leak with the smallest total flux, and `minNrFluxes` (Python `min_nr_fluxes`) minimises the number of reactions instead. The leak is a starting point. The function closes nothing, so it receives the closed copy. The direction `'consume'` finds a metabolite that disappears in the closed model.
 
 `gapReport` (Python `gap_report`) closes the boundary reactions itself. When the model is infeasible with its own bounds or with the closed boundary, the function stops with an error that names the reactions with a forced flux. ATP maintenance should be set to zero before the call.
 

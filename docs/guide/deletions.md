@@ -118,7 +118,7 @@ fprintf('%d genes tested, %d essential\n', numel(genes), sum(growth < 1e-6));
 
 - `1`: the deletion was solved.
 - `2`: the problem had no optimal solution (infeasible or failed), and the fluxes are reported as zero.
-- `4`: the gene was skipped because all its reactions are dead ends, so deleting it cannot change the result.
+- `4`: the gene was skipped because its reactions are dead ends or have bounds of zero, or because it has no reaction. Deleting it cannot change the result.
 
 A deletion that is solved with zero growth gets `1`, so lethality is read from the growth row.
 :::
@@ -181,12 +181,12 @@ print(f"{len(essential)} essential reactions")
 24 essential reactions
 ```
 
-`single_reaction_deletion` keeps the objective and counts the reactions whose removal lowers the growth below the threshold that is applied afterwards, `1e-6` here. This is essentiality with respect to growth.
+`single_reaction_deletion` keeps the objective and returns the growth after each deletion. The filter in the example then selects the reactions without which the growth is below `1e-6`. This is essentiality with respect to growth.
 :::
 ::::
 
 :::{difference} MATLAB finds 0 essential reactions and Python finds 24
-`single_reaction_deletion` returns 24 reactions where the MATLAB example returns none, because `getEssentialRxns` requires no growth. Essentiality with respect to growth is the question of most deletion studies.
+The Python example selects 24 reactions by their growth and the MATLAB example returns none, because `getEssentialRxns` requires no growth. Essentiality with respect to growth is the question of most deletion studies.
 :::
 
 `checkTasks` (Python `find_task_essential_reactions`) gives essentiality with respect to a task ([Metabolic tasks](tasks.md)).
@@ -233,7 +233,7 @@ The Python example takes the first eight genes of the model.
 
 ## Fluxes of a knockout
 
-FBA assumes that the knockout re-optimises perfectly, which a cell directly after the loss of a gene does not do. MOMA (minimisation of metabolic adjustment) finds the flux distribution that the mutant can achieve and that is closest to a wild-type reference. It models the state directly after the knockout, before the cell adapts, and gives a different answer from FBA.
+FBA assumes that the knockout re-optimises perfectly, which a cell directly after the loss of a gene does not do. MOMA (minimisation of metabolic adjustment) finds the flux distribution that the mutant can achieve and that is closest to a wild-type reference. It models the state directly after the knockout, before the cell adapts, and can give a lower growth than FBA.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB

@@ -34,7 +34,7 @@ The first run downloads the files that RAVEN needs, so it needs internet access.
 :::
 :::{tab-item} Git
 
-A plain clone follows the development branch. The commands check out the tag of the documented release:
+A plain clone has the `main` branch, which holds the latest release. The commands check out the tag of the documented release:
 
 ```bash
 git clone --depth=1 https://github.com/CompMetEng/RAVEN.git
@@ -78,7 +78,7 @@ git clone --depth=1 --branch v3.0.0b3 https://github.com/CompMetEng/raven-toolbo
 pip install -e raven-toolbox/
 ```
 
-A clone without `--branch` is the development version.
+A clone without `--branch` has the `main` branch, and `--branch develop` selects the development version.
 :::
 ::::
 :::::
@@ -101,7 +101,7 @@ Transfers reactions from template models to a new genome, using BLAST+ or DIAMON
 :link: guide/kegg
 :link-type: doc
 
-Builds a draft network from the KEGG annotation of an organism or from KEGG pathway and reaction entries.
+Builds a draft network from the KEGG annotation of an organism or, for an organism that is not in KEGG, from its protein sequences.
 :::
 
 :::{grid-item-card} Flux analysis

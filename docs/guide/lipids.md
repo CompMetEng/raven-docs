@@ -13,14 +13,14 @@ The conversion was written for yeast-GEM, whose published model is a SLIME model
 | `setLipidComposition` | `set_lipid_composition` | set the lipid composition of a pooled model from the abundances of a condition |
 | `chainBalance` | `chain_balance` | compare the chains that the chain abundances supply with those the class abundances need |
 | `balanceChainAbundance` | `balance_chain_abundance` | scale the chain abundances of a condition to the chains the class abundances need |
-| `chainFractions` | `chain_fractions` | molar fraction of each chain in a condition |
+| `chainFractions` | `composition.chain_fractions` | molar fraction of each chain in a condition |
 | `readLipidConfig`, `writeLipidConfig` | `read_config`, `write_config` | read and write the `lipids:` section of a `config.yml` and its tables |
-| `readLipidProfile` | `read_profile`, `write_profile` | read and write the names that `unslimer` looks for in a SLIME model |
+| `readLipidProfile` | `read_profile`, `write_profile` | read the names that `unslimer` looks for in a SLIME model; Python also writes them |
 | no equivalent | `validate_config` | check a lipid config against a pooled model |
 
 ## The two formulations
 
-The SLIME formalism (Split Lipids Into Measurable Entities) is described in the [lipid curation](../protocol/lipid-curation.md) step of the protocol. The SLIMEr paper ([Sánchez et al., 2019, BMC Systems Biology 13:4](https://doi.org/10.1186/s12918-018-0673-8)) distinguishes a permissive and a restrictive way to represent lipids in a model. The SLIME model is the permissive one: the model can choose which acyl chains it puts in each lipid, within the measured totals of the lipid classes and of the chains. The pooled model is the restrictive one: the composition is fixed beforehand, and no reaction is specific to a chain.
+The SLIME formalism (Split Lipids Into Measurable Entities) is described in the [lipid curation](../protocol/lipid-curation.md) step of the protocol. The SLIMEr paper ([Sánchez et al., 2019, BMC Systems Biology 13:4](https://doi.org/10.1186/s12918-018-0673-8)) describes two earlier ways to represent lipids in a model and adds a third. In a permissive representation, any species can form a lipid class, and the acyl chains are not constrained. In a restrictive representation, every lipid class has the same distribution of acyl chains; the pooled model is of this type. The SLIME model constrains the total of each lipid class and the total of each chain, and the model chooses the species within these totals.
 
 | Property | SLIME model | Pooled model |
 |---|---|---|
@@ -287,7 +287,7 @@ The conversion in the direction pooled to SLIME needs a lipid config of the mode
 :::{admonition} Troubleshooting
 :class: warning
 
-- `unslimer` stops because the model lacks a part of the SLIME layer (in MATLAB with the error `unslimer:missingLayer`). The model lacks a backbone, chain pseudoreaction, exchange reaction or metabolite that the profile names. The profile describes a different model version, or the model is already pooled.
+- `unslimer` stops because the model lacks a part of the SLIME layer (`unslimer:missingLayer` in MATLAB, a `KeyError` with the missing id in Python). The model lacks a backbone, chain pseudoreaction, exchange reaction or metabolite that the profile names. The profile describes a different model version, or the model is already pooled.
 - `unslimer` stops at an unknown chain (`unslimer:unknownChain` in MATLAB, a `KeyError` in Python). The profile has no `chain_names` entry for a chain label found in the model. Add the label to the profile.
 - `unslimer` stops because names differ (`unslimer:namesDiffer` in MATLAB, an `UnslimerError` in Python). Several reactions become identical after the conversion but carry different names, as the three cardiolipin phospholipase reactions do when the config has no exceptions. Keep them apart in `exceptions.tsv`.
 - `slimer` reports an ambiguous expansion. The balance and the config leave more than one assignment of chains to a reaction. Add the reaction to `exceptions.tsv`, or pass `ambiguity` set to `first` to take the first expansion in a fixed order.

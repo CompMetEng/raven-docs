@@ -192,7 +192,7 @@ widest span: plain 1000.0, loopless 4.0
 inflated by loops: ['FRDS2', 'SDH']
 ```
 
-The `loopless` argument names the algorithm that forbids the cycle. `"fastSNP"` adds loopless constraints to the model and gives optimal bounds. `"cycleFreeFlux"` removes loops from each solution, which is faster and does not guarantee the tightest bounds. `loopless=True` works and means `"cycleFreeFlux"`, and it is deprecated, so the algorithm is named. `find_good_reactions` applies the same idea to select the reactions for sampling and keeps a reaction when its loopless range is not trivial.
+The `loopless` argument names the algorithm that forbids the cycle. `"fastSNP"` adds loopless constraints to the model and gives optimal bounds. `"cycleFreeFlux"` removes loops from each solution, which is faster, and a range can come out too narrow. For this model it gives `SDH` a maximum of 0, although `SDH` carries 0.26 in the parsimonious solution. `loopless=True` works and means `"cycleFreeFlux"`, and it is deprecated, so the algorithm is named. `find_good_reactions`, which selects the reactions for sampling, uses `"cycleFreeFlux"` and leaves out `SDH` here.
 :::
 ::::
 

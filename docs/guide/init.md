@@ -14,27 +14,9 @@ In MATLAB, tINIT issues the notice `RAVEN:legacyMethod` once per session, which 
 
 tINIT exists in MATLAB. RAVEN includes it for the models that were built with it. raven-toolbox has no such installed base and includes ftINIT, so a tINIT model is reproduced in MATLAB.
 
-## Relation between tINIT and ftINIT
-
-::::{matlab} In Python, the extraction method is ftINIT, with `prep_init_model` and `ftinit`.
-The two methods are separate implementations that share no algorithm code. In the table, the entries for reaction scoring and task gap-filling differ because the two entry points call shared functions with different settings. Two implementations do not exist for these steps.
-
-| Aspect | tINIT | ftINIT |
-|---|---|---|
-| Entry point | `getINITModel` | `prepINITModel`, then `ftINIT` |
-| Reaction scoring | `scoreModel` (fixed isozyme and complex scoring, `dataPrecedence` `'reaction'`) | `scoreModel`, `groupRxnScores` |
-| Core mixed-integer linear program (MILP) | `runINIT` | `ftINITInternalAlg`, scheduled by `getINITSteps` |
-| Task gap-filling | `fitTasks` | `fitTasks` (`gapFillMode` `'preMerged'`), `ftINITFillGaps` |
-| Gene pruning | inline in `getINITModel` | `removeLowScoreGenes` |
-
-The methods share general RAVEN functions that are not specific to either. `checkTasks` and `getEssentialRxns` determine which tasks are feasible and which reactions they need. Below these are `parseTaskList`, `simplifyModel`, the solver layer, and the functions for model manipulation and input and output.
-
-`scoreModel` is one function for both methods. `getINITModel` calls it with a single operator for `and` and `or` in a gene rule and with `dataPrecedence` `'reaction'`, the settings that the original tINIT algorithm needs, and afterwards converts the score of an unmeasured gene from `NaN` to `-Inf`. `ftINIT` calls it with the general defaults. Task gap-filling is one `fitTasks` loop for both. `getINITModel` uses the default `gapFillMode` (`'merge'`, backed by `fillGaps`). `ftINIT` passes `'preMerged'`, backed by `ftINITFillGaps`, because its reference model already contains the reactions of the sample and needs no merge per task. The MILP formulation is therefore the one place where gap-filling differs: `fillGaps` merges per task, and `ftINITFillGaps` expects a model that is merged already. The difference does not lie between `getINITModel` and `ftINIT` as such.
-::::
-
 ## Reference run
 
-The outputs in this workflow come from one run made by hand. The [Executed examples](executed-examples.md) workflow runs the other guide pages again whenever a guide page, the example data, the runner, the workflow or a submodule changes, and once a week. It does not run the outputs here, because preparing Human-GEM took 47 minutes in MATLAB and 37 minutes in Python, and the MATLAB run produced an artefact of 174 MB, which a documentation build should not attempt. The numbers come from one run (Human-GEM `main` at commit `6812be2a`, RAVEN commit `2d0630e3`, raven-toolbox commit `94f39407`, Gurobi (MATLAB links the 13.0.1 module library; Python most likely loads the library of gurobipy 13.0.3), four cores, 2026-10-30) and are quoted with their wall-clock times for planning. The printed output of the scoring, extraction and task-check blocks comes from a second run with the same Human-GEM commit, RAVEN commit `9b51f83`, raven-toolbox commit `ff4c3ad` and Gurobi 13.0.1 (2026-11-24).
+The outputs that use Human-GEM come from runs made by hand. The [Executed examples](executed-examples.md) workflow runs the other guide pages again whenever a guide page, the example data, the runner, the workflow or a submodule changes, and once a week. It does not run the outputs that need Human-GEM, because preparing Human-GEM took 47 minutes in MATLAB and 37 minutes in Python, and the MATLAB run produced an artefact of 174 MB, which a documentation build should not attempt. The numbers come from one run (Human-GEM `main` at commit `6812be2a`, RAVEN commit `2d0630e3`, raven-toolbox commit `94f39407`, Gurobi (MATLAB links the 13.0.1 module library; Python most likely loads the library of gurobipy 13.0.3), four cores, 2026-10-30) and are quoted with their wall-clock times for planning. The printed output of the scoring, extraction and task-check blocks comes from a second run with the same Human-GEM commit, RAVEN commit `9b51f83`, raven-toolbox commit `ff4c3ad` and Gurobi 13.0.1 (2026-11-24).
 
 The [Human-GEM guide](https://sysbiochalmers.github.io/Human-GEM-guide/gem_extraction/) presents the same workflow in MATLAB, including the comparison of the extracted models. It is maintained together with the model.
 
@@ -46,7 +28,7 @@ The [Human-GEM guide](https://sysbiochalmers.github.io/Human-GEM-guide/gem_extra
 | `parseTaskList` | `parse_task_list` | the tasks that the extracted model must satisfy |
 | `getINITSteps` | `get_init_steps` | the step definitions (`1+0`, `1+1`, …) |
 | `ftINIT` | `ftinit` | the staged extraction |
-| `scoreModel` | `score_reactions_from_genes` | gene scores to reaction scores |
+| `scoreModel` | `score_for_init`, `score_reactions_from_genes` | expression data, HPA data or gene scores to reaction scores |
 | no equivalent | `gene_scores_from_expression` | expression to gene scores |
 | `runINIT`, `getINITModel` | no equivalent | the legacy tINIT method, for reproducing models built with it |
 | `removeLowScoreGenes` | `remove_low_score_genes` | remove negative-scoring genes from gene-protein-reaction rules (GPRs) |
@@ -75,7 +57,7 @@ Both extractions are mixed-integer problems. On Human-GEM, GLPK completed a benc
 
 The scheduled runs of a series have their own time limits. The limits are 120 s and 5000 s, plus a first run of 5 s in the last step of `1+1` and `2+1`, and 10000 s for `full`, which runs once.
 
-In MATLAB, with `setRavenSolver('glpk')`, RAVEN does not pass the `TimeLimit` of the schedule to GLPK, and `optimizeProb` sets a limit of 1000 s on every GLPK MILP.
+In MATLAB, with `setRavenSolver('glpk')`, RAVEN does not pass the `TimeLimit` of the schedule to GLPK, and `optimizeProb` sets a limit of 1000 s on every mixed-integer linear program (MILP) that GLPK solves.
 
 In Python, without `time_limit`, the scheduled runs keep these limits, for GLPK as for Gurobi.
 
@@ -161,7 +143,7 @@ The two preparations were separate jobs on the same node type with four cores ea
 :::{admonition} Spontaneous reactions
 :class: note
 
-The list of spontaneous reactions is passed to the preparation. ftINIT keeps every reaction in the list in every extracted model, whatever the data say. Other reactions without a gene rule are kept where the optimisation needs them, so they can differ between samples. In Human-GEM, `spontaneous` marks reactions that need no enzyme. These include diffusion: transport between cytosol and nucleus through the nuclear pores, and gases and water (O2, CO2, H2O, NH3, H2O2, NO, H2S) crossing membranes. Without the list, ftINIT can remove such transports in some samples, and the model then uses other pathways. Without the transport of dCTP into the nucleus, for example, deoxycytidine kinase (DCK) becomes essential for DNA synthesis, which is an artefact of the extraction.
+The list of spontaneous reactions is passed to the preparation. The series `1+1` and `2+1` do not score the listed reactions, so the data do not remove them. The series `1+0` and `2+0` also leave the transport reactions without a gene rule unscored, so the list changes little there. The series `full` scores every reaction and does not use the list. A listed reaction that is merged with its linear neighbours can still be removed together with them. Other reactions without a gene rule are kept where the optimisation needs them, so they can differ between samples. In Human-GEM, `spontaneous` marks reactions that need no enzyme. These include diffusion: transport between cytosol and nucleus through the nuclear pores, and gases and water (O2, CO2, H2O, NH3, H2O2, NO, H2S) crossing membranes. Without the list, `1+1` can remove such transports in some samples, and the model then uses other pathways. Without the transport of dCTP into the nucleus, for example, deoxycytidine kinase (DCK) becomes essential for DNA synthesis, which is an artefact of the extraction.
 :::
 
 ## Expression data
@@ -214,7 +196,7 @@ Scoring has two steps. `gene_scores_from_expression` scores the genes, and `scor
 :::
 ::::
 
-The score of a gene is 5·ln(level / reference), clamped to [−5, 10]. The reference level is `threshold` (Python `reference`). A gene at its reference scores zero, which is neither in nor out. The clamp explains why two samples that differ widely can give nearly the same model.
+The score of a gene is 5·ln(level / reference), clamped to [−5, 10]. The reference level is `threshold` (Python `reference`). With a reference of 1 TPM, all genes above 7.4 TPM score 10 and all genes below 0.37 TPM score −5. A gene at its reference scores zero. A reaction with a score of zero gets −0.1 before the optimisation, which is a weak reason to remove it.
 
 ::::{python} The example shows the clamp on three genes.
 <!-- run-examples: skip -->
@@ -252,7 +234,7 @@ levels: High, Low, Medium, Not detected
 
 `parseHPA` returns a struct. `genes` and `geneNames` hold the Ensembl identifiers and the symbols. `tissues` and `celltypes` are parallel arrays with one entry per combination of tissue and cell type. `gene2Level` is a sparse matrix of genes by combination, and its values are indices into `levels`. A level is therefore read in two steps, the same indirection that `model.metComps` uses in [Model structure and identifiers](model-structure.md).
 
-The argument `version` is accepted and ignored, because the format is inferred from the column headers. `hpaData` is what `ftINIT` takes as its fourth positional argument, in place of `transcrData`.
+The argument `version` is accepted and ignored, because the format is inferred from the column headers. `hpaData` is what `ftINIT` takes as its fourth positional argument, instead of or together with `transcrData`.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -311,7 +293,7 @@ The mapping is available as `HPA_LEVEL_SCORES`.
 
 Both vocabularies are covered, `High`, `Medium`, `Low` and `Not detected` for expression and `Strong`, `Moderate`, `Weak` and `Negative` for antibody staining, and the corresponding terms score the same (20, 15, 10 and -8). `hpaLevelScores` (Python `level_scores=`) replaces the mapping.
 
-A negative score is a statement. `Not detected` scores -8, which pushes a reaction towards exclusion. A gene that is absent from the tissue gets no score (`NaN` in MATLAB, omitted from the result in Python), and the reaction scorer then uses its `noGeneScore` (Python `no_gene_score`). The two cases give different models.
+A negative score is a statement. `Not detected` scores -8, which pushes a reaction towards exclusion. A gene that is absent from the tissue gets no score (`NaN` in MATLAB, omitted from the result in Python) and is ignored in the gene rule. A reaction in which no gene has a score gets `noGeneScore` (Python `no_gene_score`), which is -2 by default. The two cases give different models.
 
 ### One gene in several cell types
 
@@ -332,7 +314,7 @@ PKM  best +20.0, average +15.0
 
 `'max'` (Python `"best"`) takes the maximum (+20.0 for `PKM` in the excerpt) and is the default. `'average'` (Python `"average"`) takes the mean (+15.0). The maximum describes the capacity of the tissue, and the mean describes its activity across cells. `celltype` (Python `celltype=`) selects one cell type, and the choice then does not arise.
 
-`parseHPArna` (Python `parse_hpa_rna`) reads the RNA-seq file, whose header is `Gene`, `Gene name`, `Tissue` followed by the TPM columns. These values are quantities, so `scoreModel` (Python `rna_gene_scores`) applies the logarithmic rule of the expression data. Both sources end as a mapping from genes to scores, which `scoreModel` (Python `score_reactions_from_genes`) applies to the gene rules.
+`parseHPArna` (Python `parse_hpa_rna`) reads the RNA-seq file, which has one row per gene and tissue. The required columns are `Gene`, `Gene name`, `Tissue` (or `Sample`) and `TPM` (or `Value`). The TPM values are quantities, so `scoreModel` (Python `rna_gene_scores`) applies the logarithmic rule of the expression data. Both sources end as a mapping from genes to scores, which `scoreModel` (Python `score_reactions_from_genes`) applies to the gene rules.
 
 ## Extraction for one sample
 
@@ -374,13 +356,13 @@ print(len(context.reactions), "reactions,", len(context.genes), "genes")
 9543 reactions, 1783 genes
 ```
 
-`ftinit` takes the reaction scores, so the scoring is a separate step. `gene_scores` is optional and removes negative-scoring genes from the gene rules that remain. `fill_gaps=False` skips the task repair.
+`ftinit` takes the reaction scores in `rxn_scores`. With `tissue` and `hpa` or `transcr` instead, it calculates the scores itself, as `ftINIT` does in MATLAB. `gene_scores` is optional and removes negative-scoring genes from the gene rules that remain. `fill_gaps=False` skips the task repair.
 :::
 ::::
 
 ### Series `1+0` and `1+1`
 
-`1+0` leaves out most reactions without a gene rule, and in this sample it ran in 124 s in Python and in 797 s in MATLAB. `1+1` adds a second optimisation over those reactions. The run shown uses `1+0`. It gives 12 748 → 9 543 reactions and 2 870 → 1 783 genes in Python (124 seconds), and 12 748 → 9 544 reactions and 2 870 → 1 785 genes in MATLAB (797 seconds).
+`1+0` runs one optimisation. It does not score the exchange and spontaneous reactions, or the transport and extracellular reactions without a gene rule. These reactions stay in the extracted model whatever the data say, except where they are merged with linear neighbours that are removed. `1+1`, the default of both toolboxes, adds a second optimisation that can remove the transport and extracellular reactions. The run shown uses `1+0`. It gives 12 748 → 9 543 reactions and 2 870 → 1 783 genes in Python (124 seconds), and 12 748 → 9 544 reactions and 2 870 → 1 785 genes in MATLAB (797 seconds).
 
 ## Checking the extracted model
 

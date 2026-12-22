@@ -1,6 +1,6 @@
 # Solvers and configuration
 
-Most simulations on this site solve a linear program (LP). Gap-filling, ftINIT and minimal media with a minimum number of components solve mixed-integer linear programs (MILPs), as does `solveLP` with `minFlux` set to 3 in MATLAB. The quadratic MOMA in [Deletions and essentiality](deletions.md) solves a quadratic program (QP). The solvers that can solve each problem type depend on the solver and on the toolbox.
+Most simulations on this site solve a linear program (LP). Some gap-filling functions, ftINIT and minimal media with a minimum number of components solve mixed-integer linear programs (MILPs), as does `solveLP` with `minFlux` set to 3 in MATLAB. The quadratic MOMA in [Deletions and essentiality](deletions.md) solves a quadratic program (QP). HiGHS solves LPs and MILPs, and a QP needs a solver such as Gurobi or CPLEX.
 
 ## Functions
 
@@ -59,7 +59,7 @@ fprintf('RAVEN solver preference: %s\n', getpref('RAVEN', 'solver'));
 RAVEN solver preference: ...
 ```
 
-The answer is the last setting of the installation, and the output is therefore elided. `checkRaven` prints the solver together with a test solve.
+This is the solver stored on the installation, and the output is therefore elided. A choice made with `'persist', false` holds for the session and is not shown here. `getpref` gives an error when no solver is stored. `checkRaven` tests the solvers, stores one that works and prints its name.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -72,9 +72,11 @@ print("this model:", model.solver.__class__.__module__)
 ```
 
 ```text
-default: optlang.glpk_interface
-this model: optlang.glpk_interface
+default: ...
+this model: ...
 ```
+
+The output depends on the solvers that are installed. raven-toolbox sets the default when it is imported: Gurobi when it is installed and licensed, and HiGHS otherwise. Both lines print `raven_toolbox.utils.highs_interface` for HiGHS and `optlang.gurobi_interface` for Gurobi.
 
 cobrapy has two levels. `Configuration()` holds the default for models created afterwards, and `model.solver` is the interface that a model uses.
 :::
@@ -96,19 +98,19 @@ RAVEN stores the choice in the MATLAB preferences, so it persists across session
 setRavenSolver('highs');    % 'glpk', 'gurobi', 'scip', or 'cobra' to hand over to the COBRA Toolbox
 ```
 
-The accepted values are `'highs'`, `'glpk'`, `'gurobi'`, `'scip'` and `'cobra'`. `'highs'`, `'glpk'` and `'scip'` use interfaces that `setRavenSolver` downloads with `downloadRavenBinaries` when they are missing. `'gurobi'` needs Gurobi on the MATLAB path, and `'scip'` needs the SCIP MATLAB interface. `'cobra'` translates the problem to the format of the COBRA Toolbox and uses the solver last selected with `changeCobraSolver`. It requires an initialised COBRA Toolbox, which `setRavenSolver` checks, and it raises an error without storing a preference that cannot work.
+The accepted values are `'highs'`, `'glpk'`, `'gurobi'`, `'scip'` and `'cobra'`. `'highs'`, `'glpk'` and `'scip'` use interfaces that `setRavenSolver` downloads with `downloadRavenBinaries` when they are missing. `'gurobi'` needs Gurobi on the MATLAB path. `'cobra'` translates the problem to the format of the COBRA Toolbox and uses the solver last selected with `changeCobraSolver`. It requires an initialised COBRA Toolbox, which `setRavenSolver` checks, and it raises an error without storing a preference that cannot work.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
 
 ```python
-model.solver = "glpk"       # or "gurobi", "cplex", "osqp", ...
+model.solver = "glpk"       # or "highs", "gurobi", "cplex", "osqp", ...
 
 from cobra import Configuration
 Configuration().solver = "glpk"     # the default for models loaded later
 ```
 
-Assigning to `model.solver` rebuilds the problem of this model. Assigning to `Configuration().solver` changes the default for models created afterwards and leaves existing models unchanged. The available names are the optlang interfaces that are installed.
+Assigning to `model.solver` rebuilds the problem of this model. Assigning to `Configuration().solver` changes the default for models created afterwards and leaves existing models unchanged. The available names are the optlang interfaces that are installed and `"highs"`, which raven-toolbox adds when it is imported.
 :::
 ::::
 
@@ -123,7 +125,7 @@ The scipy interface of optlang solves with HiGHS, which ships with SciPy, so a P
 
 `switch_to_scipy` moves a model to a solver that does not have these problems: a sparse problem that numbers the columns correctly, keeps the coefficients in dictionaries and gives HiGHS a sparse matrix, and returns NaN values with the status after a solve without an optimum. A model that is already on the scipy solver and is edited directly is repaired with `repair_scipy_problem`, before the first removal. `edit_on_fast_solver` runs structural edits on GLPK inside a `with` block and converts the model back, and `fast_solver_while_building` makes GLPK the default solver for the models that are created inside the block.
 
-`optimize_model` is `Model.optimize` for every solver: when the solver reports a status that is not optimal, it returns a solution with that status and NaN values, where Gurobi and the scipy interface raise an error. `constraint_shadow_prices` returns the shadow prices of named constraints, such as the balance of a metabolite, on every solver, including the scipy interface, which raises for the duals that cobrapy reads.
+`optimize_model` is `Model.optimize` for every solver: when the solver reports a status that is not optimal, it returns a solution with that status and NaN values, where Gurobi and the scipy interface raise an error. `constraint_shadow_prices` returns the shadow prices of named constraints, such as the balance of a metabolite, on every solver, including the scipy interface, where `Metabolite.shadow_price` raises an error and `Solution.shadow_prices` holds `NaN`.
 ::::
 
 ::::{tab-set}
@@ -160,7 +162,7 @@ shadow price of the glucose balance: -0.1222
 infeasible: infeasible
 ```
 
-`switch_to_scipy` keeps the objective and its direction. [Solution objects](#solution-objects) explains the sign of a shadow price. In this model the price of the glucose balance equals the growth per unit of glucose, which is the growth rate with a glucose uptake of 1.
+`switch_to_scipy` keeps the objective and its direction. [Solution objects](#solution-objects) explains the sign of a shadow price. Without the sign, the price of the glucose balance is the growth per unit of glucose, which is the growth rate with a glucose uptake of 1.
 :::
 ::::
 
@@ -176,9 +178,9 @@ The two solution objects contain the same information under different names.
 | `sol.msg` | `solution.status` | message of the solver |
 | `sol.sPrice`, `sol.rCost` | `solution.shadow_prices`, `solution.reduced_costs` | dual values |
 
-`sol.stat` takes four values: `1` for solved to optimality, `0` for feasible without a proof of optimality, `-1` for infeasible, and `-2` for solved with a failure of the flux minimisation (`minFlux`) afterwards. Only `1` means that the fluxes answer the question.
+`sol.stat` takes four values: `1` for solved to optimality, `0` for feasible without a proof of optimality, `-1` when no feasible solution was found, and `-2` for solved with a failure of the flux minimisation (`minFlux`) afterwards. Only `1` means that the fluxes answer the question.
 
-The dual values do not correspond in all cases. RAVEN reports `sPrice` and `rCost` when `solveLP` runs without flux minimisation, because the second optimisation replaces the problem that the duals describe.
+RAVEN returns `sPrice` and `rCost` only when `minFlux` is 0, because the second optimisation replaces the problem that the duals describe.
 
 The balance of a metabolite is `S v = 0`, and its shadow price is the change of the optimum when the right-hand side rises by one unit, which is one unit more of the metabolite that the model has to make. When growth is the objective, a negative price means that growth falls for each unit that has to be made, and it rises by the same amount for each unit that is supplied.
 
@@ -221,7 +223,7 @@ growth 0.1222 /h
 
 ## Failed solves
 
-An infeasible problem is the usual result of a bad edit, and the toolboxes report it differently. RAVEN sets `sol.stat` to `-1` and returns an empty flux vector. With GLPK, cobrapy raises no error: `optimize` returns a solution with the status `infeasible`, and `slim_optimize` returns `nan`.
+An infeasible problem is the usual result of a bad edit, and the toolboxes report it differently. RAVEN sets `sol.stat` to `-1` and returns an empty flux vector. In Python with HiGHS and GLPK, `Model.optimize` returns a solution with the status `infeasible`, and `slim_optimize` returns `nan`. In Python with Gurobi, `Model.optimize` can raise an error, and `optimize_model` of raven-toolbox returns a solution with the status and `NaN` values instead.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -262,13 +264,13 @@ slim_optimize: nan
 
 The status, `sol.stat` (Python `solution.status`), should be checked before a number is used.
 
-An infeasible model is over-constrained, and no solution satisfies the constraints as written. A feasible model with an optimum of zero is a different case, and it describes the biology.
+An infeasible model is over-constrained, and no solution satisfies the constraints as written. A feasible model with an optimum of zero is a different case. A nutrient is missing, a bound has the wrong sign, or a gap blocks the objective reaction.
 
 :::{admonition} Troubleshooting
 :class: warning
 
 - A solver is set and missing. In MATLAB, `setRavenSolver('gurobi')` stores the preference whether or not Gurobi is present, and the failure appears at the next solve. `checkRaven` tests the solver directly.
-- A large MILP runs on GLPK. cobrapy sends MILPs to GLPK by default, and RAVEN does so when GLPK is the selected solver. RAVEN warns with the identifier `RAVEN:glpkMILP` when it does. Gap-filling and ftINIT on a genome-scale model run for hours on GLPK where Gurobi takes minutes.
+- A large MILP runs on GLPK. This happens only when GLPK was selected, and RAVEN then warns with the identifier `RAVEN:glpkMILP`. One ftINIT extraction of Human-GEM took 2182 s with GLPK, which stopped at its time limits, and 92 s with Gurobi ([benchmark](../parameter-tuning/studies/init-solver-benchmark.md)). Select HiGHS or Gurobi.
 - Fluxes are read after a solve that is not optimal. In MATLAB, `sol.stat` of `0` means that a feasible point was found without a proof of optimality, and `-2` means that the parsimonious step failed after an optimal first solve. Both return numbers.
 - Solvers give slightly different results. Alternative optima allow two solvers to return different flux distributions with the same objective value. Fix one solver for any comparison.
 :::
