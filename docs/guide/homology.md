@@ -264,7 +264,7 @@ reactions that can carry flux: 0 of 37
 
 None of the 37 reactions carries flux. This does not indicate a defect of the draft. Without exchange reactions nothing enters or leaves the model, and the draft has no internal cycle, so no flux is possible. The number says nothing about the quality of the reconstruction, and it becomes informative after a medium is defined.
 
-A homology draft is a set of claims about the reactions of the organism. Three steps turn it into a model: a medium ([Growth media and conditions](media.md)), gap-filling to fill the gaps that prevent biomass production ([Gap-filling](gap-filling.md)), and a check against the known behaviour of the organism ([Metabolic tasks](tasks.md)). The [GEM reconstruction protocol](../protocol/index.md) follows this path for *H. polymorpha* at full scale.
+A homology draft is a set of claims about the reactions of the organism. Three steps turn it into a model: a medium ([Growth media and conditions](media.md)), gap-filling to fill the gaps that prevent biomass production ([Gap-filling](gap-filling.md)), and a check against the known behaviour of the organism ([Metabolic tasks](tasks.md)). [Reconstruct a model for a new organism](reconstruction.md) takes this draft through these steps, and the [GEM reconstruction protocol](../protocol/index.md) follows the path for *H. polymorpha* at full scale.
 
 :::{admonition} Troubleshooting
 :class: warning
@@ -278,6 +278,7 @@ A homology draft is a set of claims about the reactions of the organism. Three s
 
 ## See also
 
+- [Reconstruct a model for a new organism](reconstruction.md): all steps from protein sequences to a model that grows.
 - [Gap-filling](gap-filling.md): the next step, which determines what the draft lacks.
 - [Context-specific models](init.md): reducing a model by evidence, where homology builds a model up.
 - [Comparing models](comparing.md): comparing a draft with a curated model of the same organism.

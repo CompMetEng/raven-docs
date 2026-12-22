@@ -114,6 +114,7 @@ language_pages = {
 }
 # The page for both languages on the subject of a page for one language.
 language_guides = {
+    "protocol/index": "guide/reconstruction",
     "protocol/homology": "guide/homology",
     "protocol/gap-filling": "guide/gap-filling",
     "protocol/biomass": "guide/biomass",

@@ -1,52 +1,54 @@
 # Guide
 
-Each page of the guide covers one task, with MATLAB and Python examples side by side. The pages can be read in the order below or one at a time; [Getting started](getting-started.md) is the first. [About the examples](executed-examples.md) describes how the examples are checked and explains the badge on functions that come from cobrapy.
+Each page of the guide covers one task, with MATLAB and Python examples side by side. The pages can be read in the order below or one at a time; [What is a genome-scale model?](genome-scale-models.md) is the first, and a reader who knows these models starts at [Getting started](getting-started.md). [About the examples](executed-examples.md) describes how the examples are checked and explains the badge on functions that come from cobrapy.
 
 ## Pages
 
 ### Foundations
 
-1. [Getting started](getting-started.md): load a model and inspect it.
-2. [Model structure and identifiers](model-structure.md): how the RAVEN struct and `cobra.Model` correspond, field by field.
-3. [Reading and writing models](io.md): SBML, RAVEN YAML, Excel and text, and the layout of a model repository.
+1. [What is a genome-scale model?](genome-scale-models.md): the parts of a model and a first growth rate.
+2. [Getting started](getting-started.md): load a model and inspect it.
+3. [Model structure and identifiers](model-structure.md): how the RAVEN struct and `cobra.Model` correspond, field by field.
+4. [Reading and writing models](io.md): SBML, RAVEN YAML, Excel and text, and the layout of a model repository.
 
 ### Simulation
 
-4. [Simulating growth with FBA](fba.md): objective, bounds, solving and reading the fluxes.
-5. [Growth media and conditions](media.md): defining a medium and keeping a condition as data.
-6. [Solvers and configuration](solvers.md): selecting a solver and reading what it returns.
-7. [Comparing a model with measured conditions](experiments.md): measured growth rates and fluxes, one condition applied to a model, and the distance between a simulation and the data.
+5. [Simulating growth with FBA](fba.md): objective, bounds, solving and reading the fluxes.
+6. [Growth media and conditions](media.md): defining a medium and keeping a condition as data.
+7. [Solvers and configuration](solvers.md): selecting a solver and reading what it returns.
+8. [Comparing a model with measured conditions](experiments.md): measured growth rates and fluxes, one condition applied to a model, and the distance between a simulation and the data.
 
 ### Building and curating
 
-8. [Building a model from scratch](building.md): metabolites, reactions, genes and exchange reactions.
-9. [Editing an existing model](editing.md): stoichiometry, gene-reaction rules, bounds and deletions.
-10. [Quality control](quality-control.md): structure, mass balance, blocked reactions and mass produced from nothing.
-11. [Table-driven curation](curation.md): curation kept as reviewable tables.
-12. [Biomass composition](biomass.md): the composition of the biomass reaction, changing one component of it, and the ATP cost of maintenance.
-13. [Annotation](annotation.md): SBO terms, cross-references, free energies, SMILES and protein mass.
-14. [Pooled and SLIME lipid models](lipids.md): the two formulations of lipid metabolism, converting between them, and the lipid config.
+9. [Building a model from scratch](building.md): metabolites, reactions, genes and exchange reactions.
+10. [Editing an existing model](editing.md): stoichiometry, gene-reaction rules, bounds and deletions.
+11. [Quality control](quality-control.md): structure, mass balance, blocked reactions and mass produced from nothing.
+12. [Table-driven curation](curation.md): curation kept as reviewable tables.
+13. [Biomass composition](biomass.md): the composition of the biomass reaction, changing one component of it, and the ATP cost of maintenance.
+14. [Annotation](annotation.md): SBO terms, cross-references, free energies, SMILES and protein mass.
+15. [Pooled and SLIME lipid models](lipids.md): the two formulations of lipid metabolism, converting between them, and the lipid config.
 
 ### Reconstruction
 
-15. [Reconstruction from homology](homology.md): aligning a proteome against the genes of a template model, and the effect of the cut-offs.
-16. [Reconstruction from KEGG](kegg.md): a draft without a template model, and what such a draft lacks.
-17. [Context-specific models with ftINIT](init.md): integrating omics data and extracting a cell-line model from Human-GEM and RNA-seq data.
+16. [Reconstruct a model for a new organism](reconstruction.md): the steps from protein sequences to a saved model that grows, run once on a small network.
+17. [Reconstruction from homology](homology.md): aligning a proteome against the genes of a template model, and the effect of the cut-offs.
+18. [Reconstruction from KEGG](kegg.md): a draft without a template model, and what such a draft lacks.
+19. [Context-specific models with ftINIT](init.md): integrating omics data and extracting a cell-line model from Human-GEM and RNA-seq data.
 
 ### Analysis and repair
 
-18. [Metabolic tasks](tasks.md): defining what a model must be able to do and checking that it keeps that ability.
-19. [Deletions and essentiality](deletions.md): knockouts, essential genes and reactions, and MOMA.
-20. [Gap-filling](gap-filling.md): closing the gaps of a draft model.
-21. [Flux variability and alternative optima](fva.md): the range of each flux at the optimum, and which fluxes the model determines uniquely.
-22. [Random sampling](sampling.md): the flux distribution behind those ranges, its conditioning on a state, and the choice of a sampling method.
-23. [Comparing sampling methods](sampling-methods.md): effective sample size per core-second, split R-hat and agreement of three sampling methods on four models, and the model types they suit.
+20. [Metabolic tasks](tasks.md): defining what a model must be able to do and checking that it keeps that ability.
+21. [Deletions and essentiality](deletions.md): knockouts, essential genes and reactions, and MOMA.
+22. [Gap-filling](gap-filling.md): closing the gaps of a draft model.
+23. [Flux variability and alternative optima](fva.md): the range of each flux at the optimum, and which fluxes the model determines uniquely.
+24. [Random sampling](sampling.md): the flux distribution behind those ranges, its conditioning on a state, and the choice of a sampling method.
+25. [Comparing sampling methods](sampling-methods.md): effective sample size per core-second, split R-hat and agreement of three sampling methods on four models, and the model types they suit.
 
 ### Comparing and engineering
 
-24. [Combining and simplifying models](combining.md): merging models on metabolite names and taking a model apart.
-25. [Comparing models](comparing.md): the differences between two models and their effect on predictions.
-26. [Engineering targets](engineering.md): FSEOF for over-production targets and reporter metabolites for the metabolites around a transcriptional response.
+26. [Combining and simplifying models](combining.md): merging models on metabolite names and taking a model apart.
+27. [Comparing models](comparing.md): the differences between two models and their effect on predictions.
+28. [Engineering targets](engineering.md): FSEOF for over-production targets and reporter metabolites for the metabolites around a transcriptional response.
 
 The files that the examples load are listed in [Example data](../data/README.md).
 
@@ -63,6 +65,7 @@ The task pages are for looking up a single task. The protocol follows one recons
 :hidden:
 :caption: Foundations
 
+genome-scale-models
 getting-started
 model-structure
 io
@@ -95,6 +98,7 @@ lipids
 :hidden:
 :caption: Reconstruction
 
+reconstruction
 homology
 kegg
 init

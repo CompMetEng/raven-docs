@@ -24,7 +24,7 @@ The `.yml` files are RAVEN YAML, read by `readYAMLmodel` in MATLAB and `read_yam
 
 ## Proteomes for homology reconstruction
 
-`hanpo.faa` and `sce-template.faa` serve [Reconstruction from homology](../guide/homology.md).
+`hanpo.faa` and `sce-template.faa` serve [Reconstruction from homology](../guide/homology.md) and [Reconstruct a model for a new organism](../guide/reconstruction.md).
 
 | File | Content |
 |---|---|

@@ -165,6 +165,7 @@ rxnsToAdd
 stoichCoeffs
 allowNetProduction
 allow_net_production          # connect_blocked_reactions argument
+min_growth                    # fill_gaps_milp argument
 useModelConstraints
 maxTime                        # predictLocalization argument
 max_time

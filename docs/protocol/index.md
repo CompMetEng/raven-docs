@@ -8,7 +8,7 @@ All scripts and data are in the [hanpo-GEM](https://github.com/SysBioChalmers/ha
 
 The published protocol was written for RAVEN 2. The commands on these pages differ in minor details from the published version, to match RAVEN 3.
 
-The protocol complements the [user guide](../guide/index.md). Each page of the guide covers one operation, and the protocol covers a whole reconstruction in order.
+[Reconstruct a model for a new organism](../guide/reconstruction.md) gives the same steps in both languages on a small network, with every example executed. [What is a genome-scale model?](../guide/genome-scale-models.md) explains the terms. The protocol complements the [user guide](../guide/index.md). Each page of the guide covers one operation, and the protocol covers a whole reconstruction in order.
 
 The guide covers MATLAB and Python, and the protocol steps use MATLAB. The documentation build does not run its commands, unlike the guide pages. Several steps take hours and need data that this site does not include.
 
