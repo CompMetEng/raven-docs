@@ -141,7 +141,7 @@ MATLAB can report that it could not save the path, which is common on shared or 
 | Method | How to upgrade |
 |---|---|
 | Source archive | Close MATLAB, delete the old RAVEN folder, download and extract the new archive, and run `checkRaven` |
-| Git clone | The tag of the documented release does not move, so a checkout of it has nothing to pull. To follow the development branch, run `git checkout develop` and `git pull origin develop`; `develop` can contain unreleased changes. Run `checkRaven` afterwards |
+| Git clone | The tag of the documented release does not move, so a checkout of it has nothing to pull. To follow the development branch, make the clone with `git clone --branch develop https://github.com/CompMetEng/RAVEN.git` and run `git pull` in it; `develop` can contain unreleased changes. Run `checkRaven` afterwards |
 | Full package | Close MATLAB, delete the old RAVEN folder, extract the new package, and run `checkRaven` |
 | Add-Ons manager | In MATLAB, open Help, then Check for Updates, select Update for RAVEN and run `checkRaven` again |
 

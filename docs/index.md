@@ -58,7 +58,7 @@ The full package `RAVEN-<version>-full.zip` is attached to a release on the [rel
 :::{tab-item} pip
 
 ```bash
-pip install --pre raven-toolbox
+pip install "raven-toolbox>=3.0.0b1"
 ```
 
 Then check the installation:
@@ -67,7 +67,7 @@ Then check the installation:
 python -c "import raven_toolbox; print(raven_toolbox.__version__)"
 ```
 
-The command prints the installed version. PyPI also holds the stable release 0.4.0, which `pip` selects unless `--pre` is given. The option `--pre` selects the newest pre-release, and [Pinned release](installation/python.md#pinned-release) installs a fixed one.
+The command prints the installed version. PyPI also holds the stable release 0.4.0, which `pip install raven-toolbox` selects. The version specifier selects the newest release of raven-toolbox 3, and [Pinned release](installation/python.md#pinned-release) installs a fixed one.
 :::
 :::{tab-item} Git
 

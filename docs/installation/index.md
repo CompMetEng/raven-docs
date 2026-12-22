@@ -97,9 +97,9 @@ The KEGG data is fetched on first use into the same cache. In Python, `python -c
 | MATLAB, archive | [The archive of the tag 3.0.0b3](https://github.com/CompMetEng/RAVEN/archive/refs/tags/3.0.0b3.zip) |
 | MATLAB, git | `git fetch --depth=1 origin tag 3.0.0b3`, then `git checkout 3.0.0b3` |
 | MATLAB, full package | `RAVEN-<version>-full.zip` of a release; one fixed file |
-| Python | `pip install --pre "raven-toolbox==3.0.0b3"` |
+| Python | `pip install "raven-toolbox==3.0.0b3"` |
 
-`pip` pins the package and not its dependencies, which can differ between two installs. `pip install --pre raven-toolbox` without a version takes the newest pre-release.
+`pip` pins the package and not its dependencies, which can differ between two installs. `pip install "raven-toolbox>=3.0.0b1"` takes the newest release of raven-toolbox 3.
 
 ## If a check fails
 
@@ -118,7 +118,7 @@ The KEGG data is fetched on first use into the same cache. In Python, `python -c
 
 | Case | What to do |
 |---|---|
-| `pip` installs 0.4.0 | Add `--pre` |
+| `pip` installs 0.4.0 | Install with `pip install "raven-toolbox>=3.0.0b1"` |
 | `import raven-toolbox` is not valid | The import name is `raven_toolbox`, with an underscore |
 | A tool such as BLAST+ is missing | Run `raven-toolbox-binaries --set runtime`, or set `RAVEN_PYTHON_<TOOL>` to an installed binary (for example `RAVEN_PYTHON_BLASTP`); [Tool resolution](data-and-binaries.md#tool-resolution) lists the variables |
 | The cache cannot be written | Set `XDG_CACHE_HOME` to a folder that can be written |
