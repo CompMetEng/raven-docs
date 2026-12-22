@@ -2,7 +2,7 @@
 
 A genome-scale model can describe lipid metabolism in two ways. In a **SLIME model**, every combination of acyl chains is a separate metabolite, and pseudoreactions connect the measured lipid classes and acyl chains to the biomass. In a **pooled model**, each lipid class is one metabolite, and acyl-CoA and fatty acid pools stand for the chains. The sections below explain the two formulations and convert a model from one to the other and back.
 
-The conversion was written for yeast-GEM, whose published model is a SLIME model, and the examples below use yeast-GEM. The functions are not specific to yeast. They read what is specific to a model (lipid classes, acyl chains, the ids of the pseudoreactions) from a configuration file, so a model of another organism can use them when it has such a file. [Using it for another model](#using-it-for-another-model) lists what that file contains.
+The conversion was written for yeast-GEM, whose published model is a SLIME model, and the examples below use yeast-GEM. The functions are not specific to yeast. They read what is specific to a model (lipid classes, acyl chains, the ids of the pseudoreactions) from a configuration file, so a model of another organism can use them when it has such a file. [Using it for another model](#using-it-for-another-model) describes how to start one.
 
 ## Functions
 
@@ -30,7 +30,7 @@ The SLIME formalism (Split Lipids Into Measurable Entities) is described in the 
 | Biomass | backbone and chain pseudoreactions that merge into the lipid pseudometabolite, with class abundances (backbone) and chain abundances in g per gDW | a lipid pseudoreaction with one term per class, in mmol per gDW, computed from the class and chain abundances |
 | yeast-GEM 9.1.0 | 4,102 reactions, 2,748 metabolites | 2,554 reactions, 2,113 metabolites |
 
-The pooled model is the smaller one and the one to use as a template for another organism. The [yeast-GEM issue 289](https://github.com/SysBioChalmers/yeast-GEM/issues/289) states the reason: the SLIME reactions are a nuisance when yeast-GEM is the template model for a model with different acyl chains, and a representation without chain-specific reactions is simpler. The conversion from a SLIME model to a pooled model is the direction that the issue asks for. The other direction rebuilds the SLIME layer from the pooled model and its lipid config, so that a pooled model can be used where the flexibility of SLIMEr is wanted.
+The pooled model is smaller and is the better template for an organism with other acyl chains ([yeast-GEM issue 289](https://github.com/SysBioChalmers/yeast-GEM/issues/289)). All lipid classes in it, except those that stay chain-specific, have the same chain composition. Use the SLIME model when the question depends on which chains a lipid class contains. The conversion from a SLIME model to a pooled model is the direction that the issue asks for. The other direction rebuilds the SLIME layer from the pooled model and its lipid config, so that a pooled model can be used where the flexibility of SLIMEr is wanted.
 
 ## Converting a SLIME model into a pooled model
 
@@ -99,7 +99,7 @@ growth of the pooled model: 0.0809 /h
 
 MATLAB returns the pooled model as a new struct, and Python converts the model in place, so the example copies the model first. `unslimer` takes the abundances of the SLIME model as the condition `REF`, which is the name of the first column of the abundance tables.
 
-`unslimer` is meant to be run once, to derive the pooled model and the config from a SLIME model. Converting its result back with `slimer` gives the SLIME model only where the chain balance and the exceptions table decide every expansion. When a SLIME model has reactions that the balance cannot tell apart and that no exception covers, reactions with different names can become one pooled reaction, and `unslimer` stops with an error that lists them.
+`unslimer` is meant to be run once, to derive the pooled model and the config from a SLIME model, and its output is the new starting point. Converting its result back with `slimer` gives the SLIME model, with its reaction ids, only where the chain balance and the exceptions table decide every expansion. When a SLIME model has reactions that the balance cannot tell apart and that no exception covers, reactions with different names can become one pooled reaction, and `unslimer` stops with an error that lists them.
 
 ## The lipid config
 
@@ -146,19 +146,7 @@ chain_abundance.tsv, class_abundance.tsv, classes.tsv, exceptions.tsv, reactions
 | `unexpanded.tsv` | the class metabolites that keep their pooled form |
 | `class_abundance.tsv`, `chain_abundance.tsv` | the abundance of each class and each chain in g/gDW, one column per condition |
 
-The columns of `reactions.tsv` and `exceptions.tsv` are what make a conversion reproducible. `slimer` balances the acyl chains of each reaction, so most reactions need no entry. A reaction for which several expansions balance is listed in `exceptions.tsv` with the one to keep, and an unlisted ambiguity stops `slimer` with an error. The option `ambiguity` with the value `first` takes the first expansion instead. The `participants` column ties a row to the expansion with those chains, so the order of the rows does not change which expansion gets which id, name and gene rule.
-
-A toy config shows the structure. It has two lyso classes with one acyl chain and a diacyl class with two, and two chains:
-
-```text
-classes.tsv                                   chain_abundance.tsv
-class    positions  name_style  formula       chain   REF
-lyso A   1          single      C3R           16:0    0.5
-lyso B   1          single      C3R           18:1    0.5
-diacyl   2          positional  C4R2
-```
-
-`diacyl` expands into `16:0;18:1`, `18:1;16:0`, `16:0;16:0` and `18:1;18:1`, the four ordered combinations of its two chains, and each of these is a row of `species.tsv`. `lyso A` and `lyso B` expand into one species per chain.
+A reaction for which several expansions balance is listed in `exceptions.tsv` with the expansion to keep. An unlisted ambiguity stops `slimer` with an error, unless the option `ambiguity` is `first`.
 
 ## Setting a composition and rebuilding the SLIME model
 
@@ -199,7 +187,7 @@ growth: 0.0809 /h
 :::
 ::::
 
-The rebuilt model has 127 reactions fewer than the published one. These are the SLIME reactions and backbone transports of the classes that the profile leaves out, which `unslimer` removes with the SLIME layer and `slimer` does not rebuild. The growth rate is the same, and the coefficients of the reactions that both models have agree within 1e-3, except four phosphatidylcholine split reactions (`r_3990`, `r_3991`, `r_3994`, `r_3995`) whose backbone coefficient is 0.016 below the mass of the species in the published model. The atomic masses are the current ones, as in the biomass functions.
+The rebuilt model has 127 reactions fewer than the published one. `unslimer` removes the SLIME reactions and backbone transports of the classes that the profile leaves out, and `slimer` does not rebuild them. The growth rate is the same.
 
 ## Chain and class abundances must agree
 
@@ -274,15 +262,7 @@ growth: 0.0795 /h
 
 ## Using it for another model
 
-The conversion in the direction pooled to SLIME needs a lipid config of the model. In the other direction `unslimer` derives the config, which makes it the way to start for a model that already has a SLIME layer. For a model without one, the config is written by hand, with these parts:
-
-- **Chains.** The label of each acyl chain (`16:0`), its formula, and the ids of its acyl-CoA and fatty acid metabolites in the model.
-- **Pools.** The pooled acyl-CoA and fatty acid metabolites per compartment and the reactions that form them.
-- **Classes.** Each lipid class with its generic formula (`R` for each acyl chain), its number of acyl positions and its biomass metabolite.
-- **SLIME layer.** The ids of the backbone and chain pseudoreactions, their exchange reactions and metabolites, and the lipid pseudometabolite.
-- **Abundances.** The class abundances and the chain abundances of at least one condition.
-
-`validate_config` (Python) checks a config against a pooled model before the conversion. The first use of this conversion is yeast-GEM, and its config is the reference for the format.
+The conversion from a pooled model to a SLIME model needs a lipid config of the model. For a model that already has a SLIME layer, `unslimer` derives the config. To write a config by hand, start from the files that `unslimer` writes for yeast-GEM and replace their content. `validate_config` (Python) checks a config against a pooled model before the conversion.
 
 :::{admonition} Troubleshooting
 :class: warning
@@ -292,10 +272,9 @@ The conversion in the direction pooled to SLIME needs a lipid config of the mode
 - `unslimer` stops because names differ (`unslimer:namesDiffer` in MATLAB, an `UnslimerError` in Python). Several reactions become identical after the conversion but carry different names, as the three cardiolipin phospholipase reactions do when the config has no exceptions. Keep them apart in `exceptions.tsv`.
 - `slimer` reports an ambiguous expansion. The balance and the config leave more than one assignment of chains to a reaction. Add the reaction to `exceptions.tsv`, or pass `ambiguity` set to `first` to take the first expansion in a fixed order.
 - The pooled model grows and the rebuilt SLIME model does not. The chain abundances supply and demand different amounts of acyl chains. `slimer` warns when the difference exceeds 0.5 %, and the section above shows how to rescale the chain abundances.
-- A rebuild of a model that `unslimer` produced differs from the published SLIME model in reaction ids. `unslimer` is meant to be run once and is not reproducible in every detail, so keep its output as the new starting point.
 :::
 
 ## See also
 
-- [Biomass composition and annotation](biomass.md): the biomass composition that the class and chain abundances feed.
+- [Biomass composition](biomass.md): the biomass composition that the class and chain abundances feed.
 - [Curation of lipid reactions](../protocol/lipid-curation.md): curating the lipid pathways of a model.
