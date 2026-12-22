@@ -46,8 +46,8 @@ published on Read the Docs.
   function, the site links to the cobrapy equivalent rather than duplicating it.
 - **Low maintenance.** Pages that can be generated (the API reference) are
   generated at build time; prose pages are hand-written and kept short.
-- **Living, curated content.** Protocols and tutorials are a growing, curated
-  set: quality over quantity.
+- **One place per subject.** A subject has one page, and a page that leaves the
+  site has a redirect from its address.
 
 ## 3. Technical foundation
 
@@ -75,20 +75,19 @@ published on Read the Docs.
 
 ### 4.1 Home (first page)
 
-The home page has a tagline that names both tools, the announcement banner, and then five sections with these headings, in this order:
+The home page has one sentence that names both languages, and then four sections with these headings, in this order:
 
-- **Installation.** One tab per language, MATLAB first, with a tab per way to install in each: Add-Ons manager, Archive, Git and Full package for MATLAB, pip and Git for Python. The commands install the tag of the documented release, which the page states. The pip tab says why a pre-release needs `--pre`. A link leads to the Installation page.
-- **Key features.** Six cards, each linking into the guide, with one sentence pattern.
-- **Quick start.** One example in both languages, MATLAB first, with a sentence that says what it does and where its data is (a link to `docs/data/yeast-GEM.yml`), and the unit `h-1`.
-- **Documentation.** Cards for the guide, the API reference, Installation, MATLAB and Python, Migration and Release notes, and the comparison of RAVEN and raven-toolbox, each with one sentence.
-- **Help.** Two cards, one to report a bug or request a feature and one to ask a usage question, each with a link per repository.
+- **Installation.** The shortest way to install in each language, MATLAB first, and a link to *Install and upgrade*. The commands install the documented release.
+- **Where to start.** One line for each of three readers: new to these models, coming from RAVEN 2, reviewing a result.
+- **All tasks.** A link to every page of the guide, by group. The directive `{task-list} guide/index` (`docs/_ext/task_list.py`) makes the list from the toctrees of the guide index, so the list and the sidebar have the same groups.
+- **Help.** Links to the discussions and the issues of both repositories.
 
-The home page makes clear that both a MATLAB and a Python version exist and that the site documents both. It holds no papers, no citation block, no source code section, no licence text and no DOI: the papers, the citation paragraph and the licence are on `references.md`, which the sidebar links. The banner names the documented version, that it is a pre-release, the stable version with the way to install it and its documentation (the wiki of SysBioChalmers/RAVEN), and links the upgrade page and the release notes.
+It has no cards, no example, no papers, no licence text and no DOI. The banner names the documented version, that it is a pre-release, and the stable version with the way to install it and its documentation (the wiki of SysBioChalmers/RAVEN), and links the upgrade page and the release notes.
 
-### 4.2 Installation
+### 4.2 Install and upgrade
 
-An **Installation** section at the root of the sidebar, before the Guide, with an overview page and a **separate page per
-version**. The two version pages share the sub-headings Requirements, Install, Verify, Upgrade, Remove and Solver. The pages describe the development version, and the overview page has a table of the points in which the documented release differs. The pages for maintainers (assets and binaries, KEGG assets) are not in the Installation toctree; `maintenance.md` lists them.
+The first entry of the menu, with an overview page, a **separate page per
+version**, the downloaded files, the upgrade from RAVEN 2 (with three detail pages) and the comparison of RAVEN and raven-toolbox. The names of RAVEN 2 that changed are on *Find a function*, not on the upgrade pages. The two version pages share the sub-headings Requirements, Install, Verify, Upgrade, Remove and Solver. The pages describe the development version, and the overview page has a table of the points in which the documented release differs. The pages for maintainers (assets and binaries, KEGG assets) are not in the Installation toctree; `maintenance.md` lists them.
 
 - **RAVEN (MATLAB).** Requirements, then the **three install methods**: the
   MATLAB Add-Ons manager, a release download, and `git clone`, plus
@@ -115,8 +114,8 @@ The generated page `docs/find-a-function.md` holds the names. It is described in
 
 ### 4.4 Guides
 
-Three sets of worked material, kept distinct because they serve different
-readers. `docs/protocol/index.md` is the landing page and says which is which.
+The guide has one set of task pages for both languages, and one page on a
+published reconstruction.
 
 #### 4.4.1 User guide (`docs/guide/`)
 
@@ -127,7 +126,7 @@ them; the prose is identical, and side by side a reader sees where raven-toolbox
 because cobrapy already covers it. Two parallel trees would double the
 maintenance and drift.
 
-Twenty-eight numbered pages are written, in six groups (Foundations, Simulation, Building and curating, Reconstruction, Analysis and repair, Comparing and engineering). The guide index and the sidebar use the same groups. The pages are: what a genome-scale model is, getting started, model structure, I/O,
+Twenty-nine numbered pages are written, in six groups (Foundations, Simulation, Building and curating, Reconstruction, Analysis and repair, Comparing and engineering). The guide index and the sidebar use the same groups. The pages are: what a genome-scale model is, getting started, model structure, I/O,
 FBA, media and conditions, solvers, comparison with measured conditions, building, editing, quality control,
 tINIT/ftINIT, deletions, tasks, gap-filling, flux variability, sampling,
 combining and simplifying, comparison, the steps of a reconstruction, homology reconstruction and KEGG
@@ -142,7 +141,7 @@ Conventions:
   reference (`scripts/autolink.py` adds the links at build time: every name in
   the table and the first mention per section in the prose); setup; two to five numbered steps, each with an example in both languages and
   its real output; "Troubleshooting"; "See also".
-- **cobrapy is marked, three ways** (the page `docs/guide/executed-examples.md` explains the badge; the guide index does not): a badge in the function table linking to
+- **cobrapy is marked, three ways** (the section *About the examples* of the guide index explains the badge): a badge in the function table linking to
   cobrapy's docs, an explicit import in the snippet
   (`from cobra.io import read_sbml_model`), and a line of prose wherever the
   MATLAB example would make a cobrapy call look like RAVEN's. A reader who thinks
@@ -153,18 +152,17 @@ Conventions:
   for example `getExchangeRxns` counting 273 exchanges where `model.exchanges`
   counts 270, say so on the page.
 
-#### 4.4.2 Protocols
+#### 4.4.2 A published reconstruction
 
-Published pipelines followed end to end. Currently the homology-based
-reconstruction of *H. polymorpha* (`hanpo-GEM`), MATLAB only.
+`docs/protocol/index.md` is one page of the group Reconstruction on the homology-based
+reconstruction of *H. polymorpha* (`hanpo-GEM`), MATLAB only and not executed. It holds what
+the page *Reconstruct a model for a new organism* leaves out: the input files, the origin of
+the biomass coefficients, the lipid reactions, gap-filling with two templates and the
+reactions added by hand.
 
-#### 4.4.3 Legacy tutorials
+#### 4.4.3 Executed examples
 
-See §4.5.
-
-#### 4.4.4 Executed examples
-
-The guide has a page of its own, `docs/guide/executed-examples.md`, that describes this; the guide index does not.
+The section *About the examples* of the guide index describes this for readers.
 
 Every snippet in the user guide is run on each commit and compared with the
 output printed beneath it, in **both** languages (`scripts/run_examples.py`,
@@ -197,15 +195,12 @@ models from `RAVEN/tutorial`, yeast-GEM v9.1.0 pinned in both formats, RAVEN's
 starter model, a condition file and a task list. Pages needing Human-GEM clone it
 rather than vendoring 43 MB.
 
-### 4.5 Legacy tutorials
+### 4.5 Tutorials of RAVEN 1
 
-Include **tutorials 1–5** only. State that these were part of the **RAVEN 1
-paper** (Agren et al., 2013); the code has been updated to run with current
-RAVEN, but **no further changes** have been made to the exercises.
-
-> Tutorial 6 (de novo reconstruction of *Streptomyces coelicolor* from
-> MetaCyc + KEGG) is **not** included; it is a RAVEN 2.0 showcase, not a RAVEN 1
-> legacy tutorial.
+The site has no tutorial pages. The scripts and their data are in `tutorials/` of
+the RAVEN repository, and the guide pages cover their subjects in both languages: the ATP yield
+of a pathway on *Building a model from scratch*, the test with free cofactors on
+*Quality control* and the expression data on *Engineering targets*.
 
 ### 4.6 API reference
 
@@ -223,9 +218,10 @@ Generated from source, organised so each function is shown for both languages.
 
 ### 4.7 Navigation, footer, links and citations
 
-- **Root toctree.** Installation, Guide, API reference, Migration, Citations, Parameter tuning, Release notes, Maintenance. The navbar label of `migrate.md` is "Migration".
-- **Guide index.** The purpose, then the table of pages, then notes (example data). It carries no admonition about the release state and no statement about pages that do not exist. The text on executed examples and on the cobrapy badge is on their own pages, in the *Data and examples* group of the guide with the example data. The YAML format is listed with the API reference.
-- **Footer.** One line on every page: the lab link (`https://www.kerkhovenlab.eu`) with its mark `docs/_static/lab-favicon.svg`, and a link to the sibling site (gecko-docs) with its icon. The footer holds nothing else; source, licence, DOI, help and citations stay on one page each.
+- **Menu.** Four entries: Install and upgrade, Guide, Function reference, Defaults and evidence. Every page belongs to one of them or is reached from the footer. *Function reference* holds *Find a function*, the MATLAB and Python categories, *Differences in results between functions* and the YAML format. *Defaults and evidence* is the page `parameter-tuning/index`, with the table of defaults, the benchmarks and the studies.
+- **Guide index.** The purpose, the table of pages, and the section *About the examples* with the example data, the executed examples and the cobrapy badge.
+- **Footer.** Two lines on every page. The first has the pages that the menu does not hold: the release notes of both toolboxes, the source repositories, the citations and the maintenance pages. The second has the lab link (`https://www.kerkhovenlab.eu`) with its mark `docs/_static/lab-favicon.svg`, and a link to the sibling site (gecko-docs) with its icon. The pages reached from the footer only have `orphan: true`.
+- **Redirects.** `redirects` in `docs/conf.py` maps the address of each page that left the site to the page, and where possible the section, that has its content.
 - **Links to the sibling site.** Through the intersphinx inventory of gecko-docs. `conf.py` adds the inventory only when it can be fetched; a site that is not reachable leaves a note in the log and does not fail the strict build.
 - **Citations.** `references.md` holds the papers and a short paragraph on citation: the Python package raven-toolbox with its version, and RAVEN 3 with the RAVEN 2.0 paper.
 - **Troubleshooting.** The form is the warning admonition at the end of a page. A row or item carries the error identifier where the function raises one (`RAVEN:badInput`), so a search for the identifier finds the page. There is no page of common errors.
@@ -268,7 +264,6 @@ into the relevant section above.)*
 - The Python package is named **raven-toolbox**.
 - Function help reformatted to NumPy-style docstrings (renders as tables).
 - API reference is cobrapy-style, generated from source, paired by name.
-- **Tutorial 6 is excluded**; legacy tutorials are 1–5 (RAVEN 1 paper).
 - **Both languages are shown until the reader chooses one**, and the choice holds across the site.
 - **MATLAB↔Python mapping table:** auto-generated pairs + hand-curated cobrapy
   alternatives.
@@ -310,5 +305,6 @@ into the relevant section above.)*
 - **Landing page, navigation and footer.** The home page has the sections of §4.1 and no paper, citation, licence or source code text; `references.md` holds the papers, the citation paragraph and the licence. Installation is at the root of the sidebar, the navbar label is "Migration", the guide index follows the order of §4.7, and the footer holds the lab link and the sibling site. Links to gecko-docs go through its intersphinx inventory, which a missing site does not turn into a build failure. The Troubleshooting form (admonition) and the "Purpose" column of the function tables are kept.
 - **Site style (2026-12-22).** The text is set in STIX Two Text; menus, tables and the function entries are set in Source Sans 3, and code in Inconsolata. The fonts are stored in `docs/_static/fonts`. The header is `#14335E` in light mode and `#132A4A` in dark mode with white text. Links and the current entry are `#1A4888` (dark mode `#7FB2EC`), and strings in code have the colour of the other site. All other text is black or grey, and warnings have an amber line and a triangle. A linked function name is a link in the code font; code without a link has no colour and no box. Tables have three rules and columns that follow their content. A long line of code continues on the next line with an arrow in the margin, and a printed table scrolls. An output block that follows a code block has the label "Output". The banner is one line. The header has the search field, the colour mode and the two repositories by name. Between 960 and 1079 px of window width it leaves out the repositories, because the menu takes the room. The footer shows the icon of the other site in white in dark mode. `custom.css` is the same in raven-docs and gecko-docs except for the block of project colours and the workflow diagrams, which gecko-docs adds, and `docs/_ext/site_style.py` is the same in both.
 - **Switch between MATLAB and Python (2026-12-22).** The header has one button with the names MATLAB and Python. Both names are highlighted when the page shows both languages, and a click changes from both to MATLAB, to Python and to both again. Both are shown until the reader chooses. After a choice, the example in the other language is one closed line below the shown example, and a name written as "`name` (Python `name`)" is shown as one name. `docs/_static/language-sync.js` stores the choice in `localStorage` under `docs-language`, so it holds on the next pages, in other browser tabs and on later visits; `?lang=matlab`, `?lang=python` or `?lang=both` in an address shows a page in that language and does not change the stored choice. This replaces the tabs at each example.
-- **Find a function (2026-12-22).** One page lists every function name of both toolboxes, the cobrapy counterparts and the names of RAVEN 2 that changed. The address of the page "MATLAB vs Python" redirects to it. The details of the RAVEN 2 names stay on "Structure, removals and renames".
+- **Find a function (2026-12-22).** One page lists every function name of both toolboxes, the cobrapy counterparts and the names of RAVEN 2 that changed. The address of the page "MATLAB vs Python" redirects to it. The folders without a successor are on the upgrade page.
 - **Concepts page and reconstruction page (2026-12-22).** *What is a genome-scale model?* (`docs/guide/genome-scale-models.md`) is the first page of the guide. It explains a reaction, the network and FBA with `smallYeast`, ends with a first growth rate, and leaves the theory to Orth et al. (2010). *Reconstruct a model for a new organism* (`docs/guide/reconstruction.md`) is the first page of the group Reconstruction. It has nine steps, each with a line that says what to check and a link to the page on that step. Its examples are one continuous run in both languages, from two proteomes to a saved model that grows, on the 53 reactions of `smallYeast`. The *H. polymorpha* protocol stays the published case at full scale.
+- **Four menu entries and a home page of tasks (2026-12-22).** The menu has the four entries of §4.7, and the home page lists every task in place of cards. The six pages of the RAVEN 1 tutorials, eight of the nine protocol pages, *Structure, removals and renames*, *Features specific to each implementation*, *About the examples* and the overview pages *Migration* and *Release notes* left the site, with redirects. Their content that stood nowhere else is on the page to which the redirect leads, and the `scoreModel` positions are on *Backward-incompatible changes*. This replaces the entries on the landing page, the sidebar and the footer above.
