@@ -163,10 +163,6 @@ already DNF: False
 :::
 ::::
 
-:::{difference} The MATLAB example covers every rule of the model and the Python example covers one rule
-`standardizeGrRules` returns the rules of all reactions as text. `gpr_to_dnf` returns the complexes of one rule as lists.
-:::
-
 ## Changing bounds and the objective
 
 ::::{tab-set}
@@ -202,7 +198,7 @@ bounds: (0, 1000)
 
 ## Deleting metabolites, reactions and genes
 
-The toolboxes differ most in deletion. RAVEN removes the matching row or column from every field, and deletion therefore has its own functions. The objects of cobrapy record what they are attached to.
+A deletion can leave metabolites and genes that no reaction uses.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB

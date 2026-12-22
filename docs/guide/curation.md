@@ -59,7 +59,7 @@ charges before: 0
 (S)-malate charge -2, note: charge assigned at pH 7.3
 ```
 
-A model without charges has no `metCharges` field, and no field filled with `NaN`. The optional fields of RAVEN work this way throughout, and code that reads one checks with `isfield` first. `curateModelFromTables` creates a field that the table supplies and the model lacks, and gives every metabolite that the table does not name the default of the field (`NaN` for a charge, an empty string for a note). The warning lists the four metabolites whose values were overwritten.
+The function creates `metCharges`, because the table supplies it, and sets it to `NaN` for the metabolites that the table does not name.
 
 `curateModelFromTables` returns a new struct and leaves its input unchanged.
 :::
@@ -94,8 +94,6 @@ updated: ['MAL_m', 'AKG_m', 'P2G_c', 'P3G_c']
 :::
 ::::
 
-`curateModelFromTables` (Python `batch_curate_from_tsv`) warns when a row overwrites an existing entity, so an addition and a replacement can be told apart without inspecting the model.
-
 ## Adding entities and overwriting values
 
 A row that matches nothing in the model adds a new entity. The identifiers of new metabolites and reactions are generated. Both toolboxes find the largest zero-padded number that has the prefix and continue from it, so the new identifiers continue the scheme of the model.
@@ -111,7 +109,7 @@ An empty cell is an instruction. By default, it overwrites the existing value of
 
 Some cells never overwrite: an empty `grRules` cell, and empty bounds. An empty charge or confidence score becomes 0 when another row has a value. A charge, confidence-score or annotation (MIRIAM) column without any value is not written. A text column that is present and blank in every row also clears the stored values.
 
-The table includes the columns that are curated, and every value that must survive is written in the file.
+Leave out the columns that are not curated.
 :::
 
 :::{admonition} Troubleshooting
@@ -120,7 +118,7 @@ The table includes the columns that are curated, and every value that must survi
 - The names do not match. A trailing space, a different capitalisation or `name[comp]` with the wrong compartment makes the row add a duplicate entity and leaves the intended entity uncurated.
 - Reactions are matched by the sign and the size of their coefficients. A reaction that is written in reverse, or with scaled coefficients, is added as a second reaction. Bounds are not compared, so a row that differs from a reaction of the model in its bounds alone overwrites that reaction.
 - The identifier prefix is wrong. The default is `M_` and `R_`. On a model with `s_` and `r_`, the additions are correct and their identifiers differ from all others in the model.
-- Changes are not recorded. The tables are the record. Commit them together with the model, as the curation is otherwise as difficult to review as the function calls it replaced.
+- Changes are not recorded. Commit the tables together with the model.
 :::
 
 ## See also
