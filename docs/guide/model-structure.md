@@ -174,7 +174,7 @@ print([m.id for m in matches])
 ['G6P_c']
 ```
 
-`parse_name_comp` splits the string without access to a model, and the `query` after it is the lookup that `getIndexes` performs. The compartment is `None` when the string has no trailing bracket, so one call accepts both forms and the caller determines what a missing compartment means. An empty list means that the name is absent, and more than one entry means that the name is duplicated in that compartment. The function is imported from `raven_toolbox.utils.parse`, and the namespace `raven_toolbox.utils` does not re-export it.
+`parse_name_comp` splits the string without access to a model, and the `query` after it finds the metabolite with that name and compartment. The compartment is `None` when the string has no trailing bracket, so one call accepts both forms and the caller determines what a missing compartment means. An empty list means that the name is absent, and more than one entry means that the name is duplicated in that compartment. The function is imported from `raven_toolbox.utils.parse`, and the namespace `raven_toolbox.utils` does not re-export it.
 :::
 ::::
 
@@ -266,13 +266,15 @@ for issue in issues[:5]:
 
 `check_model` does not check field types, because a `cobra.Model` cannot hold a misshapen field. It checks what cobrapy leaves to the caller: metabolites and genes that no reaction uses, reactions without metabolites, metabolites without a name, two metabolites with the same name in one compartment, and an objective that is missing or spread over several reactions. A `ModelIssue` has `category`, `object_id` and `message`. The function returns a list and does not raise, so a script filters by category and determines which findings are fatal.
 
-A result of `0` means that no curation problem was found. It does not mean that the model satisfies `checkModelStruct`, because the two lists overlap in the checks for unused elements and for the objective.
+A result of `0` means that no curation problem was found.
 :::
 ::::
 
+The two lists of checks overlap in the checks for unused elements and for the objective. A model without findings in `check_model` can therefore have findings in `checkModelStruct`.
+
 ## Sorting identifiers
 
-A sorted model gives a readable difference between two versions, as adding one reaction otherwise shifts everything after it and turns a one-line change into a whole-file difference. `exportForGit` and `export_for_git` sort as well.
+A sorted model gives a readable difference between two versions, as adding one reaction otherwise shifts everything after it and turns a one-line change into a whole-file difference. `exportForGit` (Python `export_for_git`) sorts as well.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -287,7 +289,7 @@ fprintf('%s\n', strjoin(sortedModel.rxns(1:5)', ', '));
 ACO, ACS, ADH1, ALD6, ATPX
 ```
 
-`sortIdentifiers` returns a new struct and leaves the original unchanged. It reorders reactions, metabolites, genes and compartments together with every field indexed by them, including `model.S` and `model.rxnGeneMat`, so the model stays consistent.
+`sortIdentifiers` reorders reactions, metabolites, genes and compartments together with every field indexed by them, including `model.S` and `model.rxnGeneMat`, so the model stays consistent.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -308,6 +310,10 @@ same object: True
 `sort_identifiers` sorts in place and returns the model it received, and the returned name refers to the same model. `model.copy()` should be passed when the original order is needed. Compartments are stored as a dictionary and are not sorted here; the writers emit them in order where it matters.
 :::
 ::::
+
+:::{difference} MATLAB returns a sorted copy and Python sorts the model itself
+`sortIdentifiers` returns a new struct and leaves the original unchanged. `sort_identifiers` changes the model that it receives.
+:::
 
 ## Conversion to and from the COBRA Toolbox
 

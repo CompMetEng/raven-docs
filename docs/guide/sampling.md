@@ -140,9 +140,9 @@ A sampled mean describes the shape of the feasible space and does not predict an
 
 ## Choosing a method
 
-RAVEN has a further method, `crhmc`, which is shown in [Sampling with CRHMC](#sampling-with-crhmc). [Comparing sampling methods](sampling-methods.md) compares the methods.
+RAVEN has a further method, `crhmc`, which is shown in [Sampling with CRHMC](#sampling-with-crhmc). It is the default method in MATLAB, and the default in Python is `achr`. [Comparing sampling methods](sampling-methods.md) compares the methods.
 
-`achr` and `chrr` both draw the near-uniform interior distribution. `randomObjective` (`random_objective` in Python) maximises a small random objective each time, so it returns vertices, while the samples of `achr` and `chrr` are interior points. FBA also gives vertices, so this method surveys alternative optima and does not describe the space.
+`achr` and `chrr` both draw the near-uniform interior distribution. `randomObjective` (Python `random_objective`) maximises a small random objective each time, so it returns vertices, while the samples of `achr` and `chrr` are interior points. FBA also gives vertices, so this method surveys alternative optima and does not describe the space.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -178,15 +178,14 @@ chrr: 9 dimensions, MVE converged: False, 1 fixed
 
 The dimension is a property of the polytope. It is the number of degrees of freedom of the network after the implicitly determined reactions are eliminated. A model with 53 reactions has far fewer than 53, and the two toolboxes, which implement CHRR separately, both compute 9.
 
-`MVE converged: False` is a warning. MVE is the maximum-volume ellipsoid that is used for the rounding. The rounding stopped before it reached its tolerance. The last ellipsoid is a valid rounding and the samples are usable. On a polytope this elongated, mixing is slower than the defaults assume, and more thinning helps when the distribution is uneven.
+`MVE converged: 0` (Python `MVE converged: False`) is a warning. MVE is the maximum-volume ellipsoid that is used for the rounding. The rounding stopped before it reached its tolerance. The last ellipsoid is a valid rounding and the samples are usable. On a polytope this elongated, mixing is slower than the defaults assume, and more thinning helps when the distribution is uneven.
 
 ## Sampling with CRHMC
 
-The method `crhmc` draws from the flux polytope with constrained Riemannian Hamiltonian Monte Carlo (CRHMC, [Kook et al. 2022](https://arxiv.org/abs/2202.01908)). The chain starts from an interior point of the polytope, so the method has no warmup points and no warmup LPs, and it needs neither rounding nor a nullspace basis. It is meant for large and enzyme-constrained models. On this model of 53 reactions it shows the call only. raven-toolbox has no `crhmc` method yet, because the Python port is in progress, and the Python example has no code.
+The method `crhmc` draws from the flux polytope with constrained Riemannian Hamiltonian Monte Carlo (CRHMC, [Kook et al. 2022](https://arxiv.org/abs/2202.01908)). The chain starts from an interior point of the polytope, so the method has no warmup points and no warmup LPs, and it needs neither rounding nor a nullspace basis. It is meant for large and enzyme-constrained models.
 
-::::{tab-set}
-:::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
+::::{matlab} raven-toolbox has no `crhmc` method yet, because the Python port is in progress. `random_sampling` takes `achr` and `chrr`.
+On this model of 53 reactions the example shows the call only.
 
 <!-- run-examples: skip -->
 
@@ -207,13 +206,6 @@ crhmc: 9 dimensions, 0 fixed, rhatMax 1.0147, stopped by: samples
 FRDS2  sampled 1 to 998
 growth sampled 0.01 to 0.10, mean 0.05
 ```
-:::
-:::{tab-item} 🐍 Python
-:sync: python
-
-raven-toolbox has no `crhmc` method. `random_sampling` takes `achr` and `chrr`.
-:::
-::::
 
 The documentation build does not run this block, because the compiled solver files are not available there. The output comes from a run with GLPK, RAVEN commit `23ce866` and the Linux x86_64 solver files, on 2026-12-19. `idx` is the index of `FRDS2` and `biomassOUT` from [Distribution and range](#distribution-and-range). The distribution agrees with the one of `achr` and `chrr` in that section. `randomSampling` returns `info` as its third output, after `goodRxns`. `sampleCRHMC(model, 200, 1)` is the same call and returns `info` as its second output.
 
@@ -227,6 +219,7 @@ What differs from `achr` and `chrr`:
 - Seed. `seed` is returned in `info.seed`, and the same seed gives the same samples with the same solver files.
 
 A reaction with a range below `minFluxWidth` is fixed only when no wider reaction gets a smaller range from it. One that is coupled to a wider reaction stays free and is listed in `info.thinFreeRxns`. When the problem with these reactions free is numerically unsamplable, `sampleCRHMC` repeats the run with them fixed and warns with the identifier `RAVEN:sampling`. The reactions coupled to the fixed ones can then lose range, so the draws are skewed, `info.fallback` is true and `info.fallbackReason` gives the reason. With `'fallback', false` the function stops with an error instead. The options and the fields of `info` are in the API reference of `sampleCRHMC`.
+::::
 
 ## Sampling a constrained state
 
@@ -268,7 +261,7 @@ ethanol: free 0.73, growth >= 90% 0.03
 
 ## Reactions to sample over
 
-The `randomObjective` method needs reactions that carry flux outside loops, as objectives. Reactions that carry flux through a loop alone are unsuitable, and the two toolboxes screen them out differently. raven-toolbox runs a loopless FVA, the test that [Flux variability](fva.md) applied by hand. RAVEN runs a plain FVA (`getAllowedBounds`) and drops the reactions that reach 0.999 times the upper bound of the loop (1000 in this model), which is where loop flux ends up. Both keep the same 50 reactions here.
+The method `randomObjective` (Python `random_objective`) needs reactions that carry flux outside loops, as objectives. Reactions that carry flux through a loop alone are unsuitable, and the two toolboxes screen them out differently. raven-toolbox runs a loopless FVA, the test that [Flux variability](fva.md) applied by hand. RAVEN runs a plain FVA (`getAllowedBounds`) and drops the reactions that reach 0.999 times the upper bound of the loop (1000 in this model), which is where loop flux ends up. Both keep the same 50 reactions here.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -296,24 +289,24 @@ print(f"{len(good)} of {len(model.reactions)} reactions usable as objectives")
 ```text
 50 of 53 reactions usable as objectives
 ```
-
-The list passed back as `good_reactions=` on a later call skips the FVA, which is the expensive part of the run on a genome-scale model.
 :::
 ::::
+
+The result passed back as `goodRxns` (Python `good_reactions`) on a later call skips the FVA, which is the expensive part of the run on a genome-scale model.
 
 :::{admonition} Troubleshooting
 :class: warning
 
 - No seed is set. The numbers change in every run. Set a seed and report it together with the solver, because the warmup points come from LPs and another solver gives another chain, as does a solve of the same model before the sampling with GLPK ([First sample](#first-sample)). The distribution is reported.
 - Thinning is too small. Consecutive MCMC steps are correlated, so every 100th step is recorded. This suffices for this model and falls short for a genome-scale model. On yeast-GEM, samples 100 steps apart have a correlation of 0.93, and independent chains disagree on most reactions ([Flux sampling convergence and settings](../parameter-tuning/studies/sampling-convergence-calibration.md)). Reported results need chains with different seeds that agree.
-- A mean is read as a prediction. The mean of a sample describes the feasible space and the sampler. It is a feasible state located where most of the volume is, which puts the mean growth below half of the optimum in [Distribution and range](#distribution-and-range). With `randomObjective` the samples are vertices, and a reaction can average 5 while every sample has it at 0 or 10.
+- A mean is read as a prediction. The mean of a sample describes the feasible space and the sampler. It is a feasible state located where most of the volume is, which puts the mean growth below half of the optimum in [Distribution and range](#distribution-and-range). With `randomObjective` (Python `random_objective`) the samples are vertices, and a reaction can average 5 while every sample has it at 0 or 10.
 - A model with a wide-open medium is sampled. With an unconstrained medium the space is enormous and the distribution says nothing, so constrain the model first.
 - The sampler raises `RAVEN:sampling`. The flux polytope has an empty interior, the warmup points cannot be generated, or the cone is a single point. Open the medium or check the feasibility of the model first.
 - The `crhmc` method raises `RAVEN:sampling` with a message about the compiled solver. The download of the solver files failed or no files exist for the platform. Set the environment variable `RAVEN_POLYTOPE_SOLVER_DIR` to a folder that holds the solver files, either the bundles under their asset names or the unpacked files in a subfolder named `serial` or `openmp`. A download that failed is not repeated in the same MATLAB session.
 - The `crhmc` method warns with `RAVEN:sampling` that thin reactions were fixed. The fallback ran, and the draws are skewed for the reactions coupled to the fixed ones. `info.fallbackReason` gives the reason, and `'fallback', false` returns the error instead.
 - `info.terminateReason` is `'maxTime'` or `info.rhatMax` is above 1.01. The ESS was not reached or the chains disagree. Raise `maxTime` or the number of samples, or combine runs with different seeds.
 - Loops are present. They inflate the sampled space, and every sample drawn inside a cycle is wasted ([Flux variability](fva.md)).
-- The runtime on a genome-scale model is long. `achr` starts with two LPs per reaction for its warmup points, `chrr` starts with an FVA and a rounding step, and `crhmc` starts with an FVA of the flux ranges. The sampling steps after that solve no LP. `randomObjective` solves one LP per sample. A few hundred samples show the shape, and tens of thousands are not needed for that.
+- The runtime on a genome-scale model is long. `achr` starts with two LPs per reaction for its warmup points, `chrr` starts with an FVA and a rounding step, and `crhmc` starts with an FVA of the flux ranges. The sampling steps after that solve no LP. `randomObjective` (Python `random_objective`) solves one LP per sample. A few hundred samples show the shape, and tens of thousands are not needed for that.
 :::
 
 ## See also

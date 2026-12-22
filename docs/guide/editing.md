@@ -55,6 +55,8 @@ fprintf('%s\n', eqn{1});
 ```text
 alpha-D-glucose 6-phosphate[c] <=> beta-D-fructofuranose 6-phosphate[c]
 ```
+
+`changeRxns` takes two matching lists of reactions and equations. It has the options `eqnType`, `compartment` and `allowNewMets` of `addRxns`.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -70,11 +72,17 @@ print(model.reactions.get_by_id("PGI").reaction)
 G6P_c <=> F6P_c
 ```
 
-`changeRxns` takes two matching lists of reactions and equations, and `change_reaction_equations` takes a mapping from reaction to equation. A batch of curated reactions, which is what a curation spreadsheet turns into, is therefore applied in one call. Every identifier must exist in the model, because these functions change reactions and do not add them.
-
-The bounds are not changed. Rewriting an equation from `=>` to `<=>` does not make the reaction reversible, because `lb` and `ub` set the direction and the arrow does not. [Changing bounds and the objective](#changing-bounds-and-the-objective) sets them separately. `changeRxns` takes the options `eqnType`, `compartment` and `allowNewMets` of `addRxns`, and `change_reaction_equations` takes the options `mets_by`, `compartment`, `allow_new_mets` and `new_met_prefix` of `add_reactions_from_equations`. Both match metabolites by identifier by default. `allowNewMets` defaults to `false` and `allow_new_mets` to `True`.
+`change_reaction_equations` takes a mapping from reaction to equation. It has the options `mets_by`, `compartment`, `allow_new_mets` and `new_met_prefix` of `add_reactions_from_equations`.
 :::
 ::::
+
+A batch of curated reactions, which is what a curation spreadsheet turns into, is applied in one call. Every identifier must exist in the model, because `changeRxns` (Python `change_reaction_equations`) changes reactions and does not add them. Metabolites are matched by identifier by default.
+
+The bounds are not changed. Rewriting an equation from `=>` to `<=>` does not make the reaction reversible, because the bounds (`lb` and `ub` in MATLAB) set the direction and the arrow does not. [Changing bounds and the objective](#changing-bounds-and-the-objective) sets them separately.
+
+:::{difference} An unknown metabolite in an equation raises an error in MATLAB and is created in Python
+`allowNewMets` defaults to `false` in MATLAB, and `allow_new_mets` defaults to `True` in Python.
+:::
 
 ## Changing a gene association
 
@@ -107,14 +115,14 @@ print("genes now:", sorted(gene.id for gene in pgi.genes))
 YBR196C or YLR354C
 genes now: ['YBR196C', 'YLR354C']
 ```
-
-A gene that is not in the model is created. `replace=False` appends an isozyme to the rule and gives `(old) or (new)`, which records an additional catalyst. The default overwrites the rule. A reaction without a rule receives the new rule alone, without empty brackets.
 :::
 ::::
 
+A gene that is not in the model is created. `replace=false` (Python `replace=False`) appends an isozyme to the rule and gives `(old) or (new)`, which records an additional catalyst. The default overwrites the rule. A reaction without a rule receives the new rule alone, without empty brackets.
+
 ## Normalising a gene rule
 
-Rules that mix `and` and `or` in nested brackets are difficult to compare and to score. Both toolboxes rewrite them in disjunctive normal form, a list of alternative complexes. `is_dnf` takes a rule string, and `gpr_to_dnf` takes the parsed `GPR` object of cobrapy and returns the complexes as lists.
+Rules that mix `and` and `or` in nested brackets are difficult to compare and to score. Both toolboxes rewrite them in disjunctive normal form, a list of alternative complexes. Disjunctive normal form is a flat `or` of `and` groups, one group per alternative complex.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -129,7 +137,7 @@ fprintf('%s\n', grRules{idx});
 YBR196C or YLR354C
 ```
 
-`standardizeGrRules` returns the rules and a matching `rxnGeneMat` and no model, so the results are assigned back into the struct. Disjunctive normal form is a flat `or` of `and` groups, one group per alternative complex, which is the form that the scoring in [Context-specific models](init.md) expects.
+`standardizeGrRules` returns the rules and a matching `rxnGeneMat` and no model, so the results are assigned back into the struct. Disjunctive normal form is the form that the scoring in [Context-specific models](init.md) expects.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -149,8 +157,14 @@ print(gpr_to_dnf(GPR.from_string(rule)))
 already DNF: False
 [['YBR196C', 'YLR354C'], ['YBR196C', 'YGR192C']]
 ```
+
+`is_dnf` takes a rule string, and `gpr_to_dnf` takes the parsed `GPR` object of cobrapy and returns the complexes as lists.
 :::
 ::::
+
+:::{difference} The MATLAB example covers every rule of the model and the Python example covers one rule
+`standardizeGrRules` returns the rules of all reactions as text. `gpr_to_dnf` returns the complexes of one rule as lists.
+:::
 
 ## Changing bounds and the objective
 
@@ -167,6 +181,8 @@ fprintf('bounds: [%g %g]\n', model.lb(idx), model.ub(idx));
 ```text
 bounds: [0 1000]
 ```
+
+`setParam` takes `'lb'`, `'ub'`, `'eq'`, `'obj'`, `'rev'`, `'var'` and `'unc'`. It applies a list of values to a list of reactions, or one value to all, in a single call.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -180,8 +196,6 @@ print("bounds:", model.reactions.get_by_id("PGI").bounds)
 ```text
 bounds: (0, 1000)
 ```
-
-`setParam` takes `'lb'`, `'ub'`, `'eq'`, `'obj'`, `'rev'`, `'var'` and `'unc'`. It applies a list of values to a list of reactions, or one value to all, in a single call.
 :::
 ::::
 
@@ -205,7 +219,7 @@ fprintf('%d -> %d reactions, %d -> %d genes\n', before, numel(reduced.rxns), ...
 53 -> 52 reactions, 61 -> 60 genes
 ```
 
-Both flags default to `false`, so `removeReactions` without flags leaves metabolites and genes that nothing refers to, and they appear later as gaps. `removeUnusedComps` does the same for compartments when `removeUnusedMets` is true, and `deleteUnusedGenes` performs the gene part alone.
+`removeUnusedMets` and `removeUnusedGenes` remove the unused metabolites and genes, and both default to `false`. `removeUnusedComps` does the same for compartments when `removeUnusedMets` is true, and `deleteUnusedGenes` performs the gene part alone.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -223,9 +237,11 @@ with model:
 53 -> 52 reactions, 61 -> 60 genes
 ```
 
-`remove_orphans=True` corresponds to those two flags. A deletion inside `with model:` is undone when the block ends, so the effect of a deletion can be measured without keeping it.
+`remove_orphans=True` removes the unused metabolites and genes, and the default is `False`. A deletion inside `with model:` is undone when the block ends, so the effect of a deletion can be measured without keeping it.
 :::
 ::::
+
+By default, `removeReactions` (Python `remove_reactions`) leaves metabolites and genes that nothing refers to, and they appear later as gaps.
 
 ## Deleting a gene
 
@@ -265,16 +281,16 @@ PGI rule: 'YLR354C'
 :::
 ::::
 
-`removeGenes` and `remove_genes` rewrite each affected rule without the removed gene. A reaction that has no catalyst left stays in the model with its rule dropped and its bounds set to `(0, 0)`. This is the default of `remove_genes` (`blocked_reactions="constrain"`), the behaviour of `removeGenes` with `removeBlockedRxns` at its default of false, and the bound state that `knock_out_model_genes` leaves. With `blocked_reactions="keep"`, the blocked reactions keep their bounds. `removeBlockedRxns` set to true, or `blocked_reactions="remove"`, deletes them, which turns a gene deletion into a reaction deletion. [Deletions and essentiality](deletions.md) covers when that is the question.
+`removeGenes` (Python `remove_genes`) rewrites each affected rule without the removed gene. A reaction that has no catalyst left stays in the model with its rule dropped and its bounds set to `(0, 0)`. This is the default, `removeBlockedRxns=false` (Python `blocked_reactions="constrain"`), and in Python it is the bound state that `knock_out_model_genes` leaves. In Python, `blocked_reactions="keep"` keeps the bounds of the blocked reactions. `removeBlockedRxns=true` (Python `blocked_reactions="remove"`) deletes them, which turns a gene deletion into a reaction deletion. [Deletions and essentiality](deletions.md) covers when that is the question.
 
-When at least one requested gene is in the model, the genes that no remaining reaction uses are removed as well, including genes that were not requested. When no requested gene is in the model, no gene is removed. In `removeGenes`, `standardizeRules` is on by default and normalises the rewritten rules.
+When at least one requested gene is in the model, the genes that no remaining reaction uses are removed as well, including genes that were not requested. When no requested gene is in the model, no gene is removed. In MATLAB, `standardizeRules` is on by default and normalises the rewritten rules.
 
 :::{admonition} Troubleshooting
 :class: warning
 
-- `model.S` is edited by hand. `model.rev`, the bounds and the gene matrix then describe a different model than the matrix does. `changeRxns` edits a reaction consistently.
+- `model.S` is edited by hand in MATLAB. `model.rev`, the bounds and the gene matrix then describe a different model than the matrix does. `changeRxns` edits a reaction consistently.
 - A deleted reaction leaves metabolites without a reaction. Without the orphan flags, metabolites that nothing produces or consumes remain in the model and appear as gaps ([Quality control](quality-control.md)).
-- A gene rule that was meant to be extended is overwritten. `changeGrRules` and `change_gene_reaction_rules` replace the rule by default.
+- A gene rule that was meant to be extended is overwritten. `changeGrRules` (Python `change_gene_reaction_rules`) replaces the rule by default.
 - Python edits the model in place. MATLAB copies the struct on assignment, so `modelB = removeReactions(modelA, ...)` leaves `modelA` unchanged. In Python, `model.copy()` or `with model:` keeps the original.
 :::
 

@@ -66,9 +66,9 @@ fprintf('%d amplification target(s) of %d reactions\n', ...
 14 amplification target(s) of 53 reactions
 ```
 
-The scan runs for `iterations` steps, ten by default, up to `coefficient` times the theoretical maximum product flux, `0.9` by default. `outputFile` keeps the per-reaction table out of the command window, and the table is printed there without it.
+`targets.logical` flags the amplification targets, as does `targets.amplify`, and `targets.knockdown` and `targets.knockout` hold the others.
 
-`corrThreshold` determines what counts as a target. A reaction is kept when the absolute Pearson correlation between its flux and the enforced product flux is at least this value, `0.9` by default. Alternative optima make individual fluxes change erratically between steps, and the requirement of a nearly linear response keeps this noise out of the target list.
+`outputFile` keeps the per-reaction table out of the command window, and the table is printed there without it.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -89,19 +89,23 @@ print(f"enforced flux from {result.enforced[0]:.3f} to {result.enforced[-1]:.3f}
 enforced flux from 0.180 to 1.800
 ```
 
-The two examples count different things. `targets.logical` in MATLAB flags the amplification targets, as does `targets.amplify`, and `targets.knockdown` and `targets.knockout` hold the others. `result.targets` holds every classified reaction, with a `target_type` column of `amplify`, `knockdown` or `knockout`, and `result.amplification` selects the amplification targets. Both scans use the same defaults: ten steps, a top of the scan at 0.9 of the target flux in the pFBA solution that maximises the target (`coefficient` in MATLAB, `max_fraction` in Python), and a correlation of at least 0.9. Both impose the enforced flux as a lower bound on the target reaction by default. `equality=True` in Python fixes the flux at each level instead, as the GECKO function `ecFSEOF` does. In Python, targets of equal score are listed in model order.
-
-Both examples find 14 amplification targets. `fseof` classifies the fluxes of a reaction with the same fixed thresholds as `FSEOF`: `1e-10` for a track above zero and `1e-8` for a final flux of zero.
+`result.targets` holds every classified reaction, with a `target_type` column of `amplify`, `knockdown` or `knockout`, and `result.amplification` selects the amplification targets. Targets of equal score are listed in model order. `equality=True` fixes the flux at each level, as the GECKO function `ecFSEOF` does.
 
 `fseof` returns the whole scan in addition to its conclusion. `scan` is the matrix of fluxes by reaction and enforced flux level, `enforced` holds the levels, and `targets` is the classified table per reaction, sorted by score. `gene_targets` aggregates the result to genes, which is the usual form of a strain-design list.
 
-`correlation_threshold` corresponds to `corrThreshold` of MATLAB. `flux_eps` is the tolerance for the check against the theoretical maximum flux. On iJO1366 with the target `EX_succ_e`, the counts are the same at `1e-8`, `1e-7` and `1e-6` ([Benchmarks of `fseof`, `remove_genes` and other defaults](../parameter-tuning/benchmarks.md)). `min_target` sets the lower end of the enforced range, by default one step (the top of the scan divided by `n_steps`). Passing the flux of the target reaction at the growth optimum as `min_target` starts the scan at the level that the cell already has.
+`flux_eps` is the tolerance for the check against the theoretical maximum flux. On iJO1366 with the target `EX_succ_e`, the counts are the same at `1e-8`, `1e-7` and `1e-6` ([Benchmarks of `fseof`, `remove_genes` and other defaults](../parameter-tuning/benchmarks.md)). `min_target` sets the lower end of the enforced range, by default one step (the top of the scan divided by `n_steps`). Passing the flux of the target reaction at the growth optimum as `min_target` starts the scan at the level that the cell already has.
 :::
 ::::
 
+Both examples find 14 amplification targets. The 40 rows of the Python example also contain the reactions whose flux falls.
+
+The scan runs for `iterations` (Python `n_steps`) steps, ten by default. The top of the scan is `coefficient` (Python `max_fraction`) times the theoretical maximum product flux, `0.9` by default. The theoretical maximum is the target flux in the pFBA solution that maximises the target. The enforced flux is a lower bound on the target reaction by default.
+
+`corrThreshold` (Python `correlation_threshold`) determines what counts as a target. A reaction is kept when the absolute Pearson correlation between its flux and the enforced product flux is at least this value, `0.9` by default. Alternative optima make individual fluxes change erratically between steps, and the requirement of a nearly linear response keeps this noise out of the target list. Two further thresholds are fixed: `1e-10` for a track above zero and `1e-8` for a final flux of zero.
+
 ## Reading the scan
 
-The reliability of a target depends on the trend behind it. The scan matrix separates a reaction that rises steadily from a reaction that changes once and then stops changing.
+The reliability of a target depends on the trend behind it. The scan matrix, which `fseof` returns in Python, separates a reaction that rises steadily from a reaction that changes once and then stops changing.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -142,6 +146,10 @@ print(result.targets.head(5).to_string())
 :::
 ::::
 
+:::{difference} MATLAB lists the amplification targets by slope and Python lists all targets by score
+The Python table contains the knockdown targets `o2IN` and `ShuttleX`, which the MATLAB example leaves out. The score is the absolute slope times the absolute correlation.
+:::
+
 The slope is the change of the flux of a reaction per unit of enforced product. Its sign gives the direction of the change to apply, and its magnitude gives the strength. Neither shows that the change is achievable. FSEOF works on the stoichiometry and the bounds and has no information on regulation, enzyme capacity or toxicity.
 
 ## Reporter metabolites
@@ -176,7 +184,7 @@ end
   F16P_c   z  1.126  p 0.1301  genes 4
 ```
 
-`printResults` prints the top 20, and `outputFile` writes them. `geneFoldChanges` adds two results next to the full test, one for the up-regulated genes and one for the down-regulated genes. A metabolite of interest in a single direction can then be told apart from a metabolite that responds in either direction.
+`printResults` prints the top 20, and `outputFile` writes them.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -203,10 +211,12 @@ metabolite                                   name  z_score  p_value  n_genes   m
 ```
 
 `reporter_metabolites` returns one result per gene set. Without fold changes there is one result, `"all"`, and with `gene_fold_changes` there are three, with `"up"` and `"down"` for the two subsets. Each result has a `table` with the z-score, the p-value and the number of genes behind each metabolite.
-
-Genes that the model does not have and missing (NaN) p-values are dropped. A p-value outside `[0, 1]` raises an error, because one invalid value would turn the whole result into `NaN`.
 :::
 ::::
+
+`geneFoldChanges` (Python `gene_fold_changes`) adds two results next to the full test, one for the up-regulated genes and one for the down-regulated genes. A metabolite of interest in a single direction can then be told apart from a metabolite that responds in either direction.
+
+Genes that the model does not have and missing (NaN) p-values are dropped. A p-value outside `[0, 1]` raises an error, because one invalid value would turn the whole result into `NaN`.
 
 Both toolboxes compute the background correction in closed form and report the same z-scores and one-sided p-values, sorted by z-score. RAVEN returns them as parallel arrays in a struct, and raven-toolbox returns one table per gene set.
 

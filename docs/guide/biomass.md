@@ -96,7 +96,7 @@ print(len(config.components), "components configured")
 :::
 ::::
 
-The component `name` has different roles in the two toolboxes. MATLAB returns the fractions as a struct keyed by the name, so the name is a valid field name and contains no space, and the lipid backbone is `lipidBackbone` in the configuration. `scaleBiomassPseudoreaction` and `rescale_pseudoreaction` use the name to identify the metabolite that the pseudoreaction produces and leave it unscaled, so the name matches the wording of the model. In MATLAB, a name that differs from the metabolite name, such as `lipidBackbone`, leaves the product unprotected. `pseudoreaction_name` locates the reaction in both toolboxes, with the same string.
+The component `name` has different roles in the two toolboxes. MATLAB returns the fractions as a struct keyed by the name, so the name is a valid field name and contains no space, and the lipid backbone is `lipidBackbone` in the configuration. `scaleBiomassPseudoreaction` (Python `rescale_pseudoreaction`) uses the name to identify the metabolite that the pseudoreaction produces and leaves it unscaled, so the name matches the wording of the model. In MATLAB, a name that differs from the metabolite name, such as `lipidBackbone`, leaves the product unprotected. `pseudoreaction_name` locates the reaction in both toolboxes, with the same string.
 
 `mass_strategy` defines how the substrates of a pseudoreaction become grams:
 
@@ -160,7 +160,7 @@ The lipid chain pseudoreaction is not in the configuration. yeast-GEM represents
 
 ## Changing one component
 
-A different measured protein content is applied by setting it and naming the component that absorbs the change. A biomass that does not sum to 1 is worse than one with the old number, so both functions can balance a second component.
+A different measured protein content is applied by setting it and naming the component that absorbs the change. A biomass that does not sum to 1 is worse than one with the old number, so `scaleBiomassFraction` (Python `scale_biomass`) can balance a second component.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -198,17 +198,17 @@ protein 0.5000, carbohydrate 0.3481, total 1.0000
 :::
 ::::
 
-`scale_biomass` edits the model in place and returns `None`, and `scaleBiomassFraction` returns a new struct and leaves its input unchanged. The same split applies in [Combining and simplifying models](combining.md), and the Python example copies the model first.
+In MATLAB, `scaleBiomassFraction` returns a new struct and leaves its input unchanged. In Python, `scale_biomass` edits the model in place and returns `None`, and the example copies the model first. The same split applies in [Combining and simplifying models](combining.md).
 
-`balanceOut` names the component that absorbs the change. That component is rescaled so that the components sum to `targetTotal` (`target_total` in Python), 1 g/gDW, whatever the total was before; here 0.9954 becomes 1.0000. The proton rebalance of a rescaled pseudoreaction can leave the total slightly above the target. The balancing component must be large enough to absorb the difference. When it would have to become negative, both functions raise an error, so the pseudoreaction does not turn around. Without `balanceOut`, the component is rescaled alone, which is correct when another step restores the total.
+`balanceOut` (Python `balance_out`) names the component that absorbs the change. That component is rescaled so that the components sum to `targetTotal` (Python `target_total`), 1 g/gDW, whatever the total was before; here 0.9954 becomes 1.0000. The proton rebalance of a rescaled pseudoreaction can leave the total slightly above the target. The balancing component must be large enough to absorb the difference. When it would have to become negative, the function raises an error, so the pseudoreaction does not turn around. Without `balanceOut` (Python `balance_out`), the component is rescaled alone, which is correct when another step restores the total.
 
-`scaleBiomassPseudoreaction` and `rescale_pseudoreaction` work on one pseudoreaction. They rebalance the protons afterwards with the `proton_met` of the configuration, so the charge of the reaction stays balanced when its coefficients change.
+`scaleBiomassPseudoreaction` (Python `rescale_pseudoreaction`) works on one pseudoreaction. It rebalances the protons afterwards with the `proton_met` of the configuration, so the charge of the reaction stays balanced when its coefficients change.
 
 ## Maintenance: GAM and NGAM
 
 Two numbers set what keeping a cell alive costs in ATP. The growth-associated maintenance (GAM) is the ATP that is hydrolysed per gram of biomass formed, in mmol/gDW. It sits in the coefficients of ATP, ADP, water, phosphate and protons in the biomass pseudoreaction. The non-growth-associated maintenance (NGAM) is the ATP that is hydrolysed per hour and gram of biomass, in mmol/gDW/h, and it is the fixed flux of a maintenance reaction. Together they decide how much substrate a model needs for a given growth rate.
 
-`setGAM` and `set_gam` set GAM, and NGAM when the maintenance reaction is given. The metabolites are matched by name, because the same name is used in every compartment.
+`setGAM` (Python `set_gam`) sets GAM, and NGAM when the maintenance reaction is given. The metabolites are matched by name, because the same name is used in every compartment. `getGAM` (Python `get_gam`) returns the size of the ATP coefficient.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -235,7 +235,7 @@ H2O        -40
 phosphate  40
 ```
 
-`setGAM` returns a new struct. With `keepOffsetsOf` set to `'ATP'` the ATP coefficient becomes the value and every other listed metabolite moves by the same amount, so a proton coefficient that balances the charge keeps its offset from ATP. Without it every listed metabolite gets the same coefficient, with the sign that it has, and a proton offset is lost. `getGAM` returns the size of the ATP coefficient.
+`setGAM` returns a new struct.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -265,15 +265,17 @@ H2O        -40
 phosphate  40
 ```
 
-`set_gam` changes the model in place. Its `keep_offsets_of` is the `keepOffsetsOf` of `setGAM`, and `get_gam` is `getGAM`.
+`set_gam` changes the model in place.
 :::
 ::::
+
+With `keepOffsetsOf` (Python `keep_offsets_of`) set to `'ATP'` the ATP coefficient becomes the value and every other listed metabolite moves by the same amount, so a proton coefficient that balances the charge keeps its offset from ATP. Without it every listed metabolite gets the same coefficient, with the sign that it has, and a proton offset is lost.
 
 ### Fitting maintenance to data
 
 GAM and NGAM are measured by different experiments, so they are fitted one after the other. Retentostats, and chemostats at very low growth rates, give the maintenance coefficient: the substrate that a cell takes up per hour and gram at zero growth. A model needs a substrate uptake at zero growth that is proportional to NGAM, so the NGAM that reproduces the coefficient follows from one solve. The ATP that a substrate yields comes from the model. With NGAM fixed, chemostats at higher growth rates give GAM: the model is solved for the substrate uptake at each measured growth rate, for a grid of GAM values, and the GAM with the smallest loss is chosen.
 
-The loss is the Huber loss of the logarithm of the ratio of modelled to measured uptake, so a ratio within about 15% counts quadratically and a larger deviation linearly. Data come from many studies, and a study with many rows would decide the result. Each row therefore counts `1 / sqrt(n)` of the number of rows `n` of its study, and a row can be discounted, for example because its value was read from a figure. Resampling the studies with replacement, and choosing the best GAM again each time, gives the 16th and 84th percentile of the estimate. The grid of uptakes is computed once, so the resampling needs no further solves. A model with several growth regimes, such as aerobic and anaerobic growth, is fitted once for each regime, with the model as it is used in that regime.
+In Python, the loss of `fit_maintenance` is the Huber loss of the logarithm of the ratio of modelled to measured uptake, so a ratio within about 15 % counts quadratically and a larger deviation linearly. Data come from many studies, and a study with many rows would decide the result. Each row therefore counts `1 / sqrt(n)` of the number of rows `n` of its study, and a row can be discounted, for example because its value was read from a figure. Resampling the studies with replacement, and choosing the best GAM again each time, gives the 16th and 84th percentile of the estimate. The grid of uptakes is computed once, so the resampling needs no further solves. A model with several growth regimes, such as aerobic and anaerobic growth, is fitted once for each regime, with the model as it is used in that regime.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -317,7 +319,7 @@ GAM 40.0 mmol/gDW, 16th to 84th percentile 35.0 to 47.5
 9 rows of 3 studies
 ```
 
-The data here are made by the model itself: the uptake of the model with GAM 40 and NGAM 1, scaled by 5% up and down in two of three studies. The fit starts from the original model and finds the values that the data were made with, which checks the procedure and shows how a fit is set up. The percentiles are far apart because each resample draws only three studies. Measured data replace the table in a real fit.
+The data here are made by the model itself: the uptake of the model with GAM 40 and NGAM 1, scaled by 5 % up and down in two of three studies. The fit starts from the original model and finds the values that the data were made with, which checks the procedure and shows how a fit is set up. The percentiles are far apart because each resample draws only three studies. Measured data replace the table in a real fit.
 
 `MaintenanceConfig` names the biomass pseudoreaction, the maintenance reaction, the reaction whose flux is the growth rate, the exchange reaction of the substrate and the metabolites of the GAM term. `fit_maintenance` takes a table with one row per chemostat (`study`, `growth_rate` and `uptake`, the last as a positive number) and the maintenance coefficient of the substrate. The argument `condition_setup` takes a function of the model and a row, for example to set the protein content that was measured in that chemostat. The steps are also available separately: `ngam_from_maintenance_coefficient`, `uptake_grid`, `fit_gam`, `study_weights` and `bootstrap_gam`.
 :::
@@ -345,7 +347,7 @@ glcIN: SBO:0000628
 PGI: SBO:0000176
 ```
 
-RAVEN stores the term as a MIRIAM entry with the namespace `sbo` in `rxnMiriams` and `metMiriams`. `extractMiriam` reads it, and `exportModel` writes it to SBML as the attribute `sboTerm`.
+RAVEN stores the term as a MIRIAM entry with the namespace `sbo` in `rxnMiriams` and `metMiriams`, and `extractMiriam` reads it.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -364,9 +366,11 @@ glcIN: SBO:0000628
 PGI: SBO:0000176
 ```
 
-cobrapy stores the term as a string in `annotation["sbo"]` of each object and writes it to SBML as `sboTerm`.
+cobrapy stores the term as a string in `annotation["sbo"]` of each object.
 :::
 ::::
+
+`exportModel` (Python `write_sbml_model`) writes the term to SBML as the attribute `sboTerm`.
 
 The terms are assigned from the content of the model:
 
@@ -380,7 +384,7 @@ Nothing is inferred beyond what the stoichiometry supports. On a model with wron
 
 Database cross-references are stored in MIRIAM form as a namespace and an identifier, for example `chebi/CHEBI:15589`. RAVEN keeps them in `metMiriams` and `rxnMiriams`. `extractMiriam` reads them, and `editMiriam` changes one without affecting the others. cobrapy keeps the same information in the `annotation` dictionary of each object, which is read and written as an ordinary dictionary. [Reading and writing models](io.md) covers how both forms survive a round trip.
 
-Thermodynamic data is kept in a separate file. `loadDeltaG` and `load_delta_g` read tab-delimited or CSV files of standard Gibbs free energies onto the metabolites and reactions, and `saveDeltaG` and `save_delta_g` write them. The delimiter is a tab by default and a comma for a file with the extension `.csv`. Keeping the data in a table file lets a thermodynamics run be versioned and reviewed apart from the model and be applied again after the model changes.
+Thermodynamic data is kept in a separate file. `loadDeltaG` (Python `load_delta_g`) reads tab-delimited or CSV files of standard Gibbs free energies onto the metabolites and reactions, and `saveDeltaG` (Python `save_delta_g`) writes them. The delimiter is a tab by default and a comma for a file with the extension `.csv`. Keeping the data in a table file lets a thermodynamics run be versioned and reviewed apart from the model and be applied again after the model changes.
 
 ## Names and sequences
 
@@ -432,7 +436,7 @@ ubiquitin: 8564.7 g/mol
 - The mass strategy is wrong. `mw` where the convention is `mw_minus_2h` or `mw_minus_water` increases the mass of every polymer by the mass of the bonds, and the total is then not close to 1.
 - A component is rescaled without balancing. Setting the protein content to a measured value and leaving the rest unchanged alters the total and rescales every growth rate of the model.
 - A lipid is counted twice. A representation with a backbone and a chain states the same mass in two ways, and one of them is included.
-- The fitted GAM is at an end of the grid. `fit_maintenance` searches 25 to 70 mmol/gDW in steps of 1.25 by default. A best value at either end means that the value that fits the data is outside the grid, and the argument `gams` widens it.
+- The fitted GAM is at an end of the grid. In Python, `fit_maintenance` searches 25 to 70 mmol/gDW in steps of 1.25 by default. A best value at either end means that the value that fits the data is outside the grid, and the argument `gams` widens it.
 - SBO terms are used as a validation. They record what the model already implies. Downstream software uses them, and they do not check the model.
 :::
 

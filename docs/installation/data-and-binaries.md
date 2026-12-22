@@ -75,7 +75,7 @@ An existing installation therefore takes precedence, and the bundled copy is use
 
 ## Fetching before first use
 
-A download on first use takes place inside the first run. Both toolboxes can fetch the files before that run.
+A download on first use takes place inside the first run. Both toolboxes can fetch the files before that run. Every download is checked against the checksum that the manifest of toolbox-assets lists for it.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -89,7 +89,7 @@ downloadRavenBinaries('full')       % full set
 downloadRavenBinaries({'blast+', 'diamond'})
 ```
 
-`downloadRavenBinaries` takes `'default'`, `'full'` or a list of `'highs'`, `'glpk'`, `'scip'`, `'libsbml'`, `'polytope'`, `'polytope-openmp'`, `'kegg'`, `'blast+'`, `'diamond'` and `'hmmer'`. It skips files that are present, checks every download against the checksum in the manifest of toolbox-assets, and returns one entry per item with the folder and the reason when an item failed. It gives a warning and no error for a failed item, and a name-value argument turns the failure into an error. `checkRaven` reports each step and tests what it downloaded. When a download fails, `checkRaven` gives a warning with three remedies: run `downloadRavenBinaries` and read the reason, download the asset for the platform from the [toolbox-assets releases](https://github.com/CompMetEng/toolbox-assets/releases) into `src/external/<item>`, or use the full package of a release.
+`downloadRavenBinaries` takes `'default'`, `'full'` or a list of `'highs'`, `'glpk'`, `'scip'`, `'libsbml'`, `'polytope'`, `'polytope-openmp'`, `'kegg'`, `'blast+'`, `'diamond'` and `'hmmer'`. It skips files that are present and returns one entry per item with the folder and the reason when an item failed. It gives a warning and no error for a failed item, and a name-value argument turns the failure into an error. `checkRaven` reports each step and tests what it downloaded. When a download fails, `checkRaven` gives a warning with three remedies: run `downloadRavenBinaries` and read the reason, download the asset for the platform from the [toolbox-assets releases](https://github.com/CompMetEng/toolbox-assets/releases) into `src/external/<item>`, or use the full package of a release.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -102,9 +102,13 @@ raven-toolbox-binaries --set build      # hmmbuild, mafft, cd-hit
 
 The `runtime` set covers an ordinary reconstruction. The `build` set serves to rebuild the KEGG HMM libraries, which end users do not do.
 
-The command skips anything that is on the `PATH` already, verifies every download against its checksum and reports tools without a bundle for the platform without failing.
+The command skips anything that is on the `PATH` already and reports tools without a bundle for the platform without failing.
 :::
 ::::
+
+:::{difference} The MATLAB command also fetches the KEGG data and the Python command does not
+`downloadRavenBinaries` fetches the solver interfaces, libSBML, the polytope sampler, the KEGG data and the command-line tools. `raven-toolbox-binaries` fetches the command-line tools, and raven-toolbox fetches the KEGG data on first use.
+:::
 
 ## Working offline
 

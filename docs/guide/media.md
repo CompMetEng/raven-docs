@@ -58,7 +58,7 @@ end
 
 `getExchangeRxns` identifies an exchange reaction by its stoichiometry (a reaction without substrates or without products), so it does not depend on a naming convention. `reactionType` selects a subset. The values `'uptake'`, `'excrete'`, `'reverse'` and `'blocked'` classify a reaction by what its bounds permit. The values `'in'` and `'out'` classify by the side of the boundary metabolite and ignore the bounds.
 
-The filter in the code and `'uptake'` answer different questions. `'uptake'` returns the reactions that can take up and cannot secrete. Every open exchange reaction in yeast-GEM also has an upper bound of 1000, so it can secrete and is classified `'reverse'`. The medium is the selection `model.lb < 0`.
+The filter in the code and `'uptake'` answer different questions. `'uptake'` returns the reactions that can take up and cannot secrete. The open exchange reactions in yeast-GEM can also secrete and are classified `'reverse'`. The medium is the selection `model.lb < 0`.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -98,7 +98,11 @@ for rxn_id, uptake in sorted(model.medium.items()):
 :::
 ::::
 
-The toolboxes count the exchange reactions differently, and both counts are correct. cobrapy sorts reactions with a single metabolite into `exchanges`, `demands` and `sinks`, and `getExchangeRxns` returns all of them. In yeast-GEM the difference is three reactions, `r_2111` (growth) and the sinks `r_4062` and `r_4064`, so MATLAB reports 273 where `model.exchanges` reports 270.
+The medium of yeast-GEM has 16 open exchange reactions. Every one of them also has an upper bound of 1000, so it can secrete as well.
+
+:::{difference} MATLAB counts 273 exchange reactions and Python counts 270
+Both counts are correct. cobrapy sorts reactions with a single metabolite into `exchanges`, `demands` and `sinks`, and `getExchangeRxns` returns all of them. In yeast-GEM the difference is three reactions, `r_2111` (growth) and the sinks `r_4062` and `r_4064`, so MATLAB reports 273 where `model.exchanges` reports 270.
+:::
 
 ## Changing one nutrient
 
@@ -142,7 +146,7 @@ print(glucose.bounds, "->", f"{model.slim_optimize():.4f} /h")
 
 ## Defining a whole medium
 
-Assigning to the medium replaces it, and every exchange reaction that is not in the dictionary is closed. The assignment suits an exact recipe. A change to one entry edits a copy of `dict(model.medium)`.
+`setExchangeBounds` (Python `model.medium`) sets a whole medium and closes every uptake that is not listed, which suits an exact recipe. The examples close every uptake and then apply the medium of the model with more glucose.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -166,9 +170,9 @@ growth with nothing to eat:  /h
 complete medium:           0.8370 /h
 ```
 
-The first line prints no number. With every uptake closed, the linear programme (LP) is infeasible, `solveLP` returns an empty array in `sol.f` and sets `sol.stat` to `-1`, and `fprintf` prints nothing for an empty argument. `sol.stat` is checked before the value is read ([Simulating growth with FBA](fba.md)).
+The first line prints no number. `solveLP` returns an empty array in `sol.f` and sets `sol.stat` to `-1`, and `fprintf` prints nothing for an empty argument.
 
-`setExchangeBounds` corresponds to the assignment of `model.medium`. It takes metabolite names, sets their exchange bounds, and with the default `closeOthers` closes every other uptake. `mediaOnly` restricts it to the extracellular compartment, which leaves intracellular sink reactions unchanged.
+The example edits single bounds with `setParam`. `setExchangeBounds` takes metabolite names, sets their exchange bounds, and with the default `closeOthers` closes every other uptake. `mediaOnly` restricts it to the extracellular compartment, which leaves intracellular sink reactions unchanged.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -193,11 +197,15 @@ glucose and oxygen alone:  0.0000 /h
 complete medium:           0.8370 /h
 ```
 
-Glucose and oxygen are not sufficient. yeast-GEM also needs nitrogen, phosphate, sulphate and several ions. A medium built from `dict(model.medium)` with individual entries edited keeps the rest of the recipe, and a medium written out in full does not.
+Assigning to `model.medium` replaces the medium. A change to one entry edits a copy of `dict(model.medium)`, which keeps the rest of the recipe. A medium written out in full does not.
 
-The three results are three different states. `nan` means that the LP had no solution, `0.0000` means that it was solved with an optimum of zero, and `0.8370` means that it was solved and the model grows. `slim_optimize` returns `nan` in the first case and does not raise. `model.optimize().status` shows the cause of an unexpected number.
+The three results are three different states. `nan` means that the problem had no solution, `0.0000` means that it was solved with an optimum of zero, and `0.8370` means that it was solved and the model grows. `slim_optimize` returns `nan` in the first case and does not raise. `model.optimize().status` shows the cause of an unexpected number.
 :::
 ::::
+
+With every uptake closed, the linear programme (LP) is infeasible, which is a different state from an optimum of zero. In MATLAB the growth rate is then empty, and in Python it is `nan`. The status of the solve is checked before the value is read ([Simulating growth with FBA](fba.md)).
+
+Glucose and oxygen are not sufficient for growth. yeast-GEM also needs nitrogen, phosphate, sulphate and several ions.
 
 ## Anaerobic growth and conditions
 
@@ -266,14 +274,18 @@ anaerobic growth: 0.1615 /h
 ```
 
 `apply_condition` edits the model in place and returns it, so a copy should be passed when the aerobic model is needed. It also accepts the path: `apply_condition(model, "anaerobic.yml")`. `load_condition` parses the file without applying it, which allows a condition to be inspected or edited before it is applied.
-
-The growth rate of 0.1615 /h compares with the 0.8370 /h that the same model reached aerobically in [Defining a whole medium](#defining-a-whole-medium). Both are on 10 mmol glucose, because the condition is applied to the model as that section left it. Fermentation yields much less ATP per glucose than respiration, and the ratio of the two growth rates is the comparison.
 :::
 ::::
 
+The growth rate of 0.1615 /h compares with the 0.8370 /h that the same model reached aerobically in [Defining a whole medium](#defining-a-whole-medium). Both are on 10 mmol glucose, because the condition is applied to the model as that section left it. Fermentation yields much less ATP per glucose than respiration, and the ratio of the two growth rates is the comparison.
+
 ## Minimal medium
 
-A medium copied from a paper often contains more than the model needs. `getMinimalMedium` and `minimal_medium` of cobrapy search for the smallest set of uptakes that supports a given growth rate. The result shows which components are necessary, and it shows a nutrient that the model does not need because a gap-filled reaction produces it internally.
+A medium copied from a paper often contains more than the model needs. `getMinimalMedium` (Python `minimal_medium`) searches for the smallest set of uptakes that supports a given growth rate. The result shows which components are necessary, and it shows a nutrient that the model does not need because a gap-filled reaction produces it internally. The candidates are the uptakes that are open under the current bounds, so a nutrient that the model cannot take up is never proposed.
+
+:::{difference} MATLAB minimises the number of uptakes and Python their summed flux
+`getMinimalMedium` solves a mixed-integer linear programme (MILP) that minimises the number of open uptakes. `minimal_medium` of cobrapy solves by default an LP that minimises the summed uptake flux (in mmol/gDW/h, all metabolites weighted equally), so it returns rates.
+:::
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -309,9 +321,7 @@ medium = getMinimalMedium(model, 'minGrowth', 0.9 * sol.f);
 ==============================================================
 ```
 
-The candidates are the exchange reactions with `lb < 0`, so a nutrient that the model cannot take up is never proposed. `minGrowth` defaults to 10 % of the optimum under the current bounds, a limit loose enough that most components drop out, and it is set explicitly when the question concerns a given growth rate. `verbose` set to `false` suppresses the table and returns the identifiers.
-
-Of the 16 open uptakes, 14 are kept. Water and H+ are dropped because other reactions supply them. `getMinimalMedium` solves a mixed-integer linear programme (MILP) that minimises the number of open uptakes. GLPK solves it as well, with a warning that recommends Gurobi. `minimal_medium` of cobrapy solves by default an LP that minimises the summed uptake flux (in mmol/gDW/h, all metabolites weighted equally), so it returns rates.
+The candidates are the exchange reactions with `lb < 0`. `minGrowth` defaults to 10 % of the optimum under the current bounds, a limit loose enough that most components drop out, and it is set explicitly when the question concerns a given growth rate. `verbose` set to `false` suppresses the table and returns the identifiers. GLPK solves the MILP as well, with a warning that recommends Gurobi.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -344,12 +354,14 @@ The values are uptake rates. A zero is a component that the solution needs at a 
 :::
 ::::
 
+Both examples keep the same 14 of the 16 open uptakes. Water and H+ are dropped because other reactions supply them.
+
 :::{admonition} Troubleshooting
 :class: warning
 
-- The model is infeasible after setting a medium. An essential nutrient is closed. Reopen the components one at a time, or run `minimal_medium` on the working model and compare. `getMinimalMedium` raises `RAVEN:infeasible` when the model does not solve under its current bounds.
-- The signs of two conventions are mixed. For an exchange written `metabolite <=>`, as in yeast-GEM, uptake is a negative flux, and `model.medium` takes positive numbers. Both are correct, and mixing them gives wrong bounds.
-- The model grows without a carbon source. A reaction usually produces carbon from nothing. [Quality control](quality-control.md) describes the diagnosis with `canExchange` and `gap_report`.
+- The model is infeasible after setting a medium. An essential nutrient is closed. Reopen the components one at a time, or run `getMinimalMedium` (Python `minimal_medium`) on the working model and compare. When the model does not solve under its current bounds, `getMinimalMedium` in MATLAB raises `RAVEN:infeasible`, and `minimal_medium` in Python returns `None`.
+- The signs of two conventions are mixed. For an exchange written `metabolite <=>`, as in yeast-GEM, uptake is a negative flux, and `model.medium` of cobrapy takes positive numbers. Both are correct, and mixing them gives wrong bounds.
+- The model grows without a carbon source. A reaction usually produces carbon from nothing. [Quality control](quality-control.md) describes the diagnosis with `canExchange` (Python `gap_report`).
 - A result cannot be reproduced. A medium defined inside a script differs between users who edit the script. A condition file is data, and a text difference shows its changes.
 :::
 

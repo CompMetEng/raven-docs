@@ -61,7 +61,7 @@ end
   LEAK     pass
 ```
 
-`report.ok` is true for both tasks, for opposite reasons: `GROWTH` had to pass and did, and `LEAK` had to fail and did.
+`report.ok` holds the verdict of each task and is true for both tasks.
 
 `checkTasks` prints its verdicts unless `printOutput` is off, as here, and `printOnlyFailed` limits the print-out to the failures. The verdicts in `report` form a structure that a test can use.
 
@@ -89,13 +89,15 @@ for result in check_tasks(model, tasks, close_boundaries=True):   # see Task-def
   LEAK     pass  (feasible: False)
 ```
 
-`close_boundaries=True` first closes the exchange, sink and demand reactions of the model, so the inputs and outputs are those that the task defines. A task list is therefore portable between models, which a script of `setParam` calls is not.
+`close_boundaries=True` first closes the exchange, sink and demand reactions of the model, so the inputs and outputs are those that the task defines.
 :::
 ::::
 
+Both tasks pass, for opposite reasons: `GROWTH` had to pass and did, and `LEAK` had to fail and did.
+
 ## Task-defined medium
 
-By default, neither `checkTasks` nor `check_tasks` closes the exchange reactions of the model, and the inputs and outputs of a task are added to what the model allows. The task becomes the whole boundary when the model is closed first, with `closeModel` in RAVEN (which ftINIT does before it collects the task-essential reactions) or with `close_boundaries=True` in raven-toolbox. The inputs and outputs of the task are then the sole way for anything to enter or leave. A task list is then portable between models, and an incomplete task looks like a broken model.
+By default, `checkTasks` (Python `check_tasks`) does not close the exchange reactions of the model, and the inputs and outputs of a task are added to what the model allows. The task becomes the whole boundary when the model is closed first, with `closeModel` in RAVEN (which ftINIT does before it collects the task-essential reactions) or with `close_boundaries=True` in raven-toolbox. The inputs and outputs of the task are then the sole way for anything to enter or leave. A task list is then portable between models, which a script that sets bounds (`setParam` in MATLAB) is not. An incomplete task then looks like a broken model.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -161,7 +163,7 @@ The tasks differ in the CO₂ output. With the exchange reactions of the model o
 
 ## Task-essential reactions
 
-Essentiality here refers to a task. Each candidate reaction is removed, and the task is tested again. ftINIT uses the result to determine which reactions must remain in an extraction regardless of their expression score.
+Essentiality here refers to a task. Each candidate reaction is removed, and the task is tested again. ftINIT uses the result to determine which reactions must remain in an extraction regardless of their expression score. Failed tasks and `SHOULD FAIL` tasks are left out, because a task that does not pass has no reactions that it depends on.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -177,7 +179,7 @@ fprintf('%d reactions essential for the task\n', sum(essentialRxns));
 28 reactions essential for the task
 ```
 
-`checkTasks` with its `getEssential` flag returns the task-essential reactions as a logical matrix of reactions by tasks. Failed tasks and `SHOULD FAIL` tasks are left out, because a task that does not pass has no reactions that it depends on. `getEssentialRxns` answers for the objective of the model and takes no task.
+`checkTasks` with its `getEssential` flag returns the task-essential reactions as a logical matrix of reactions by tasks. `getEssentialRxns` answers for the objective of the model and takes no task.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -199,7 +201,7 @@ print(sorted(result.reactions)[:5])
 
 ## Failing tasks
 
-A failing task is a gap, something that the model should be able to do and cannot. Both toolboxes add reactions from a template until the task passes, which is [Gap-filling](gap-filling.md) applied to tasks.
+A failing task is a gap, something that the model should be able to do and cannot. Both toolboxes add reactions from a template until the task passes, which is [Gap-filling](gap-filling.md) applied to tasks. Given the tasks and a source of reactions, `fitTasks` (Python `fill_tasks`) adds the reactions of lowest cost that make each task feasible again.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -219,7 +221,7 @@ template = readYAMLmodel('smallYeast.yml');   % where the reactions come from
 from raven_toolbox.init import fill_tasks
 ```
 
-`fill_tasks` is the same operation inside the ftINIT pipeline. Given the tasks and a source of reactions, it adds the reactions of lowest cost that make each task feasible again.
+`fill_tasks` is the gap-filling step of the ftINIT pipeline and is imported from `raven_toolbox.init`.
 :::
 ::::
 

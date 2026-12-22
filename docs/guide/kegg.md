@@ -17,7 +17,9 @@ The documentation build does not run these examples. A KEGG reconstruction downl
 
 ## Organisms in KEGG
 
-When KEGG has the species (`sce` for *S. cerevisiae*), the assignments of genes to KOs exist and no sequence search is needed. This method is faster, and it applies when the organism is in KEGG.
+When KEGG has the species (`sce` for *S. cerevisiae*), the assignments of genes to KOs exist and no sequence search is needed. This method is faster, and it applies when the organism is in KEGG. It does not fetch the HMM library.
+
+The artefacts (a reference model without genes and the tables of KOs, reactions and organism genes, about 51 MB) are fetched from the `kegg120` release of `toolbox-assets` on first use and cached. [Download data and binaries](../installation/data-and-binaries.md) gives the location and describes how to fetch them before a batch run.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -28,7 +30,7 @@ model = getKEGGModelForOrganism('sce', ...
     'dataDir', fullfile(tempdir, 'kegg120_eukaryotes'));
 ```
 
-Without a `fastaFile`, the reconstruction runs from the organism abbreviation alone. No sequence search takes place, and the HMM library is not fetched, because the download takes place when a FASTA file is supplied. The reconstruction needs the global KEGG model, which `getModelFromKEGG` supplies. On first use there is no `keggModel.mat` to load. The function downloads the published artefacts (the reference model without genes and the tables of KOs, reactions and organism genes), assembles them and caches the result. The first build takes a while and needs a few hundred MB of disk, and later calls load the cached file.
+Without a `fastaFile`, the reconstruction runs from the organism abbreviation alone, and the HMM library is downloaded when a FASTA file is supplied. The reconstruction needs the global KEGG model, which `getModelFromKEGG` supplies. On first use there is no `keggModel.mat` to load, and the function assembles the model from the artefacts and saves it to that file.
 
 This method does not read `dataDir`, `cutOff`, `minScoreRatioKO`, `minScoreRatioG` and `outDir`, which apply to a sequence search. `maxPhylDist` applies to this method, with the organism identifier `eukaryotes` or `prokaryotes`: `-1` keeps the genes of that domain, and any other value keeps the genes of every organism. The settings `keepSpontaneous`, `keepUndefinedStoich`, `keepIncomplete` and `keepGeneral` apply.
 :::
@@ -48,10 +50,12 @@ print(f"{len(model.reactions)} rxns, {len(model.metabolites)} mets, "
 ```text
 1362 rxns, 1507 mets, 837 genes
 ```
-
-The artefacts (a reference model and three tables, about 51 MB) are fetched from the `kegg120` release of `toolbox-assets` on first use and cached. [Download data and binaries](../installation/data-and-binaries.md) gives the location and describes how to fetch them before a batch run. The first run takes a few minutes, and later runs take about as long, because assembling the draft from the tables is slow and the download is not.
 :::
 ::::
+
+:::{difference} MATLAB caches the assembled KEGG model and Python assembles the draft in every run
+In MATLAB, the first build takes a while and needs a few hundred MB of disk, and later calls load the cached file. In Python, the first run takes a few minutes, and later runs take about as long, because assembling the draft from the tables is slow and the download is not.
+:::
 
 ## Organisms absent from KEGG
 
@@ -81,11 +85,11 @@ hanpo_model = get_kegg_model_from_sequences_with_artefacts("hanpo.faa", domain="
 :::
 ::::
 
-This method is expensive. The eukaryotic HMM library is 140 MB compressed. A search of the proteome of *S. cerevisiae* (6021 sequences) against it takes about 1.5 minutes on 12 to 16 threads. The method also needs HMMER, which is not available as a bundle for every platform, and [Download data and binaries](../installation/data-and-binaries.md) has the matrix. Without `threads`, `run_hmmsearch`, `get_kegg_model_from_sequences`, `build_ko_hmm` and `build_hmm_library` use every CPU that the process can run on. `getKEGGModelForOrganism` runs `hmmsearch` on the cores assigned to MATLAB (`feature('numcores')`) and has no `threads` option.
+This method is expensive. The eukaryotic HMM library is 140 MB compressed. A search of the proteome of *S. cerevisiae* (6021 sequences) against it takes about 1.5 minutes on 12 to 16 threads. The method also needs HMMER, which is not available as a bundle for every platform, and [Download data and binaries](../installation/data-and-binaries.md) has the matrix. In Python, `run_hmmsearch`, `get_kegg_model_from_sequences`, `build_ko_hmm` and `build_hmm_library` use every CPU that the process can run on when `threads` is not given. In MATLAB, `getKEGGModelForOrganism` runs `hmmsearch` on the cores assigned to MATLAB (`feature('numcores')`) and has no option for the number of threads.
 
-With a `fastaFile`, the organism identifier names the model. The search uses no phylogenetic distance and ignores `maxPhylDist`.
+The search uses no phylogenetic distance. In MATLAB, the organism identifier names the model when a `fastaFile` is given, and `maxPhylDist` is ignored.
 
-Three cut-offs shape the assignment. `cutOff` is the HMMER significance that a hit needs. `minScoreRatioKO` removes genes that fit a KO worse than the best gene of that KO, and `minScoreRatioG` removes KOs that fit a gene worse than the best KO of that gene. The two prune the same matrix from opposite sides. [KEGG HMM cut-off calibration](../parameter-tuning/studies/kegg-hmm-cutoff-calibration.md) measured all three, and `cutOff` and `minScoreRatioG` differ from the RAVEN 2 values. At `minScoreRatioG` 0.8 and `cutOff` 1e-50, raising `minScoreRatioKO` from 0.0 to 0.5 raised the precision by 0.00 to 0.03 and lowered the recall by 0.00 to 0.01. The default keeps the RAVEN 2 value of 0.3.
+Three cut-offs shape the assignment. `cutOff` (Python `cutoff`) is the HMMER significance that a hit needs. `minScoreRatioKO` (Python `min_score_ratio_ko`) is the KO ratio, which removes genes that fit a KO worse than the best gene of that KO. `minScoreRatioG` (Python `min_score_ratio_g`) is the gene ratio, which removes KOs that fit a gene worse than the best KO of that gene. The two ratios prune the same matrix from opposite sides. [KEGG HMM cut-off calibration](../parameter-tuning/studies/kegg-hmm-cutoff-calibration.md) measured all three, and the significance and the gene ratio differ from the RAVEN 2 values. At a gene ratio of 0.8 and a significance of 1e-50, raising the KO ratio from 0.0 to 0.5 raised the precision by 0.00 to 0.03 and lowered the recall by 0.00 to 0.01. The default of the KO ratio keeps the RAVEN 2 value of 0.3.
 
 ## Contents of a KEGG draft
 
@@ -102,7 +106,10 @@ objective:       none
 
 The draft has no compartments. KEGG describes reactions, so every metabolite is in one undifferentiated space. A KEGG draft cannot distinguish mitochondrial and cytosolic reactions until it is localised. [Combining and simplifying models](combining.md) covers the reverse operation and what it discards.
 
-The flags determine how inclusive the draft is. `keepIncomplete` / `keep_incomplete` keeps reactions that KEGG labels incomplete, erroneous or unclear. `keepUndefinedStoich` / `keep_undefined_stoich` keeps reactions with `n` or `x` in the stoichiometry, which cannot be balanced as written. With both turned off:
+The flags determine how inclusive the draft is. `keepIncomplete` (Python `keep_incomplete`) keeps reactions that KEGG labels incomplete, erroneous or unclear. `keepUndefinedStoich` (Python `keep_undefined_stoich`) keeps reactions with `n` or `x` in the stoichiometry, which cannot be balanced as written.
+
+:::{python} In MATLAB, `keepIncomplete` and `keepUndefinedStoich` of `getKEGGModelForOrganism` are set to `false`.
+With both turned off:
 
 ```python
 strict = get_kegg_model_for_organism_from_artefacts(
@@ -114,8 +121,9 @@ print(f"{len(strict.reactions)} rxns, {len(strict.genes)} genes "
 ```text
 1353 rxns, 826 genes (from 1362 and 837)
 ```
+:::
 
-This removes nine reactions from this organism, and the effect differs between organisms and should be measured for each. `keepGeneral` / `keep_general` is off by default, unlike the other flags. General reactions are placeholders such as "an alcohol + NAD+", and admitting them produces a network that appears to do more than it can.
+Turning both flags off removes nine reactions from this organism, and the effect differs between organisms and should be measured for each. `keepGeneral` (Python `keep_general`) is off by default, unlike the other flags. General reactions are placeholders such as "an alcohol + NAD+", and admitting them produces a network that appears to do more than it can.
 
 :::{admonition} Troubleshooting
 :class: warning

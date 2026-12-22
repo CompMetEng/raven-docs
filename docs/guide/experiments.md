@@ -77,7 +77,7 @@ zero-flux reactions: r_1634, r_1808
 maximum-growth conditions: none
 ```
 
-`loadExperimentData` returns a struct with the field `fluxData` for the flux conditions of `fluxData.tsv`, `maxGrowth` for the maximum-growth conditions of `maxGrowth.tsv` and `zeroFlux` for the reactions of `zeroFlux.tsv`. A file that is not in the folder gives `[]`, or an empty cell array for `zeroFlux`, and no error. `loadFluxData` reads one file and returns the struct of its conditions: `conds`, `Ptot`, `grRate`, `exchFluxes` (conditions in rows), `exchMets` and `exchRxnIDs`, and `weight` and `source` when the file has the columns.
+`loadExperimentData` returns a struct with the field `fluxData` for the flux conditions of `fluxData.tsv`, `maxGrowth` for the maximum-growth conditions of `maxGrowth.tsv` and `zeroFlux` for the reactions of `zeroFlux.tsv`. A file that is not in the folder gives `[]`, or an empty cell array for `zeroFlux`. `loadFluxData` reads one file and returns the struct of its conditions: `conds`, `Ptot`, `grRate`, `exchFluxes` (conditions in rows), `exchMets` and `exchRxnIDs`, and `weight` and `source` when the file has the columns.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -106,13 +106,15 @@ zero-flux reactions: r_1634, r_1808
 maximum-growth conditions: None
 ```
 
-`load_experiment_data` returns an `ExperimentData` with the attribute `flux_data` for the flux conditions of `fluxData.tsv`, `max_growth` for the maximum-growth conditions of `maxGrowth.tsv` and `zero_flux` for the reactions of `zeroFlux.tsv`. A file that is not in the folder gives `None`, or an empty list for `zero_flux`, and no error. `load_flux_data` reads one file and returns a `FluxData`: `conds`, `p_tot`, `gr_rate`, `exch_fluxes` (conditions in rows), `exch_mets` and `exch_rxn_ids`, and `weight` and `source`, which are `None` when the file lacks the columns.
+`load_experiment_data` returns an `ExperimentData` with the attribute `flux_data` for the flux conditions of `fluxData.tsv`, `max_growth` for the maximum-growth conditions of `maxGrowth.tsv` and `zero_flux` for the reactions of `zeroFlux.tsv`. A file that is not in the folder gives `None`, or an empty list for `zero_flux`. `load_flux_data` reads one file and returns a `FluxData`: `conds`, `p_tot`, `gr_rate`, `exch_fluxes` (conditions in rows), `exch_mets` and `exch_rxn_ids`, and `weight` and `source`, which are `None` when the file lacks the columns.
 :::
 ::::
 
+A file that is not in the folder gives an empty result and no error.
+
 ## Constrain the model to one condition
 
-`applyFluxDataConstraints` and `apply_flux_data_constraints` set the bounds of the biomass reaction and of the measured exchange reactions to one condition, chosen by its number or its name. The biomass reaction gets the measured growth rate as its upper bound. An exchange reaction gets the measured flux as one bound and 0 as the other, so it may carry less than the measured flux. A percentage between 0 and 100 instead sets both bounds around the measured flux, with that percentage in total: 10 gives 0.95 and 1.05 times the flux. The preferred carbon source of the model is closed first, so that the data alone decides which carbon source is used, and its reaction id is the argument `cSource` or `c_source`.
+`applyFluxDataConstraints` (Python `apply_flux_data_constraints`) sets the bounds of the biomass reaction and of the measured exchange reactions to one condition, chosen by its number or its name. The biomass reaction gets the measured growth rate as its upper bound. An exchange reaction gets the measured flux as one bound and 0 as the other, so it may carry less than the measured flux. A percentage between 0 and 100 instead sets both bounds around the measured flux, with that percentage in total: 10 gives 0.95 and 1.05 times the flux. The preferred carbon source of the model is closed first, so that the data alone decides which carbon source is used, and its reaction id is the argument `cSource` (Python `c_source`).
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -168,20 +170,20 @@ The function changes the model in place, so the call is made inside `with model:
 :::
 ::::
 
-In both blocks, the measured growth rate is a bound and not a target. The solve returns the highest growth rate that the model reaches within the bounds, which is the measured rate when the model can reach it and lower when it cannot. A model that cannot reach the measured rate within the measured uptake is the finding of the comparison.
+The measured growth rate is a bound and not a target. The solve returns the highest growth rate that the model reaches within the bounds, which is the measured rate when the model can reach it and lower when it cannot. A model that cannot reach the measured rate within the measured uptake is the finding of the comparison.
 
 ## Solve every condition
 
-`simulateConditions` and `simulate_conditions` solve the model once for each condition of one file, flux conditions or maximum-growth conditions, and record the growth rate and the fluxes that are compared with the measurements. For each condition with a weight other than 0 they:
+`simulateConditions` (Python `simulate_conditions`) solves the model once for each condition of one file, flux conditions or maximum-growth conditions, and records the growth rate and the fluxes that are compared with the measurements. The steps for each condition with a weight other than 0 are:
 
 1. close the uptake of every carbon source that occurs in a condition with a weight other than 0, so that the carbon source of one condition cannot carry flux in another;
 2. open the carbon source of the condition: its lower bound becomes the measured uptake when the argument `constrain` is true (flux conditions), or `-1000` when it is false (maximum-growth conditions, which ask for the best growth on the carbon source);
 3. make the model anaerobic when the oxygen flux of the condition is exactly 0 and a function for it is given, and change the protein content of the model when `Ptot` is given and not 0 and a function for it is given;
 4. solve, and record the growth rate, the flux of every measured exchange and the flux of every reaction in the zero-flux list, except the carbon source of the condition.
 
-The model objective must be the maximisation of the growth. The functions do not set the objective: each condition is solved with the objective that the model has, and the growth rate is the flux of the biomass reaction in that solution. Set the objective of the model to the biomass reaction before the simulation (`setParam(model, 'obj', 'r_2111', 1)` in MATLAB, `model.objective = "r_2111"` in Python). With another objective the biomass flux is the value in one of the optimal solutions of that objective, and in a maximum-growth condition the distance then compares a number that is not the maximal growth rate with the measurement. A warning (`simulateConditions:objectiveNotGrowth` in MATLAB, a `UserWarning` in Python) is issued once per call when the objective of the model is not the maximisation of the biomass reaction alone.
+The model objective must be the maximisation of the growth. The function does not set the objective: each condition is solved with the objective that the model has, and the growth rate is the flux of the biomass reaction in that solution. Set the objective of the model to the biomass reaction before the simulation with `setParam(model, 'obj', 'r_2111', 1)` (Python `model.objective = "r_2111"`). With another objective the biomass flux is the value in one of the optimal solutions of that objective, and in a maximum-growth condition the distance then compares a number that is not the maximal growth rate with the measurement. The warning `simulateConditions:objectiveNotGrowth` (Python `UserWarning`) is issued once per call when the objective of the model is not the maximisation of the biomass reaction alone.
 
-The changes are made on a model that is restored afterwards. What makes a model anaerobic, and how the protein content is changed, depend on the organism, so the functions that do it have no default and are passed as arguments. Here the anaerobic condition file of [Growth media and conditions](media.md) is applied. A third function, the argument `optimize`, replaces the solve. It defaults to `solveLP` in MATLAB and to `model.optimize()` in Python.
+The changes are made on a model that is restored afterwards. What makes a model anaerobic, and how the protein content is changed, depend on the organism, so the functions that do it have no default and are passed as arguments. Here the anaerobic condition file of [Growth media and conditions](media.md) is applied. A third function, the argument `optimize`, replaces the solve. It defaults to `solveLP` (Python `model.optimize()`).
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -236,9 +238,9 @@ The second condition has no oxygen uptake and grows slower than the first. It al
 
 ## The distance
 
-The growth rate is in 1/h and the exchange fluxes are in mmol/gDW/h, so they cannot be added as they are. `computeCarbonWeights` and `compute_carbon_weights` give each exchange reaction the number of carbon atoms of the metabolite that it exchanges, which turns the flux into Cmmol/gDW/h. The biomass reaction gets 41, the assumed carbon content of biomass in Cmmol/gDW. A metabolite without carbon (oxygen, water) or without a formula gets 1, so that its deviation still counts. The formula is read as element symbols with an optional integer or decimal count (`C6H12O6`, `C2.5H5`); a charge sign and a `*` between parts of the formula (`C6H12O6*H2O`) are ignored. A formula with parentheses (`C6H12O6(H2O)2`, `(C5H8)n`) or an unknown element symbol cannot be read and also gets 1. MATLAB and Python give the same weights.
+The growth rate is in 1/h and the exchange fluxes are in mmol/gDW/h, so they cannot be added as they are. `computeCarbonWeights` (Python `compute_carbon_weights`) gives each exchange reaction the number of carbon atoms of the metabolite that it exchanges, which turns the flux into Cmmol/gDW/h. The biomass reaction gets 41, the assumed carbon content of biomass in Cmmol/gDW. A metabolite without carbon (oxygen, water) or without a formula gets 1, so that its deviation still counts. The formula is read as element symbols with an optional integer or decimal count (`C6H12O6`, `C2.5H5`); a charge sign and a `*` between parts of the formula (`C6H12O6*H2O`) are ignored. A formula with parentheses (`C6H12O6(H2O)2`, `(C5H8)n`) or an unknown element symbol cannot be read and also gets 1. MATLAB and Python give the same weights.
 
-For each condition the distance is the root mean square of the carbon-weighted differences between measured and simulated values: the growth rate, each measured exchange flux, and each zero-flux reaction with a flux other than 0. A condition that the model cannot solve gets the penalty 99, which is meant to be larger than any distance of a solved condition. The distance of the flux conditions is the mean, over the conditions with a weight other than 0, of the condition values, each multiplied by its weight, and the same holds for the maximum-growth conditions. A condition with the weight 0 has the value `NaN` and is not in the mean, and a file in which every condition has the weight 0 has the distance `NaN` and is left out of the combination. `experimentDistance` and `experiment_distance` combine the distance of the flux conditions and of the maximum-growth conditions as `(flux + w * maxGrowth) / (1 + w)`, where `w` is the argument `maxGrowthWeight` or `max_growth_weight` (default 1). A kind of condition that the folder lacks does not contribute, and the maximum-growth conditions compare the growth rate alone.
+For each condition the distance is the root mean square of the carbon-weighted differences between measured and simulated values: the growth rate, each measured exchange flux, and each zero-flux reaction with a flux other than 0. A condition that the model cannot solve gets the penalty 99, which is meant to be larger than any distance of a solved condition. The distance of the flux conditions is the mean, over the conditions with a weight other than 0, of the condition values, each multiplied by its weight, and the same holds for the maximum-growth conditions. A condition with the weight 0 has the value `NaN` and is not in the mean, and a file in which every condition has the weight 0 has the distance `NaN` and is left out of the combination. `experimentDistance` (Python `experiment_distance`) combines the distance of the flux conditions and of the maximum-growth conditions as `(flux + w * maxGrowth) / (1 + w)`, where `w` is the argument `maxGrowthWeight` (Python `max_growth_weight`), 1 by default. A kind of condition that the folder lacks does not contribute, and the maximum-growth conditions compare the growth rate alone.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -339,7 +341,7 @@ per condition: nan, 3.469, 0.926
 
 The first condition has `skipped` true and `feasible` false, and its value is `NaN`. The distance is the mean of the values of the other two conditions.
 
-A calibration changes a parameter of the model, repeats the simulation and the distance, and keeps the change when the distance falls. `dataset_rmse` and `datasetRmse` give the distance of one kind of condition, for example when the folder holds only one file.
+A calibration changes a parameter of the model, repeats the simulation and the distance, and keeps the change when the distance falls. `datasetRmse` (Python `dataset_rmse`) gives the distance of one kind of condition, for example when the folder holds only one file.
 
 ## Differences between the toolboxes
 
@@ -357,7 +359,7 @@ A calibration changes a parameter of the model, repeats the simulation and the d
 :::{admonition} Troubleshooting
 :class: warning
 
-- A condition name has no matching exchange column. The error is `simulateConditions:unmatchedCondition` in MATLAB and a `ValueError` in Python. The name of a condition is the metabolite name in a column header, so a condition `glucose` needs a column `glucose (r_1714)`. Only conditions with a weight other than 0 are matched, so a row that is not part of the distance can have the weight 0.
+- A condition name has no matching exchange column. The error is `simulateConditions:unmatchedCondition` (Python `ValueError`). The name of a condition is the metabolite name in a column header, so a condition `glucose` needs a column `glucose (r_1714)`. Only conditions with a weight other than 0 are matched, so a row that is not part of the distance can have the weight 0.
 - A condition has the value `NaN`. Its weight is 0, and it is left out of the simulation and of the distance.
 - An anaerobic row grows on oxygen. A row with an oxygen flux of exactly 0 is made anaerobic only when a function for it is given. Without one the row is solved with the oxygen exchange of the model as it is.
 - Every condition has the distance 99. The model is infeasible for the condition, often because a measured flux does not fit the model, such as an uptake that is higher than the model can use or an excretion that it cannot make. Constrain the model to the condition and solve to see which bound conflicts.

@@ -59,7 +59,7 @@ fprintf('RAVEN solver preference: %s\n', getpref('RAVEN', 'solver'));
 RAVEN solver preference: ...
 ```
 
-RAVEN stores the choice in the MATLAB preferences, so it persists across sessions. The answer is the last setting of the installation, and the output is therefore elided. The preference belongs to the installation, so a script that changes it changes it for everything that runs afterwards. `checkRaven` prints the solver together with a test solve.
+The answer is the last setting of the installation, and the output is therefore elided. `checkRaven` prints the solver together with a test solve.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -76,9 +76,13 @@ default: optlang.glpk_interface
 this model: optlang.glpk_interface
 ```
 
-cobrapy has two levels. `Configuration()` holds the default for models created afterwards, and `model.solver` is the interface that a model uses. The choice is stored on the model, so two models in one session can use different solvers.
+cobrapy has two levels. `Configuration()` holds the default for models created afterwards, and `model.solver` is the interface that a model uses.
 :::
 ::::
+
+:::{difference} MATLAB stores the solver for the installation and Python for each model
+RAVEN stores the choice in the MATLAB preferences, so it persists across sessions. The preference belongs to the installation, so a script that changes it changes it for everything that runs afterwards. cobrapy stores the choice on the model, so two models in one session can use different solvers.
+:::
 
 ## Changing the solver
 
@@ -110,6 +114,7 @@ Assigning to `model.solver` rebuilds the problem of this model. Assigning to `Co
 
 ## The scipy solver
 
+::::{python} In MATLAB, `setRavenSolver('highs')` selects HiGHS.
 The scipy interface of optlang solves with HiGHS, which ships with SciPy, so a Python environment has a solver without a further installation. cobrapy selects it with `model.solver = "scipy"`. Its interface behaves differently from the others in three ways that matter for a model of genome-scale size:
 
 - It numbers the variables of the problem by column, and after a variable is removed some names keep an old column. Fluxes are then read from the wrong columns, or raise an `IndexError`, and a later removal deletes the wrong column of the matrix. Removals run when the next problem is built, so the error appears in code that removed nothing itself.
@@ -119,6 +124,7 @@ The scipy interface of optlang solves with HiGHS, which ships with SciPy, so a P
 `switch_to_scipy` moves a model to a solver that does not have these problems: a sparse problem that numbers the columns correctly, keeps the coefficients in dictionaries and gives HiGHS a sparse matrix, and returns NaN values with the status after a solve without an optimum. A model that is already on the scipy solver and is edited directly is repaired with `repair_scipy_problem`, before the first removal. `edit_on_fast_solver` runs structural edits on GLPK inside a `with` block and converts the model back, and `fast_solver_while_building` makes GLPK the default solver for the models that are created inside the block.
 
 `optimize_model` is `Model.optimize` for every solver: when the solver reports a status that is not optimal, it returns a solution with that status and NaN values, where Gurobi and the scipy interface raise an error. `constraint_shadow_prices` returns the shadow prices of named constraints, such as the balance of a metabolite, on every solver, including the scipy interface, which raises for the duals that cobrapy reads.
+::::
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -154,7 +160,7 @@ shadow price of the glucose balance: -0.1222
 infeasible: infeasible
 ```
 
-`switch_to_scipy` keeps the objective and its direction. The balance of a metabolite is `S v = 0`, and its shadow price is the change of the optimum when the right-hand side rises by one unit, which is one unit more of the metabolite that the model has to make. A negative price means that growth falls for each unit that has to be made, and it rises by the same amount for each unit that is supplied. In this model the price of the glucose balance equals the growth per unit of glucose, which is the growth rate with a glucose uptake of 1.
+`switch_to_scipy` keeps the objective and its direction. [Solution objects](#solution-objects) explains the sign of a shadow price. In this model the price of the glucose balance equals the growth per unit of glucose, which is the growth rate with a glucose uptake of 1.
 :::
 ::::
 
@@ -173,6 +179,8 @@ The two solution objects contain the same information under different names.
 `sol.stat` takes four values: `1` for solved to optimality, `0` for feasible without a proof of optimality, `-1` for infeasible, and `-2` for solved with a failure of the flux minimisation (`minFlux`) afterwards. Only `1` means that the fluxes answer the question.
 
 The dual values do not correspond in all cases. RAVEN reports `sPrice` and `rCost` when `solveLP` runs without flux minimisation, because the second optimisation replaces the problem that the duals describe.
+
+The balance of a metabolite is `S v = 0`, and its shadow price is the change of the optimum when the right-hand side rises by one unit, which is one unit more of the metabolite that the model has to make. When growth is the objective, a negative price means that growth falls for each unit that has to be made, and it rises by the same amount for each unit that is supplied.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -248,18 +256,20 @@ status: infeasible
 slim_optimize: nan
 ```
 
-The status should be checked before a number is used. `slim_optimize` does not build a full solution, which makes it fast inside a loop, and it returns `nan` without a reason.
+`slim_optimize` does not build a full solution, which makes it fast inside a loop, and it returns `nan` without a reason.
 :::
 ::::
+
+The status, `sol.stat` (Python `solution.status`), should be checked before a number is used.
 
 An infeasible model is over-constrained, and no solution satisfies the constraints as written. A feasible model with an optimum of zero is a different case, and it describes the biology.
 
 :::{admonition} Troubleshooting
 :class: warning
 
-- A solver is set and missing. `setRavenSolver('gurobi')` stores the preference whether or not Gurobi is present, and the failure appears at the next solve. `checkRaven` tests the solver directly.
+- A solver is set and missing. In MATLAB, `setRavenSolver('gurobi')` stores the preference whether or not Gurobi is present, and the failure appears at the next solve. `checkRaven` tests the solver directly.
 - A large MILP runs on GLPK. cobrapy sends MILPs to GLPK by default, and RAVEN does so when GLPK is the selected solver. RAVEN warns with the identifier `RAVEN:glpkMILP` when it does. Gap-filling and ftINIT on a genome-scale model run for hours on GLPK where Gurobi takes minutes.
-- Fluxes are read after a solve that is not optimal. `sol.stat` of `0` means that a feasible point was found without a proof of optimality, and `-2` means that the parsimonious step failed after an optimal first solve. Both return numbers.
+- Fluxes are read after a solve that is not optimal. In MATLAB, `sol.stat` of `0` means that a feasible point was found without a proof of optimality, and `-2` means that the parsimonious step failed after an optimal first solve. Both return numbers.
 - Solvers give slightly different results. Alternative optima allow two solvers to return different flux distributions with the same objective value. Fix one solver for any comparison.
 :::
 
