@@ -10,7 +10,7 @@ raven-toolbox needs Python 3.11 or later and installs cobrapy and `highspy` as d
 
 ## Install
 
-The documented release is a pre-release. PyPI also holds the stable release 0.4.0, and `pip` selects that release unless `--pre` is given.
+The documented release is a pre-release. PyPI also holds the stable release 0.4.0, and `pip install raven-toolbox` selects that release.
 
 A virtual environment is recommended. It is created and activated with:
 
@@ -24,15 +24,15 @@ raven-toolbox fetches KEGG data and the reconstruction binaries (BLAST+, DIAMOND
 ### From PyPI
 
 ```bash
-pip install --pre raven-toolbox
+pip install "raven-toolbox>=3.0.0b1"
 ```
 
-The option `--pre` selects the newest pre-release. A pre-release newer than the documented one can exist.
+The version specifier selects the newest release of raven-toolbox 3, which can be newer than the documented one. The option `--pre` is not needed, and it also installs pre-releases of other packages, for example numpy and scipy.
 
 ### Pinned release
 
 ```bash
-pip install --pre "raven-toolbox==3.0.0b3"
+pip install "raven-toolbox==3.0.0b3"
 ```
 
 `pip` pins the package and not its dependencies, which can differ between two installs.
@@ -42,7 +42,7 @@ pip install --pre "raven-toolbox==3.0.0b3"
 The source installation provides the latest unreleased code and is the route for contributors:
 
 ```bash
-git clone https://github.com/CompMetEng/raven-toolbox.git
+git clone --branch develop https://github.com/CompMetEng/raven-toolbox.git
 cd raven-toolbox
 pip install -e .
 ```
@@ -61,7 +61,7 @@ The import package is `raven_toolbox` with an underscore, and the PyPI distribut
 Python has no counterpart of `checkRaven`. No command tests the solver, the binaries or the downloads in advance, and a missing tool shows when a function first needs it. Two commands give partial information:
 
 ```bash
-raven-toolbox-binaries --list    # prints the platform and the sets of tools that have a bundle
+raven-toolbox-binaries --list    # prints the platform and the tools of each set
 python -c "import highspy"       # fails when the HiGHS solver is not installed
 ```
 
@@ -73,9 +73,9 @@ python -c "import highspy"       # fails when the HiGHS solver is not installed
 
 | Method | How to upgrade |
 |---|---|
-| From PyPI | `pip install --pre --upgrade raven-toolbox` |
-| Pinned release | Install the new version with `pip install --pre "raven-toolbox==<version>"` |
-| From source | `git pull origin develop` in the clone |
+| From PyPI | `pip install --upgrade "raven-toolbox>=3.0.0b1"` |
+| Pinned release | Install the new version with `pip install "raven-toolbox==<version>"` |
+| From source | `git pull` in the clone |
 
 ---
 
@@ -93,11 +93,14 @@ python -c "import highspy"       # fails when the HiGHS solver is not installed
 [Choosing a solver](index.md#choosing-a-solver) holds the rules for the choice and the default. raven-toolbox uses the solver interface of cobrapy, which solves through optlang, so any installed solver that optlang supports can be named. The solver of the models that are created afterwards is set with:
 
 ```python
+import raven_toolbox
 import cobra
 cobra.Configuration().solver = "gurobi"
 ```
 
-The environment variable `RAVEN_PYTHON_SOLVER` names the solver that raven-toolbox uses in place of the default, for example `RAVEN_PYTHON_SOLVER=highs`. A model that exists already keeps its solver. The MILP functions take a `backend` argument.
+Import `raven_toolbox` before the solver is set. The import makes `"highs"` available to cobrapy and sets the default solver, which replaces a choice that was made earlier.
+
+The environment variable `RAVEN_PYTHON_SOLVER` names the solver that raven-toolbox uses in place of the default, for example `RAVEN_PYTHON_SOLVER=highs`. A model that exists already keeps its solver. `ftinit` and `run_ftinit` take a `backend` argument (`"gurobi"`, `"highs"` or `"glpk"`). The gap-filling functions use the solver of the model.
 
 ---
 

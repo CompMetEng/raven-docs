@@ -17,7 +17,7 @@ The reconstruction has two steps. A sequence search produces a table of hits, an
 
 The setup uses two proteomes and a template model. The template is `smallYeast.yml` with 53 reactions and 61 genes, and `sce-template.faa` holds the sequences of these 61 *S. cerevisiae* genes. The organism to reconstruct is *Hansenula polymorpha*, whose proteome of 5177 proteins is in `hanpo.faa`. The three files are in [`docs/data/`](../data/README.md): [`smallYeast.yml`](../data/smallYeast.yml), [`sce-template.faa`](../data/sce-template.faa) and [`hanpo.faa`](../data/hanpo.faa).
 
-The identifier of the template model must match the identifier used for the BLAST. The transfer step looks up the source organism of each hit by that identifier to find the template model of the reaction, and a mismatch leaves every hit without a source.
+The identifier of the template model must match the identifier used for the BLAST. The transfer step uses this identifier to find the template model of each hit.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -57,7 +57,7 @@ template: 53 rxns, 61 genes
 
 Both toolboxes run BLASTP twice: the proteome of the new organism against the proteome of the template, and the proteome of the template against the proteome of the new organism.
 
-The second direction makes orthology testable. A search in one direction gives for each new gene the template gene that it resembles most, and the most similar sequence is not always the corresponding gene. A gene duplicated in the template, or a conserved domain shared across a family, attracts hits from genes with a different function. With both directions, the transfer step tests whether two genes select each other, which supports orthology more strongly than a selection in one direction.
+The second direction makes orthology testable. A search in one direction gives for each new gene the template gene that it resembles most, and the most similar sequence is not always the corresponding gene. A gene duplicated in the template, or a conserved domain shared across a family, attracts hits from genes with a different function. By default, a pair of genes is accepted when the hits in both directions pass the cut-offs. The pair need not be the best hit of each gene. `strictness` 3 requires that each gene is the best hit of the other, which is stronger evidence of orthology ([Hit cut-offs](#hit-cut-offs)).
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -145,7 +145,17 @@ draft: 37 rxns, 49 mets, 54 genes
 :::
 ::::
 
-The transfer works reaction by reaction. For each reaction of the template, the genes in its gene rule are looked up in the hit table. A template gene is replaced by its accepted counterpart in the new organism, and the reaction is transferred when the rule can be satisfied after the substitution. A reaction that needs two subunits is kept with a placeholder gene (`OLD_<model>_<gene>`) for the missing subunit under the default `complexPolicy` (Python `complex_policy`) of `flag`, and the policy `drop` removes each complex that has a missing subunit and removes the reaction when no complex remains. The rule `(A and B) or (C and D)` without a counterpart of `B` gives `C and D` under `drop`. A reaction with two isozymes is kept when either has a counterpart. With several templates ordered by `preferredOrder` (Python `preferred_order`), a template gene that maps to a new gene which an earlier template already maps has its mappings removed and counts as a missing subunit, so the policy applies to it: the rule `(a and b) or x` with `a` taken gives `(OLD_<model>_a and nb) or nx` under `flag`, `nb or nx` under `keep` and `nx` under `drop`. The metabolites that a transferred reaction needs are transferred with it. The draft has 49 metabolites against 52 in the template, because the three metabolites that occur in dropped reactions alone are not created.
+The transfer works reaction by reaction. Each template gene is replaced by its accepted counterpart in the new organism. A reaction is left out when none of its genes has a counterpart, and a reaction with isozymes keeps the isozymes that have one. For a complex with a missing subunit, `complexPolicy` (Python `complex_policy`) sets the result:
+
+| Policy | `a and b`, where `na` is the counterpart of `a` and `b` has none |
+|---|---|
+| `flag` (default) | `na and OLD_<model>_b` |
+| `keep` | `na` |
+| `drop` | the complex is removed, and the reaction too when no other complex remains |
+
+A search of the draft for `OLD_` finds the complexes to check.
+
+With several templates ordered by `preferredOrder` (Python `preferred_order`), a template gene that maps to a new gene which an earlier template already maps has its mappings removed and counts as a missing subunit, so the policy applies to it: the rule `(a and b) or x` with `a` taken gives `(OLD_<model>_a and nb) or nx` under `flag`, `nb or nx` under `keep` and `nx` under `drop`. The metabolites that a transferred reaction needs are transferred with it. The draft has 49 metabolites against 52 in the template, because the three metabolites that occur in dropped reactions alone are not created.
 
 In MATLAB, the line `Standardizing grRules` shows that the rules of the template are rewritten in a canonical form before the substitution, so one rule written in two ways is handled identically.
 
@@ -153,11 +163,11 @@ In Python, `get_model_from_homology` returns a `HomologyResult`, which holds mor
 
 - `.model` is the draft.
 - `.gene_map` maps, per template model, each template gene to the new genes that replace it (`{model_id: {template_gene: [new_gene, ...]}}`). It traces a reaction back to the evidence that placed it in the draft.
-- `.candidates` is filled when `review_identity=` is given. It collects the reactions that failed the identity cut-off and came within the given value, so these are near misses that a threshold rejected, and they are not reactions without a hit.
+- `.candidates` is filled when `review_identity=` is given. `review_identity` is a second, lower identity cut-off, for example 25. The table lists the reactions that transfer at this identity and not at `min_identity`.
 
 In MATLAB, `getModelFromHomology` returns the draft and its hit genes as two separate outputs.
 
-The draft is smaller than the template, because reactions whose genes have no accepted counterpart are not transferred. This is the intended behaviour and also the main source of error, as a reaction left out because no hit passed the cut-offs looks the same as a reaction that the organism lacks.
+Of the 16 template reactions that the draft lacks, 14 have no gene in the template, and two have a gene without an accepted counterpart. Reactions without a gene, such as exchange, spontaneous and biomass reactions and some transport reactions, are left out unless `keepGeneFree` (Python `keep_gene_free`) is true. A reaction that is left out because no hit passed the cut-offs looks the same as a reaction that the organism lacks.
 
 ## Hit cut-offs
 
@@ -169,7 +179,7 @@ Three cut-offs select the accepted hits, and tightening any of them reduces the 
 
 `minIde` / `min_identity` (`40`) is the minimum percentage of identical residues across the alignment.
 
-A fourth parameter, `strictness`, sets how much agreement between the two BLAST directions is required. It has three levels. Level 1, the default, requires a hit that passes the cut-offs in both directions. Level 2 requires a hit in one direction, and level 3 keeps the best hit per gene in each direction. At the strictest setting, each gene keeps its best hits by bitscore in each direction, and all of them when several tie. The bitscore, unlike the E-value, does not depend on the size of the searched database, so the choice does not shift when a proteome is updated.
+A fourth parameter, `strictness`, sets how the two BLAST directions are combined. Level 2 is the loosest and accepts a hit in one direction. Level 1, the default, requires a hit that passes the cut-offs in both directions. Level 3 is the strictest. It keeps only the hits with the highest bitscore of each gene in each direction, all of them when several tie, and then requires both directions. The bitscore separates strong hits that all have an E-value of 0, as 97 of the 337 hits in the example do.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -201,7 +211,7 @@ strict draft: 32 rxns, 46 genes
 :::
 ::::
 
-The two stricter thresholds remove five reactions and eight genes. Whether this is an improvement depends on the purpose of the draft. A draft that is curated by hand benefits from the additional candidates, as a wrong reaction is easier to notice than a missing one. A draft that is used for prediction directly is better with fewer and better supported reactions.
+The two stricter thresholds remove five reactions and eight genes. The defaults favour few wrong reactions over few missing ones, because gap-filling can add a missing reaction and a wrong reaction is hard to notice. Looser cut-offs suit a draft in which every reaction is checked by hand.
 
 :::{admonition} Reproducing a RAVEN 2 reconstruction
 :class: note
@@ -211,7 +221,7 @@ Some of these defaults differ from the values of RAVEN 2, so the same script can
 
 ## Contents of a draft
 
-The result of this step has reactions, metabolites and genes. It has no biomass reaction unless a template reaction contained one, no exchange reactions, and no guarantee that any reaction carries flux.
+The result of this step has reactions, metabolites and genes. The biomass and exchange reactions of the template have no gene, so they are missing unless `keepGeneFree` (Python `keep_gene_free`) is true. A transferred reaction does not necessarily carry flux.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -259,10 +269,10 @@ A homology draft is a set of claims about the reactions of the organism. Three s
 :::{admonition} Troubleshooting
 :class: warning
 
-- The identifiers do not match. The headers of the FASTA file contain the gene identifiers of the template model. A mismatch gives a draft without reactions and without an error.
+- The identifiers do not match. The FASTA headers must contain the gene identifiers of the template model, and the template id must equal the id given to the search. In MATLAB, `getModelFromHomology` stops with an error in both cases. In Python, `get_model_from_homology` warns when the genes do not match, and returns an empty draft without a message when the template id differs.
 - One template has the bias of one organism. Every reaction of the draft comes from the template, so the draft cannot have anything that the template lacks. Several templates, ordered with `preferredOrder` (Python `preferred_order`), spread the risk.
 - Absence is read as evidence. A missing reaction means that no acceptable hit was found, and it does not show that the organism lacks the capability. Sequencing gaps, divergent sequences and short proteins look the same.
-- Complete proteomes are slow. The example finishes in seconds because the template proteome has 61 sequences. Two complete proteomes take minutes to hours with BLASTP, and `getDiamond` (Python `run_diamond`) is faster.
+- Complete proteomes take longer. The example finishes in seconds because the template proteome has 61 sequences. Two complete yeast proteomes took 140 to 152 s with BLASTP and 11 to 12 s with DIAMOND on 4 threads ([Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md)).
 :::
 
 ## See also

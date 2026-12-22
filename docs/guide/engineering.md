@@ -50,7 +50,7 @@ growth 0.1222 /h
 
 ## Reactions that follow the product
 
-FSEOF forces the product exchange to carry more flux in each step, maximises growth at each step, and records the flux of every other reaction. A reaction whose flux rises with the enforced product is a candidate for amplification, and a reaction whose flux falls is a candidate for knockdown. The product here is ethanol, `ethOUT`.
+FSEOF forces the product exchange to carry more flux in each step, maximises growth at each step, and records the flux of every other reaction. A reaction whose absolute flux rises with the enforced product is a candidate for amplification. A reaction whose absolute flux falls is listed as a knockdown target, or as a knockout target when its last flux is zero. Growth also falls during the scan, so most reactions that supply biomass are in these two lists. Such a reaction is a candidate only when it also competes with the product for carbon or cofactors. The product here is ethanol, `ethOUT`.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -101,7 +101,7 @@ The example has 14 amplification targets in both languages. In Python, the 40 ro
 
 The scan runs for `iterations` (Python `n_steps`) steps, ten by default. The top of the scan is `coefficient` (Python `max_fraction`) times the theoretical maximum product flux, `0.9` by default. The theoretical maximum is the target flux in the pFBA solution that maximises the target. The enforced flux is a lower bound on the target reaction by default.
 
-`corrThreshold` (Python `correlation_threshold`) determines what counts as a target. A reaction is kept when the absolute Pearson correlation between its flux and the enforced product flux is at least this value, `0.9` by default. Alternative optima make individual fluxes change erratically between steps, and the requirement of a nearly linear response keeps this noise out of the target list. Two further thresholds are fixed: `1e-10` for a track above zero and `1e-8` for a final flux of zero.
+`corrThreshold` (Python `correlation_threshold`) determines what counts as a target. A reaction is kept when the absolute Pearson correlation between its flux and the enforced product flux is at least this value, `0.9` by default. Alternative optima make individual fluxes change erratically between steps, and the threshold removes the reactions whose flux is not close to linear in the enforced flux. It does not remove a flux that is constant apart from the solver tolerance. In the example, `glcIN` and `HXK` are listed as amplification targets with a slope of 0.000. Rank the targets by slope or score, and ignore those with a slope close to zero. Two further thresholds are fixed: `1e-10` for a track above zero and `1e-8` for a final flux of zero.
 
 ## Reading the scan
 
@@ -143,6 +143,19 @@ print(result.targets.head(5).to_string())
 3      o2IN            Uptake of O2    [None]                                                          []   knockdown -0.680911    -0.980680      1.101854    0.049522  0.667756
 4  ShuttleX          NAD(H) shuttle    [None]                                                          []   knockdown -0.659831    -0.999577      1.183608    0.120575  0.659551
 ```
+
+The rows of `scan` show the flux at each enforced level:
+
+```python
+print(result.scan.loc[["PDC", "o2IN"]].round(3).to_string(header=False))
+```
+
+```text
+PDC   0.453  0.609  0.765  0.920  1.076  1.232  1.409  1.553  1.696  1.84
+o2IN  1.102  0.947  0.792  0.637  0.482  0.327  0.183  0.139  0.094  0.05
+```
+
+The flux through `PDC` rises at every level. The flux through `o2IN` falls by about 0.15 per level up to the seventh level and by about 0.04 per level after it.
 :::
 ::::
 
@@ -226,8 +239,7 @@ Both toolboxes compute the background correction in closed form and report the s
 - FSEOF is read as a prediction. It reports what the stoichiometry allows when product formation is forced, which is a hypothesis to test.
 - The target list contains noise. With a lowered correlation threshold, alternative optima appear as targets. When the flux of a reaction is not close to linear in the enforced product, its slope has no meaning.
 - A product that the model cannot make is forced. When the target exchange cannot carry flux, `FSEOF` in MATLAB enforces a flux of 0 at every step and finds no target, and `fseof` in Python raises `ValueError` before the scan. A single solve checks this first.
-- Reporter metabolites are computed on an unfiltered gene list. The correction accounts for the size of the neighbourhood and does not account for a uniform p-value distribution that arises because nothing is differentially expressed. Inspect the distribution of the input before trusting the ranking.
-- Currency metabolites rank at the top. ATP, NADH and water take part in many reactions and therefore tend to rank at the top. Exclude them, or read the ranking beyond them.
+- The p-values of reporter metabolites are not corrected for multiple testing. In five runs with random gene p-values on yeast-GEM, 114 to 122 of 2473 metabolites had a p-value below 0.05. Check first that the differential-expression analysis has significant genes. Supply the p-values of all measured genes of the model, because the method uses them as the background.
 :::
 
 ## See also

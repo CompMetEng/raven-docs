@@ -16,7 +16,7 @@ sol = solveLP(smallModel);
 printFluxes(smallModel, sol.x, true);
 ```
 
-The import of the incomplete model gives a RAVEN warning that some internal metabolites are used in one reaction, so the sole feasible solution is zero flux. When `sol.f` equals zero, the problem cannot be solved, and the uptake and excretion of all necessary metabolites must be added to the model before `solveLP` is run a second time.
+The import of the incomplete model gives a RAVEN warning that some internal metabolites are used in one reaction, so the sole feasible solution is zero flux. `sol.f` is therefore zero, while `sol.stat` is 1, because the problem is solved and zero is its optimum. An infeasible problem has a `sol.stat` of -1. Add the uptake and excretion of all necessary metabolites to the model before `solveLP` is run a second time.
 
 ### 2. Internal and external metabolites
 

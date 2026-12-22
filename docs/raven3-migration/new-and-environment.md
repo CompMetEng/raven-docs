@@ -47,7 +47,7 @@ The function `ftINITInternalAlg` has the arguments `resolveTies` (13th), `rankKe
 (new-functionality)=
 ## New functionality
 
-The table lists the functions that RAVEN 3 adds. The functions `randomSampling` and `parseScores` exist in RAVEN 2 and behave differently.
+The table lists the main additions. The functions `randomSampling` and `parseScores` exist in RAVEN 2 and behave differently.
 
 | Area | Functions | Capability |
 |---|---|---|
@@ -63,7 +63,9 @@ The table lists the functions that RAVEN 3 adds. The functions `randomSampling` 
 | Genome-based curation (`curation/`) | `downloadGenomeData`, `getGeneData`, `processProteinFastaFile` | Pipeline from an NCBI genome accession to a gene ID mapping table |
 | Genome-based curation (`curation/`) | `renameModelGenes` | Renames genes in bulk |
 | Genome-based curation (`curation/`) | `curateModelFromTables` | Curates metabolites, reactions and genes of an existing model in bulk from `.tsv` files |
-| Biomass composition (`biomass/`) | `getBiomassFractions`, `scaleBiomassFraction`, `scaleBiomassPseudoreaction`, `setGAM` | Calibration of the biomass composition and of the growth-associated maintenance (GAM). `tutorials/tutorial7.m` demonstrates the workflow |
+| Biomass composition (`biomass/`) | `getBiomassFractions`, `scaleBiomassFraction`, `scaleBiomassPseudoreaction`, `getGAM`, `setGAM` | Calibration of the biomass composition and of the growth-associated maintenance (GAM). `tutorials/tutorial7.m` demonstrates the workflow |
+| Lipids (`lipids/`) | `slimer`, `unslimer`, `setLipidComposition` | Conversion between pooled and SLIME lipid models, and the lipid composition of a pooled model (see [Pooled and SLIME lipid models](../guide/lipids.md)) |
+| Experiments (`experiments/`) | `loadFluxData`, `loadExperimentData`, `simulateConditions` | Reads measured growth rates and fluxes and simulates the measured conditions (see [Comparing a model with measured conditions](../guide/experiments.md)) |
 | Localisation (`localization/`) | `assignCompartments`, `defaultCompartmentMap`, `getUniProtScores` | Deterministic assignment of compartments by MILP, as an alternative to the heuristic `predictLocalization` |
 | Localisation (`localization/`) | `parseScores` (changed) | Adds `'mulocdeep'`, `'compartments'` and `'uniprot'`. The predictor `'deeploc'` reads DeepLoc 2 output and is the default (RAVEN 2: `'wolf'`). WoLF PSORT is removed (see [Backward-incompatible changes](#backward-incompatible-changes)) |
 | Annotation (`annotation/`) | `assignSBOterms`, `loadDeltaG`, `saveDeltaG` | Assignment of SBO terms; tab-delimited and CSV I/O of ΔG data |
@@ -91,23 +93,23 @@ The function documentation of `sampleCHRR` states that the polytope is rounded b
 | Optimization Toolbox | Required for `qMOMA` and `solveQP` (`quadprog`) | Not required, because both functions are removed |
 | Parallel Computing Toolbox | Optional. The `parfor` loops, for example in `getAllowedBounds` and `randomSampling`, run serially without it | Optional. `parallelWorkersRAVEN` returns 0 workers when `runParallel` is false, which runs the `parfor` loops as plain loops |
 | Excel I/O | Bundled Apache POI (Java) | OOXML writer without dependencies |
-| LP and MILP solver | Required: bundled `glpk`, or Gurobi, SCIP or COBRA | Unchanged |
+| LP and MILP solver | Required: bundled `glpk`, or Gurobi, SCIP or COBRA | HiGHS is new and is the default, and `checkRaven` downloads it. `setRavenSolver` downloads the GLPK and SCIP interfaces. Gurobi and the COBRA Toolbox solvers can still be used |
 | External binaries | Committed to the repository (BLAST+, DIAMOND, HMMER) and available offline after cloning | Fetched on first use as ZIP files per platform into `src/external/<tool>`. The workflow `.github/workflows/release-bundle.yml` builds `RAVEN-<tag>-full.zip` with the binaries of all platforms and attaches it to a published release. Whether a given release includes it was not checked. [Working offline](../installation/data-and-binaries.md#working-offline) describes the use on machines without internet |
-| KEGG HMM libraries and reference data | Manual download or local build | Fetched on first use and cached |
-| Installation self-check | `installation/checkInstallation.m` runs `importExportTests`, `solverTests` and the test files of BLAST+, DIAMOND, HMMER, CD-HIT and MAFFT to fill its table of passed and failed tests | `checkRaven` in the repository root imports `empty.xml`, exports SBML, imports and exports YAML, exports Excel, solves a two-reaction LP per solver and downloads missing binaries without a prompt. `checkInstallation` forwards to it (see [Renamed and merged functions](#renamed-merged-and-consolidated-functions)) |
+| KEGG HMM libraries and reference data | Prebuilt HMM sets downloaded on first use, or a local build from a KEGG dump | Fetched on first use and cached |
+| Installation self-check | `installation/checkInstallation.m` runs `importExportTests`, `solverTests` and the test files of BLAST+, DIAMOND, HMMER, CD-HIT and MAFFT to fill its table of passed and failed tests | `checkRaven` in the repository root imports `empty.xml`, exports SBML, imports and exports YAML, exports Excel and solves a two-reaction LP per solver. It downloads HiGHS, libSBML and the polytope sampler without a prompt when they are missing. `checkInstallation` forwards to it (see [Renamed and merged functions](#renamed-merged-and-consolidated-functions)) |
 
 KEGG data, binaries and the checksum manifest come from releases of `toolbox-assets`. Other downloads have other sources. A RAVEN 3 clone needs network access for these downloads.
 
 - KEGG data comes from the release tag that `keggDataVersion()` returns (`src/reconstruction/kegg/KEGG_VERSION.md`, tag `kegg120`).
-- The binaries come from the fixed tags in `src/installation/downloadRavenBinaries.m`: `blast-2.17.0`, `diamond-2.1.17`, `hmmer-3.4.0` and, on Windows, `hmmer-3.3.2`.
-- The checksums of downloaded files come from `manifest.json` of the `manifest-v3` release, which is read at download time.
-- `setRavenSolver('scip')` on Windows downloads `scip_mex_win.zip` from the RAVEN v2.8.6 release on GitHub into `src/external/scip`. The repository holds no SCIP files, and other platforms need a SCIP installation made by hand.
+- The binaries come from fixed tags, which `downloadRavenBinaries.m` and `downloadPolytopeSolver.m` in `src/installation/` hold.
+- The checksums of downloaded files come from the `manifest.json` of a fixed tag, which `src/installation/fetchToolboxAsset.m` holds. The manifest is read at download time.
+- `setRavenSolver('scip')` downloads the SCIP interface from `toolbox-assets` for Linux, macOS and Windows when none is on the MATLAB path.
 - `getUniProtScores` queries rest.uniprot.org, `downloadGenomeData` downloads from NCBI, and `checkRaven` reads the version file from GitHub.
 
 ---
 
 ## Error and warning handling
 
-RAVEN 3 raises errors and issues warnings with `error()` and `warning()`. Outside `src/external` there are 411 `error` calls, counted as lines that contain `error(` and do not start with a comment. Of these, 301 have an identifier, and 242 of those are in the `RAVEN:*` namespace. By the same rule there are 94 `warning` calls, of which 79 have an identifier and 72 are in the `RAVEN:*` namespace. Whether the message texts of the RAVEN 2 checks are preserved was not checked. A `try/catch` block that matches message text can be replaced by a match on the identifier where one exists. [Backward-incompatible changes](#backward-incompatible-changes) describes the replacement of `dispEM`, and [Removed functionality](#removed-functionality) names the helper `utils/ravenList.m`.
+RAVEN 3 raises errors and issues warnings with `error()` and `warning()`. Most calls have an identifier, and most identifiers are in the `RAVEN:*` namespace. Whether the message texts of the RAVEN 2 checks are preserved was not checked. A `try/catch` block that matches message text can be replaced by a match on the identifier where one exists. [Backward-incompatible changes](#backward-incompatible-changes) describes the replacement of `dispEM`, and [Removed functionality](#removed-functionality) names the helper `utils/ravenList.m`.
 
 The call `issues = checkModelStruct(model)` returns a structure array of the problems (`category`, `target` and `message`) for programmatic model QC and raises no error. Without an output argument the function raises errors or issues warnings as in RAVEN 2. The options `throwErrors` and `trimWarnings`, which are positional in RAVEN 2, can also be given as name-value pairs.

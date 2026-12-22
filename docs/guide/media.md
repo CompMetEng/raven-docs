@@ -8,7 +8,7 @@ A flux balance analysis (FBA) result applies to one medium. The medium is the se
 |---|---|---|
 | `getExchangeRxns` | `Model.exchanges` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | find the exchange reactions |
 | `setExchangeBounds` | `Model.medium` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | set a whole medium and close all other uptakes |
-| `setParam` | `set_reaction_bounds` | set the bounds of one reaction |
+| `setParam` | `Reaction.bounds` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | set the bounds of one reaction |
 | `getMinimalMedium` | `minimal_medium` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | find the smallest medium that supports growth |
 | `applyCondition` | `apply_condition`, `load_condition` | apply a condition file |
 
@@ -127,18 +127,14 @@ fprintf('[%g %g] -> %.4f /h\n', model.lb(idx), model.ub(idx), sol.f);
 :sync: python
 
 ```python
-from raven_toolbox.conditions import set_reaction_bounds
-
 glucose = model.reactions.get_by_id("r_1714")
-set_reaction_bounds(glucose, -10.0, 1000.0)
+glucose.bounds = (-10.0, 1000.0)
 print(glucose.bounds, "->", f"{model.slim_optimize():.4f} /h")
 ```
 
 ```text
 (-10.0, 1000.0) -> 0.8370 /h
 ```
-
-`reaction.bounds = (-10.0, 1000.0)` has the same effect for ordinary edits. `set_reaction_bounds` also accepts `lb > ub`, which the setter of cobrapy rejects as invalid. A condition uses this to force flux through a reaction with a sentinel bound.
 
 `slim_optimize` returns the objective value without building a `Solution`, which is cheaper in a loop over many bound settings.
 :::
@@ -203,7 +199,7 @@ The three results are three different states. `nan` means that the problem had n
 :::
 ::::
 
-With every uptake closed, the linear programme (LP) is infeasible, which is a different state from an optimum of zero. In MATLAB the growth rate is then empty, and in Python it is `nan`. The status of the solve is checked before the value is read ([Simulating growth with FBA](fba.md)).
+With every uptake closed, the linear programme (LP) is infeasible, which is a different state from an optimum of zero. The cause is the maintenance reaction `r_4046`, which must carry a flux of 0.7 and has no energy source. In MATLAB the growth rate is then empty, and in Python it is `nan`. The status of the solve is checked before the value is read ([Simulating growth with FBA](fba.md)).
 
 Glucose and oxygen are not sufficient for growth. yeast-GEM also needs nitrogen, phosphate, sulphate and several ions.
 
@@ -292,7 +288,7 @@ A medium copied from a paper often contains more than the model needs. `getMinim
 :sync: matlab
 
 ```matlab
-% getMinimalMedium solves a MILP: GLPK warns and solves it, setRavenSolver('gurobi') is faster
+% getMinimalMedium solves a MILP; this output is from GLPK, which gives a warning
 sol = solveLP(model);
 medium = getMinimalMedium(model, 'minGrowth', 0.9 * sol.f);
 ```
@@ -321,7 +317,7 @@ medium = getMinimalMedium(model, 'minGrowth', 0.9 * sol.f);
 ==============================================================
 ```
 
-The candidates are the exchange reactions with `lb < 0`. `minGrowth` defaults to 10 % of the optimum under the current bounds, a limit loose enough that most components drop out, and it is set explicitly when the question concerns a given growth rate. `verbose` set to `false` suppresses the table and returns the identifiers. GLPK solves the MILP as well, with a warning that recommends Gurobi.
+The candidates are the exchange reactions with `lb < 0`. `minGrowth` defaults to 10 % of the optimum under the current bounds, and it is set explicitly when the question concerns a given growth rate. For yeast-GEM the medium has the same 14 components at 10 % and at 90 %, because the model needs each of them at any growth rate. `verbose` set to `false` suppresses the table and returns the identifiers. HiGHS, the default solver, and Gurobi solve the MILP without the warning.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -359,7 +355,8 @@ The example keeps the same 14 of the 16 open uptakes in both languages. Water an
 :::{admonition} Troubleshooting
 :class: warning
 
-- The model is infeasible after setting a medium. An essential nutrient is closed. Reopen the components one at a time, or run `getMinimalMedium` (Python `minimal_medium`) on the working model and compare. When the model does not solve under its current bounds, `getMinimalMedium` in MATLAB raises `RAVEN:infeasible`, or returns an empty medium when `minGrowth` is given. `minimal_medium` in Python returns `None`.
+- The model is infeasible after setting a medium. The medium has no energy source, and the maintenance reaction has a lower bound above zero (`r_4046` in yeast-GEM). Open a carbon source. When the model does not solve under its current bounds, `getMinimalMedium` in MATLAB raises `RAVEN:infeasible`, or returns an empty medium when `minGrowth` is given. `minimal_medium` in Python returns `None`.
+- The model is feasible after setting a medium and does not grow. An essential nutrient is closed. Reopen the components one at a time, or run `getMinimalMedium` (Python `minimal_medium`) on the working model and compare.
 - The signs of two conventions are mixed. For an exchange written `metabolite <=>`, as in yeast-GEM, uptake is a negative flux, and `model.medium` of cobrapy takes positive numbers. Both are correct, and mixing them gives wrong bounds.
 - The model grows without a carbon source. A reaction usually produces carbon from nothing. [Quality control](quality-control.md) describes the diagnosis with `canExchange` (Python `gap_report`).
 - A result cannot be reproduced. A medium defined inside a script differs between users who edit the script. A condition file is data, and a text difference shows its changes.

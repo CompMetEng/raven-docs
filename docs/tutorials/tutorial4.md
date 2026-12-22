@@ -4,7 +4,7 @@ A GEM covers metabolism at a large scale, and the size makes errors almost inevi
 
 Model validation is iterative, as some errors appear after others are fixed. In the RAVEN approach, the user tries to make a model do something that it should not do, for example create mass from nothing. This finds errors that a check of the intended behaviour misses.
 
-`tutorial4.m` leaves several gaps to fill, and the completed version is `tutorial4_solutions.m`. The `gapReport` function wraps many of these checks, and doing them step by step shows how they work.
+`tutorial4_solutions.m` holds the code of steps 1 to 4, and `tutorial4.m` holds the code of step 5. The `gapReport` function wraps many of these checks, and doing them step by step shows how they work.
 
 The changes are made in code, which avoids several model files. Tutorials 2 and 3 must be completed first, and the exercise assumes familiarity with linear programming.
 

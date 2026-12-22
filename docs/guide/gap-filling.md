@@ -6,7 +6,7 @@ A draft model has holes: reactions that cannot carry flux because an upstream st
 
 | MATLAB | Python | Purpose |
 |---|---|---|
-| `gapReport` | `check_model`, `analyse_topology` | find the holes first |
+| `gapReport` | `gap_report` | find the holes first |
 | `fillGaps` | `connect_blocked_reactions` | add template reactions so that blocked reactions can carry flux |
 | `gapFillFastLP` | `fill_gaps_fast_lp` | the linear programming (LP) formulation (fastGapFill and swiftGapFill) |
 | `gapFillMILP` | `fill_gaps_milp` | the mixed-integer linear programming (MILP) formulation, for the cases where the LP is not sufficient |
@@ -138,9 +138,9 @@ print(f"{len(result.added_reactions)} added: "
 :::
 ::::
 
-Both toolboxes return the reaction that was removed, and this identity is the result to report. `fillGaps` (Python `connect_blocked_reactions`) solves a MILP. It also returns the newly connected reactions and the reactions that cannot be connected.
+Both toolboxes return the reaction that was removed, and this identity is the result to report. `fillGaps` (Python `connect_blocked_reactions`) solves a MILP. It also returns the newly connected reactions and the reactions that it does not connect. For these two lists, a reaction counts as blocked when its flux cannot exceed 1, and the limit in the check of the holes is 1e-6. With the glucose uptake of 1 in this example, both lists therefore contain reactions that carry a smaller flux in the draft. In Python, `threshold=1e-6` gives `ethOUT` as newly connected and `ethIN` as not connected, which are the two reactions that the check of the holes finds.
 
-In MATLAB, the numbers of these reactions from `fillGaps` are not stable, because the problem is a MILP with several equally optimal solutions, and the returned solution can change with the machine or the number of threads. Two CI runs on identical input reported 11 and 9 newly connected reactions.
+In MATLAB, the numbers of these reactions from `fillGaps` are not stable. Two CI runs on identical input reported 11 and 9 newly connected reactions. Several reactions of the draft have a maximum flux of exactly 1, which is the limit itself.
 
 `allowNetProduction` (Python `allow_net_production`) sets how strict the test is. A reaction can be blocked because a substrate is unavailable or because a product has nowhere to go. With net production allowed, the first case counts. Turning it off asks the harder question and usually adds more reactions.
 
@@ -148,7 +148,7 @@ In MATLAB, the numbers of these reactions from `fillGaps` are not stable, becaus
 
 In MATLAB, `fillGaps` takes a cell array of template models or a model structure, and `gapFillFastLP` and `gapFillMILP` take one struct. A cell array passed to these two fails with `Dot indexing is not supported for variables of this type`.
 
-`gapFillFastLP` (Python `fill_gaps_fast_lp`) (fastGapFill and its `swift` variant) solves one LP per blocked reaction. Each LP activates that reaction with as few template reactions as possible. It is fast and scales to a genome-scale draft.
+`gapFillFastLP` (Python `fill_gaps_fast_lp`) (fastGapFill and its `swift` variant) solves one LP per blocked reaction. Each LP of the default variant forces a flux through that reaction and minimises a sum of absolute fluxes. In MATLAB, the sum covers all other reactions of the merged model. In Python, it covers the template reactions. The set over all LPs can be larger than the smallest set of template reactions. The method is fast and scales to a genome-scale draft.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -186,7 +186,7 @@ print(f"{len(result.added_reactions)} reactions added")
 ::::
 
 :::{difference} MATLAB adds 3 reactions and Python adds 1
-The MATLAB example adds 3 reactions and the Python example adds 1 (MATLAB adds 8 with Gurobi: the LP has alternative optima, and the solver selects one). They apply the same method to different inputs. The MATLAB call first merges the whole template into the draft and renames every identifier that the draft already has, with a warning that lists the renamed identifiers. Its universal database therefore holds a second copy of the reactions of the draft, and the LP can rescue a blocked reaction through those duplicates. `fill_gaps_fast_lp` matches by identifier and treats the shared reactions as present already, so the missing reaction is the sole candidate.
+The MATLAB example adds 3 reactions and the Python example adds 1 (MATLAB adds 8 with Gurobi: the LP has alternative optima, and the solver selects one). The reactions in the LP and the sum that it minimises differ between the toolboxes. The MATLAB call first merges the whole template into the draft and renames every identifier that the draft already has, with a warning that lists the renamed identifiers. Its universal database therefore holds a second copy of the reactions of the draft, and the LP can rescue a blocked reaction through those duplicates. `fill_gaps_fast_lp` matches by identifier and treats the shared reactions as present already, so the missing reaction is the sole candidate.
 :::
 
 ## MILP formulation
@@ -327,6 +327,10 @@ A task with `SHOULD FAIL` is ignored.
 :::
 ::::
 
+:::{difference} MATLAB leaves the exchange reactions open and Python closes them
+In MATLAB, `fitTasks` keeps the exchange reactions of the draft open, and a task can pass because of an uptake that it does not list. In Python, `fill_tasks` closes every boundary reaction during the test and the filling, so the inputs and outputs of the task are the whole boundary. The same draft and task list can therefore give different additions.
+:::
+
 [Metabolic tasks](tasks.md) describes the task list, and [Context-specific models](init.md) describes the repair of a model that ftINIT has reduced, which is the role of `fitTasks` (Python `fill_tasks`).
 
 `fitTasks` (Python `fill_tasks`) fills one task at a time, so the order of the task list can change the result. `rxnScores` (Python `rxn_scores`) weights the candidates. ftINIT uses this to prefer reactions that its expression data support.
@@ -335,11 +339,11 @@ A task with `SHOULD FAIL` is ignored.
 :class: warning
 
 - The identifiers do not line up. Gap-filling adds what it can match. Two models built from different databases share almost no metabolite identifiers, and gap-filling then adds nothing or adds duplicates.
-- Every gap is filled. Some reactions are blocked because the organism cannot perform them. Each addition is a claim about biology, and `fillGaps` of RAVEN makes hundreds of them in one call.
+- Every gap is filled. Some reactions are blocked because the organism cannot perform them. Each addition is a claim about biology, and one call can add many.
 - Net production hides the problem. `allowNetProduction` (Python `allow_net_production`) makes more reactions look connectable because it ignores where the products go. It helps in early stages and misleads in later stages.
 - A MILP runs on a genome-scale model. It is slow, most of all on GLPK, so set a time limit ([Solvers and configuration](solvers.md)).
 - A draft reaction runs in the wrong direction. `gapFillMILP` (Python `fill_gaps_milp`) does not change the reactions of the draft, so the wrong direction appears as a failed fill or as a detour around the reaction.
-- The numbers of added reactions of the two toolboxes are compared. The toolboxes treat different reactions as candidates, so the counts are comparable when the template holds reactions that the draft lacks.
+- The numbers of added reactions of the two toolboxes are compared. The toolboxes treat different reactions as candidates, so the counts are comparable only when the draft has none of the reactions of the template.
 :::
 
 ## See also

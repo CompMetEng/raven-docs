@@ -55,11 +55,3 @@ checkRaven
 ```
 
 [Installing RAVEN](../installation/raven.md#verify) shows the output of a successful run.
-
-:::{admonition} Troubleshooting
-:class: warning
-
-- Problem: `checkRaven` reports Fail for Export Excel format.
-- Possible reason: The Text Analytics Toolbox of MATLAB can conflict with Excel files.
-- Solution: Uninstall the Text Analytics Toolbox. Support is available through the [RAVEN issues](https://github.com/CompMetEng/RAVEN/issues) page.
-:::

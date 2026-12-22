@@ -25,7 +25,7 @@ A model can also be exchanged by file. The function `read_matlab_model` of raven
 
 ## Name differences
 
-RAVEN uses `camelCase` and raven-toolbox uses `snake_case`. The generated mapping pairs 104 RAVEN functions with a raven-toolbox function. The rule is: rows of the mapping that have a raven-toolbox function in the second column, with the cobrapy entries excluded. Of these 104, 47 have a name whose letters differ from the RAVEN name when case and the separator `_` are ignored. Examples:
+RAVEN uses `camelCase` and raven-toolbox uses `snake_case`. Many pairs differ only in this way, and others have a different name. Examples:
 
 | RAVEN | raven-toolbox |
 |---|---|

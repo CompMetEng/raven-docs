@@ -45,10 +45,10 @@ The objective is `model.c`, a vector with one entry per reaction, and `model.c =
 |---|---|
 | `1` | solved to optimality |
 | `0` | a feasible solution was found without a proof of optimality |
-| `-1` | no feasible solution exists |
+| `-1` | no feasible solution was found, and `sol.x` and `sol.f` are empty |
 | `-2` | solved, and the second optimisation requested by `minFlux` failed |
 
-The fluxes are provisional for every value other than `1`. A solve with `minFlux` at its default also returns `sol.sPrice` and `sol.rCost`, the shadow prices and the reduced costs from the dual of the linear program.
+The fluxes are provisional for the values `0` and `-2`. A solve with `minFlux` at its default also returns `sol.sPrice` and `sol.rCost`, the shadow prices and the reduced costs from the dual of the linear program.
 :::
 :::{tab-item} 🐍 Python
 :sync: python

@@ -81,8 +81,8 @@ A batch of curated reactions, which is what a curation spreadsheet turns into, i
 
 The bounds are not changed. Rewriting an equation from `=>` to `<=>` does not make the reaction reversible, because the bounds (`lb` and `ub` in MATLAB) set the direction and the arrow does not. [Changing bounds and the objective](#changing-bounds-and-the-objective) sets them separately.
 
-:::{difference} An unknown metabolite in an equation raises an error in MATLAB and is created in Python
-`allowNewMets` defaults to `false` in MATLAB, and `allow_new_mets` defaults to `True` in Python.
+:::{difference} An unknown metabolite in an equation raises an error in MATLAB and can be created in Python
+In MATLAB, `allowNewMets` defaults to `false`. In Python, `allow_new_mets` defaults to `True`, and an unknown metabolite is created when `compartment` is given or the token is `name[comp]`. Without a compartment, the function raises `ValueError`.
 :::
 
 ## Changing a gene association
@@ -289,7 +289,7 @@ When at least one requested gene is in the model, the genes that no remaining re
 :::{admonition} Troubleshooting
 :class: warning
 
-- `model.S` is edited by hand in MATLAB. `model.rev`, the bounds and the gene matrix then describe a different model than the matrix does. `changeRxns` edits a reaction consistently.
+- `model.S` is edited by hand in MATLAB. Adding or removing a row or column of `model.S` leaves the other fields with the wrong length. `changeRxns` edits a reaction consistently.
 - A deleted reaction leaves metabolites without a reaction. Without the orphan flags, metabolites that nothing produces or consumes remain in the model and appear as gaps ([Quality control](quality-control.md)).
 - A gene rule that was meant to be extended is overwritten. `changeGrRules` (Python `change_gene_reaction_rules`) replaces the rule by default.
 - Python edits the model in place. MATLAB copies the struct on assignment, so `modelB = removeReactions(modelA, ...)` leaves `modelA` unchanged. In Python, `model.copy()` or `with model:` keeps the original.

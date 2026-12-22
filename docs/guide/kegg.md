@@ -12,8 +12,8 @@ The documentation build does not run these examples. A KEGG reconstruction downl
 |---|---|---|
 | `getKEGGModelForOrganism` | `get_kegg_model_for_organism_from_artefacts` | draft from the KEGG annotation of an organism |
 | `getKEGGModelForOrganism` (with `fastaFile`) | `get_kegg_model_from_sequences_with_artefacts` | draft from an HMM search of the query proteins |
-| `getModelFromKEGG` | `build_reference_model` | assemble and cache the global KEGG model |
-| `getPhylDist` | `PhylDist` | phylogenetic distance between KEGG organisms; MATLAB uses it to select the genes of one domain |
+| `getModelFromKEGG` | `build_reference_model` | the KEGG reference model; MATLAB loads it with its genes and caches it, and Python builds it without genes from the parsed files of a KEGG release |
+| `getPhylDist` | `phyl_dist` | phylogenetic distance between KEGG organisms; MATLAB uses it to select the genes of one domain |
 
 ## Organisms in KEGG
 
@@ -84,7 +84,7 @@ hanpo_model = get_kegg_model_from_sequences_with_artefacts("hanpo.faa", domain="
 :::
 ::::
 
-This method is expensive. The eukaryotic HMM library is 140 MB compressed. A search of the proteome of *S. cerevisiae* (6021 sequences) against it takes about 1.5 minutes on 12 to 16 threads. The method also needs HMMER, which is not available as a bundle for every platform, and [Download data and binaries](../installation/data-and-binaries.md) has the matrix. In Python, `run_hmmsearch`, `get_kegg_model_from_sequences`, `build_ko_hmm` and `build_hmm_library` use every CPU that the process can run on when `threads` is not given. In MATLAB, `getKEGGModelForOrganism` runs `hmmsearch` on the cores assigned to MATLAB (`feature('numcores')`) and has no option for the number of threads.
+The eukaryotic HMM library is 140 MB compressed and is downloaded on first use. A search of the proteome of *S. cerevisiae* (6021 sequences) against it takes about 1.5 minutes on 4 to 16 threads. The search uses `hmmsearch` of HMMER, which both toolboxes download when it is missing ([Download data and binaries](../installation/data-and-binaries.md)). In Python, `run_hmmsearch`, `get_kegg_model_from_sequences`, `build_ko_hmm` and `build_hmm_library` use every CPU that the process can run on when `threads` is not given. In MATLAB, `getKEGGModelForOrganism` runs `hmmsearch` on the cores assigned to MATLAB (`feature('numcores')`) and has no option for the number of threads.
 
 The search uses no phylogenetic distance. In MATLAB, the organism identifier names the model when a `fastaFile` is given, and `maxPhylDist` is ignored.
 

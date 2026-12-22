@@ -13,7 +13,7 @@ A metabolic task states something the model must be able to do: "given glucose a
 
 ## The file format
 
-A task list is a tab-separated table with one row per task. The columns hold the inputs, the outputs, the equations that must carry flux, and the bounds of each. [`tasks.txt`](../data/tasks.txt) holds two tasks for `smallYeast.yml`:
+A task list is a tab-separated table with one or more rows per task. The columns hold the inputs, the outputs, the equations that must carry flux, and the bounds of each. [`tasks.txt`](../data/tasks.txt) holds two tasks for `smallYeast.yml`:
 
 ```text title="tasks.txt, abridged; the real file keeps every column"
 	ID	DESCRIPTION	SHOULD FAIL	IN	IN LB	IN UB	OUT	OUT LB	OUT UB	…
@@ -234,7 +234,7 @@ result = fill_tasks(model, template, tasks)
 :class: warning
 
 - A metabolite is given by its identifier. Task files address metabolites by name, as `name[compartment]`. A task with a metabolite that the model does not have fails, and the message names the task.
-- `SHOULD FAIL` tasks are missing. The tasks that matter most are often those that the model must not satisfy, and a leaking model passes every other task.
+- `SHOULD FAIL` tasks are missing. The tasks that matter most are often those that the model must not satisfy, and a leaking model can pass every other task.
 - The boundary of a task run is unknown. With the model closed, a task defines its own inputs and does not inherit the medium of the model, so a passed task does not show that the model grows on its medium. With the model open, which is the default in both toolboxes, the exchange reactions of the model take part, and a task can pass because of an uptake or secretion that it does not list.
 :::
 

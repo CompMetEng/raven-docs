@@ -2,7 +2,7 @@
 
 A function of RAVEN and its counterpart in raven-toolbox can differ in the algorithm they choose, in the form of the result or in the value of the result. The sections below describe the differences found by reading the code of both implementations. Where a section says that a result was not checked, no run compared the two implementations.
 
-The list is incomplete, and a function that is not listed can behave differently. Candidates that were not compared include `random_sampling`, which replaces both `sampleACHR` and `sampleCHRR`; `contract_model`, which corresponds to `contractModel`; and `simplify_model`, which corresponds to `simplifyModel`.
+The list is incomplete, and a function that is not listed can also give another result.
 
 ## Metabolic task checking
 
@@ -33,7 +33,7 @@ The RAVEN functions `canExchange`, `checkProduction` and `getAllSubGraphs` find 
 
 ## Alternative optima of mixed-integer problems
 
-The extraction with ftINIT, the reference and MILP gap-filling algorithms, and the assignment of compartments (`assignCompartments` and `assign_compartments`) solve mixed-integer problems, which can have several optima with the same objective value. The LP algorithms were not measured for this, and the documentation of `swiftLP` in both implementations calls it stochastic. A solve that stops at its gap or time limit can also end at a different objective value. Two runs can therefore return different reaction sets, and no single exact result is expected.
+The extraction with ftINIT, the reference and MILP gap-filling algorithms, and the assignment of compartments (`assignCompartments` and `assign_compartments`) solve mixed-integer problems, which can have several optima with the same objective value. The LP algorithms were not measured for this. The LP of `swiftLP` is degenerate, so its result can differ between solvers and between runs. A solve that stops at its gap or time limit can also end at a different objective value. Two runs can therefore return different reaction sets, and no single exact result is expected.
 
 Four measurements quantify the differences.
 

@@ -8,27 +8,27 @@ The model is tracked and distributed through a GitHub repository. Add metadata t
 model.annotation.defaultLB    = -1000;
 model.annotation.defaultUB    = +1000;
 model.annotation.taxonomy     = 'taxonomy/460523';
-model.annotation.givenName    = 'Eduard';
-model.annotation.familyName   = 'Kerkhoven';
-model.annotation.email        = 'eduardk@chalmers.se';
-model.annotation.organization = 'Chalmers University of Technology';
+model.annotation.givenName    = '<your given name>';
+model.annotation.familyName   = '<your family name>';
+model.annotation.email        = '<your email address>';
+model.annotation.organization = '<your organisation>';
 model.id                      = 'hanpo';
 model.name                    = 'Hansenula polymorpha-GEM';
 ```
 
-Every significant curation should be committed to the repository. hanpo-GEM provides helper functions to standardise this:
+Every significant curation should be committed to the repository. hanpo-GEM provides a helper function to standardise this:
 
 ```matlab
 newCommit(model);
 ```
 
-`newCommit` generates the XML, YAML and text files that show the differences between model versions, and it is run whenever a curation is committed. After several curations, the current state is designated as a numbered release:
+`newCommit` is run from the `code/` folder and writes the XML, YAML and text files of the model to `model/`, and Git shows the differences between versions. It stops with an error on the branch `main`, so work on another branch. `newCommit` calls a function `git`, which neither RAVEN nor hanpo-GEM contains. This call writes the same files without it:
 
 ```matlab
-newRelease(model);
+exportForGit(model, 'hanpo-GEM', '../model/', {'txt', 'xml', 'yml'}, false, false);
 ```
 
-`newRelease` also generates MAT and XLSX files and records the changes between versions in the history file. Commits and releases become public when they are pushed to the online repository.
+After several curations, the current state is designated as a numbered release. A release also holds the MAT and XLSX files, which `exportForGit` writes when `'mat'` and `'xlsx'` are added to the list of formats. Commits and releases become public when they are pushed to the online repository.
 
 hanpo-GEM follows a standardised layout. `model/` holds the latest model in several formats, and `code/` and `data/` contain everything needed to regenerate the model and to run analyses.
 

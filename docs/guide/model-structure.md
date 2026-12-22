@@ -34,7 +34,7 @@ A model is a struct of parallel arrays in MATLAB and a graph of objects in Pytho
 
 In MATLAB the caller keeps the parallel arrays aligned. `removeReactions` removes the same position from every reaction-length field and the matching column of `model.S`, so a manual deletion takes more than one line. In cobrapy each object holds its own links, and `model.remove_reactions([...])` leaves no stale state.
 
-The difference also determines where errors become visible. A RAVEN model can be left in a state that no function rejects and that later functions misread, which `checkModelStruct` detects ([Checking a model](#checking-a-model)). A `cobra.Model` cannot reach most of these states, because the class maintains the structure.
+The difference also determines where errors become visible. A RAVEN model can be left in a state that no function rejects and that later functions misread. `checkModelStruct` detects part of these states ([Checking a model](#checking-a-model)). A `cobra.Model` cannot reach most of these states, because the class maintains the structure.
 
 ## Setup
 
@@ -215,7 +215,7 @@ Glycolysis;Pentose phosphate pathway
 Glycolysis
 ```
 
-cobrapy declares `Reaction.subsystem` as a string and does not enforce it. A model that came through RAVEN or through hand-written YAML can hold a list there, and the error appears when code concatenates it. `subsystem_to_str` joins the parts with `;`, so no name is dropped, and returns `""` for an empty or absent subsystem. `subsystem_to_str` is applied wherever a subsystem is printed, compared or written.
+cobrapy declares `Reaction.subsystem` as a string and does not enforce it. A model read from a YAML file that either toolbox wrote holds a list there, and code that concatenates it with a string fails. `subsystem_to_str` joins the parts with `;`, so no name is dropped. `subsystem_to_str` is applied wherever a subsystem is printed, compared or written.
 :::
 ::::
 
@@ -244,7 +244,7 @@ fprintf('%s\n', issues(1).message);
 The "subSystems" field must be a cell array of chars, *or* a cell array of cell arrays of chars
 ```
 
-`checkModelStruct` validates the struct: required fields are present, each field has the expected type and length, and identifiers are non-empty, unique and valid. It also reports advisory findings: metabolites and genes that nothing uses, contradicting bounds, a missing or ambiguous objective, malformed gene rules and formulas, and cross-references that point nowhere. A finding has a `category` (`missing_field`, `wrong_type`, `empty_id`, `duplicate`, `invalid_id`, `invalid_bounds`, `unused`, `objective`, `gpr`, `invalid_formula`, `cross_reference` or `other`), a `target` with the field or identifier concerned, and the full `message`.
+`checkModelStruct` validates the struct: required fields are present, each field has the expected type, and identifiers are non-empty, unique and valid. It does not compare the lengths of the fields. It also reports advisory findings: metabolites and genes that nothing uses, contradicting bounds, a missing or ambiguous objective, malformed gene rules and formulas, and database identifiers that metabolites with different names share. A finding has a `category` (`missing_field`, `wrong_type`, `empty_id`, `duplicate`, `invalid_id`, `invalid_bounds`, `unused`, `objective`, `gpr`, `invalid_formula`, `cross_reference` or `other`), a `target` with the field or identifier concerned, and the full `message`. A missing or ambiguous objective has the category `invalid_id`.
 
 With an output argument, the function returns the findings and neither prints nor throws. Without one, it reports while it checks, and `throwErrors` determines whether a structural problem stops the script. Advisory findings are warnings in both cases.
 :::
@@ -322,7 +322,7 @@ RAVEN and the COBRA Toolbox use different field names for the same model. In MAT
 :::{admonition} Troubleshooting
 :class: warning
 
-- Fields are out of alignment. In MATLAB, a hand edit of one reaction-length field without the others leaves a model that works and fails later, often far from the edit. `checkModelStruct` detects it.
+- Fields are out of alignment. In MATLAB, a hand edit of one reaction-length field without the others leaves a model that works and fails later, often far from the edit. `removeReactions`, `removeMets` and `removeGenes` change all fields that belong to the removed entries.
 - A field has mixed contents. In MATLAB, `model.subSystems` holds strings or cell arrays of strings, one kind per model. The whole field is converted.
 - `model.rev` disagrees with the bounds. RAVEN stores the reversibility explicitly, so it can contradict `lb` and `ub` after a manual edit, and different functions read different fields. Python cannot reach this state, because `reaction.reversibility` is computed from the bounds on every read.
 - Subsystems are lists. In Python, code that assumes a string in `reaction.subsystem` fails on a model imported from RAVEN. `subsystem_to_str` accepts both forms.

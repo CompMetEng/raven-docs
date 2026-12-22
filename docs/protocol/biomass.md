@@ -17,6 +17,11 @@ $$ \text{DNA} + \text{RNA} + \text{protein} + \text{lipids} + \text{carbohydrate
 ```matlab
 biomassRxns = modelRhto.rxns(endsWith(modelRhto.rxnNames, 'pseudoreaction'));
 model = addRxnsGenesMets(model, modelRhto, biomassRxns);
+% exchange of unused lipid backbones and chains, and maintenance (needed by scaleLipids)
+extraRxns = {'r_4062', 'r_4064', 'r_4046'};
+model = addRxnsGenesMets(model, modelRhto, extraRxns);
+model = setParam(model, 'ub', extraRxns, 1000);
+model = setParam(model, 'lb', extraRxns, 0);
 ```
 
 ## Updating the stoichiometric coefficients
@@ -46,7 +51,7 @@ A coefficient combines the measured total fraction of a macromolecule with the r
 For nucleotides, the frequency of each base is counted in the DNA FASTA file with `sed` and `grep`:
 
 ```bash
-sed 's/>.*$//' hpo.fna > hanpo_modified.fa
+sed 's/>.*$//' hanpo.fna > hanpo_modified.fa
 for i in {A,T,G,C}; do
     echo -n "$i "; grep -oi $i hanpo_modified.fa | wc -l;
 done

@@ -16,11 +16,15 @@ model = setParam(model, 'lb', 'r_1808', -10);    % allow glycerol uptake
 
 ## Preparing the template models
 
-Gaps are resolved with enzymatic and transport reactions. New exchange reactions are excluded because they could introduce other carbon sources. All exchange reactions are therefore removed from the copies of the templates that are the reaction source, and the full script also removes the biomass pseudoreactions, which the code below leaves out. Reactions that both templates share are also dropped, to reduce the MILP search space:
+Gaps are resolved with enzymatic and transport reactions. New exchange reactions are excluded because they could introduce other carbon sources. All exchange reactions are therefore removed from the copies of the templates that are the reaction source. The biomass pseudoreactions are removed as well, because they could bypass the *H. polymorpha* composition. Reactions that both templates share are also dropped, to reduce the MILP search space:
 
 ```matlab
 modelSce2  = removeReactions(modelSce,  getExchangeRxns(modelSce, 'both'), true, true, true);
 modelRhto2 = removeReactions(modelRhto, getExchangeRxns(modelRhto, 'both'), true, true, true);
+pseudoRxns = @(m) m.rxns(endsWith(m.rxnNames, 'pseudoreaction'));
+modelSce2  = removeReactions(modelSce2,  pseudoRxns(modelSce2),  true, true, true);
+modelRhto2 = removeReactions(modelRhto2, pseudoRxns(modelRhto2), true, true, true);
+modelSce2  = removeReactions(modelSce2, 'r_4264', true, true, true);   % succinate:NAD+ oxidoreductase
 rxns       = intersect(modelSce2.rxns, modelRhto2.rxns);
 modelRhto2 = removeReactions(modelRhto2, rxns);
 ```
@@ -31,7 +35,7 @@ modelRhto2 = removeReactions(modelRhto2, rxns);
 [~, ~, addedRxns, model] = fillGaps(model, {modelSce2, modelRhto2}, false, true);
 ```
 
-`allowNetProduction` set to `false` prevents additional exchange reactions, and `useModelConstraints` set to `true` ensures that the flux from glycerol to biomass is gap-filled. Verify that the model grows, then scale the lipids and restore the bounds of the carbon uptake:
+The third argument, `allowNetProduction`, is `false`, so no metabolite may accumulate, and each product must be consumed or exported. The fourth argument, `useModelConstraints`, is `true`, so the MILP searches for the fewest reactions that satisfy the bounds, here the forced biomass flux. Verify that the model grows, then scale the lipids and restore the bounds of the carbon uptake:
 
 ```matlab
 sol = solveLP(model, 1);

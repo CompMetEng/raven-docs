@@ -9,7 +9,7 @@ Flux variability gives the extremes that a reaction can reach. Sampling draws ma
 | `randomSampling` | `random_sampling` | sample the flux space |
 | `sampleACHR` | `random_sampling` (`method='achr'`) | hit-and-run Markov chain Monte Carlo (MCMC) |
 | `sampleCHRR` | `random_sampling` (`method='chrr'`) | hit-and-run with rounding, for thin polytopes |
-| `sampleCRHMC` | no equivalent | constrained Riemannian Hamiltonian Monte Carlo (CRHMC), for large and enzyme-constrained models; the default method of `randomSampling`, which runs ACHR with a warning if the compiled solver is not available |
+| `sampleCRHMC` | `sample_crhmc`, `random_sampling` (`method='crhmc'`) | constrained Riemannian Hamiltonian Monte Carlo (CRHMC), for large and enzyme-constrained models; the default method, which is replaced by ACHR with a warning if the compiled solver is not available |
 | no equivalent | `find_good_reactions` | reactions usable as random objectives |
 | `getAllowedBounds` | `flux_variability_analysis` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | the ranges that sampling fills in |
 
@@ -69,7 +69,7 @@ fprintf('%d reactions x %d samples\n', size(solutions, 1), size(solutions, 2));
 ```python
 from raven_toolbox.analysis import random_sampling
 
-result = random_sampling(model, 200, seed=1)
+result = random_sampling(model, 200, method="achr", seed=1)
 print(f"{result.samples.shape[0]} samples x {result.samples.shape[1]} reactions")
 print(f"method: {result.method}")
 ```
@@ -134,7 +134,7 @@ A sampled mean describes the shape of the feasible space and does not predict an
 
 ## Choosing a method
 
-RAVEN has a further method, `crhmc`, which is shown in [Sampling with CRHMC](#sampling-with-crhmc). It is the default method in MATLAB, and the default in Python is `achr`.
+The default method of both toolboxes is `crhmc`, which is shown in [Sampling with CRHMC](#sampling-with-crhmc). Without the compiled solver, both toolboxes give a warning and sample with `achr`. The examples in the other sections name `achr` or `chrr`, which need no compiled solver.
 
 The choice depends on the size of the model. The three methods were measured in MATLAB with 1 core per run, and [Comparing sampling methods](sampling-methods.md) has the numbers. A split R-hat below 1.01 means that independent runs agree.
 
@@ -144,9 +144,9 @@ The choice depends on the size of the model. The three methods were measured in 
 | Genome-scale and context-specific (4105 and 7261 reactions) | `crhmc` alone had a split R-hat below 1.01 | `crhmc` |
 | Enzyme-constrained (8010 reactions) | No method had a split R-hat below 1.01. It was 1.017 for `crhmc` and 10.2 for `achr`, and `chrr` did not finish its rounding | `crhmc`, with a longer run |
 
-In Python, `achr`, `chrr` and `random_objective` are available. On yeast-GEM, four `achr` chains of 300 samples did not agree for 50.7 % of the scored reactions (R-hat above 1.1, [Flux sampling convergence and settings](../parameter-tuning/studies/sampling-convergence-calibration.md)). Several runs with different seeds show whether a sample is reliable.
+On yeast-GEM, four `achr` chains of 300 samples did not agree for 50.7 % of the scored reactions (R-hat above 1.1, [Flux sampling convergence and settings](../parameter-tuning/studies/sampling-convergence-calibration.md)). Several runs with different seeds show whether a sample is reliable. In Python, `achr` also differs more between seeds than `chrr` on the example model. The mean ethanol flux of 1000 samples had a standard deviation of 0.04 over eight seeds with `achr` and of 0.01 with `chrr`.
 
-`achr` and `chrr` both draw the near-uniform interior distribution. `randomObjective` (Python `random_objective`) maximises a small random objective each time, so it returns vertices, while the samples of `achr` and `chrr` are interior points. FBA also gives vertices, so this method surveys alternative optima and does not describe the space.
+`achr`, `chrr` and `crhmc` draw the near-uniform interior distribution. `randomObjective` (Python `random_objective`) maximises a small random objective each time, so it returns vertices, while the samples of the other methods are interior points. FBA also gives vertices. The random objective replaces the objective of the model, so the vertices are optima of other objectives. Alternative optima of the model objective are sampled when the flux of that objective is first fixed at its optimum.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -182,14 +182,17 @@ chrr: 9 dimensions, MVE converged: False, 1 fixed
 
 The dimension is a property of the polytope. It is the number of degrees of freedom of the network after the implicitly determined reactions are eliminated. A model with 53 reactions has far fewer than 53, and the two toolboxes, which implement CHRR separately, both compute 9.
 
-`MVE converged: 0` (Python `MVE converged: False`) is a warning. MVE is the maximum-volume ellipsoid that is used for the rounding. The rounding stopped before it reached its tolerance. The last ellipsoid is a valid rounding and the samples are usable. On a polytope this elongated, mixing is slower than the defaults assume, and more thinning helps when the distribution is uneven.
+`MVE converged: 0` (Python `MVE converged: False`) is a warning that the rounding stopped before it reached its tolerance. MVE is the maximum-volume ellipsoid that is used for the rounding. On this small model, eight runs of 20000 samples gave the same warning and still agreed, with a split R-hat of 1.0001. On yeast-GEM the same warning came with a split R-hat of 3.57, and those samples were not usable ([Comparing sampling methods](sampling-methods.md)). After this warning, compare runs with different seeds or use `crhmc`.
 
 ## Sampling with CRHMC
 
-The method `crhmc` draws from the flux polytope with constrained Riemannian Hamiltonian Monte Carlo (CRHMC, [Kook et al. 2022](https://arxiv.org/abs/2202.01908)). The chain starts from an interior point of the polytope, so the method has no warmup points and no warmup LPs, and it needs neither rounding nor a nullspace basis. It is meant for large and enzyme-constrained models.
+The method `crhmc` draws from the flux polytope with constrained Riemannian Hamiltonian Monte Carlo (CRHMC, [Kook et al. 2022](https://arxiv.org/abs/2202.01908)). The chain starts from an interior point of the polytope, so the method has no warmup points, and it needs neither rounding nor a nullspace basis. It is meant for large and enzyme-constrained models.
 
-::::{matlab} raven-toolbox has no `crhmc` method yet, because the Python port is in progress. `random_sampling` takes `achr`, `chrr` and `random_objective`.
-On this model of 53 reactions the example shows the call only.
+On this model of 53 reactions the examples show the call only.
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
 
 <!-- run-examples: skip -->
 
@@ -211,19 +214,50 @@ FRDS2  sampled 1 to 998
 growth sampled 0.01 to 0.10, mean 0.05
 ```
 
-The documentation build does not run this block, because the compiled solver files are not available there. The output comes from a run with GLPK, RAVEN commit `23ce866` and the Linux x86_64 solver files, on 2026-12-19. `idx` is the index of `FRDS2` and `biomassOUT` from [Distribution and range](#distribution-and-range). The distribution agrees with the one of `achr` and `chrr` in that section. `randomSampling` returns `info` as its third output, after `goodRxns`. `sampleCRHMC(model, 200, 1)` is the same call and returns `info` as its second output.
+`idx` is the index of `FRDS2` and `biomassOUT` from [Distribution and range](#distribution-and-range). `randomSampling` returns `info` as its third output, after `goodRxns`. `sampleCRHMC(model, 200, 1)` is the same call and returns `info` as its second output.
+:::
+:::{tab-item} 🐍 Python
+:sync: python
 
-The dimension of 9 equals the one that `chrr` computes. `info.fixedRxns` lists the reactions that were fixed before sampling because their flux range is below `minFluxWidth` (default 1e-6), and no reaction is fixed here. The sampler stops when the effective sample size (ESS) of all chains together reaches the requested number, so that the returned columns are close to independent. This does not bring `info.rhatMax`, the largest split R-hat over the reactions, below 1.01, which is the level at which the chains agree. With the 200 samples above the four chains have 19 to 39 effective draws each and `rhatMax` is 1.0147. With 1000 samples it is 1.0056.
+<!-- run-examples: skip -->
+
+```python
+crhmc = random_sampling(model, 200, method="crhmc", seed=1)
+info = crhmc.info
+print(f"{crhmc.samples.shape[0]} samples x {crhmc.samples.shape[1]} reactions")
+print(f"crhmc: {info.dimension} dimensions, {len(info.fixed_rxns)} fixed, "
+      f"rhat_max {info.rhat_max:.4f}, "
+      f"stopped by: {', '.join(sorted(set(info.terminate_reason)))}")
+frds2 = crhmc.samples["FRDS2"]
+growth = crhmc.samples["biomassOUT"]
+print(f"FRDS2  sampled {frds2.min():.0f} to {frds2.max():.0f}")
+print(f"growth sampled {growth.min():.2f} to {growth.max():.2f}, "
+      f"mean {growth.mean():.2f}")
+```
+
+```text
+200 samples x 53 reactions
+crhmc: 9 dimensions, 0 fixed, rhat_max 1.0143, stopped by: samples
+FRDS2  sampled 2 to 996
+growth sampled 0.01 to 0.10, mean 0.05
+```
+
+`sample_crhmc(model, 200, seed=1)` is the same call. It returns the samples as an array of reactions by samples, and `info`.
+:::
+::::
+
+The documentation build does not run these blocks, because the samples depend on the compiled solver files and the processor. The MATLAB output comes from a run with GLPK, RAVEN commit `23ce866` and the Linux x86_64 solver files, on 2026-12-19. The Python output comes from a run with GLPK, the development version of raven-toolbox and the Linux x86_64 solver files, on 2026-12-22. The distribution agrees with the one of `achr` in [Distribution and range](#distribution-and-range).
+
+The dimension of 9 equals the one that `chrr` computes. `info.fixedRxns` (Python `info.fixed_rxns`) lists the reactions that were fixed before sampling because their flux range is below `minFluxWidth` (Python `min_flux_width=`, default 1e-6), and no reaction is listed here. The one fixed reaction of `chrr` is `ethIN`, whose bounds are both 0. `crhmc` does not list reactions with equal bounds. The sampler stops when the effective sample size (ESS) of all chains together reaches the requested number, so that the returned samples are close to independent. This does not bring `info.rhatMax` (Python `info.rhat_max`), the largest split R-hat over the reactions, below 1.01, which is the level at which the chains agree. In MATLAB, the four chains have 19 to 39 effective draws each with the 200 samples above. The value of `info.rhatMax` is 1.0147, and it is 1.0056 with 1000 samples. In Python, the chains have 16 to 30 effective draws each. The value of `info.rhat_max` is 1.0143, and it is 1.0031 with 1000 samples.
 
 What differs from `achr` and `chrr`:
 
-- Warmup. The flux ranges of all reactions come from a flux variability analysis (two LPs per reaction), unless `minFluxWidth` is 0 or `fluxBounds` is given. They decide which reactions are fixed.
-- Solver files. The compiled solver is not in the RAVEN repository. `downloadPolytopeSolver` fetches the files for the platform on the first call.
-- Run length. `thinning` and `nBurnin` are ignored with a warning, and the run ends when the ESS is reached. `maxTime` (default 3600 s) ends it earlier and returns the draws so far with a warning, and `info.terminateReason` gives the reason.
-- Seed. `seed` is returned in `info.seed`, and the same seed gives the same samples with the same solver files.
+- Warmup. The flux ranges of all reactions come from a flux variability analysis (two LPs per reaction), unless `minFluxWidth` (Python `min_flux_width=`) is 0 or `fluxBounds` (Python `flux_bounds=`) is given. They decide which reactions are fixed.
+- Solver files. The compiled solver is not included in RAVEN and raven-toolbox. The files for the platform are downloaded on the first call, in MATLAB by `downloadPolytopeSolver`.
+- Run length. `thinning` and `nBurnin` (Python `thinning` and `warmup`) are ignored with a warning, and the run ends when the ESS is reached. `maxTime` (Python `max_time`) ends it earlier, by default after 3600 s, and returns the draws so far with a warning. The field `info.terminateReason` (Python `info.terminate_reason`) gives the reason.
+- Seed. `seed` is returned in `info.seed`, and the same seed gives the same samples with the same solver files on the same processor.
 
-A reaction with a range below `minFluxWidth` is fixed only when no wider reaction gets a smaller range from it. One that is coupled to a wider reaction stays free and is listed in `info.thinFreeRxns`. When the problem with these reactions free is numerically unsamplable, `sampleCRHMC` repeats the run with them fixed and warns with the identifier `RAVEN:sampling`. The reactions coupled to the fixed ones can then lose range, so the draws are skewed, `info.fallback` is true and `info.fallbackReason` gives the reason. With `'fallback', false` the function stops with an error instead. The options and the fields of `info` are in the API reference of `sampleCRHMC`.
-::::
+A reaction with a range below `minFluxWidth` (Python `min_flux_width=`) is fixed only when no wider reaction gets a smaller range from it. One that is coupled to a wider reaction stays free and is listed in `info.thinFreeRxns` (Python `info.thin_free_rxns`). When the problem with these reactions free is numerically unsamplable, `sampleCRHMC` (Python `sample_crhmc`) repeats the run with them fixed and gives a warning (`RAVEN:sampling` in MATLAB, `SamplingWarning` in Python). The reactions coupled to the fixed ones can then lose range, so the draws are skewed. `info.fallback` is then true, and `info.fallbackReason` (Python `info.fallback_reason`) gives the reason. With `'fallback', false` (Python `fallback=False`) the function stops with an error instead. The options and the fields of `info` are in the API reference of `sampleCRHMC` (Python `sample_crhmc`).
 
 ## Sampling a constrained state
 
@@ -252,7 +286,7 @@ ethanol: free 0.77, growth >= 90% 0.04
 ```python
 floored = model.copy()
 floored.reactions.get_by_id("biomassOUT").lower_bound = 0.9 * model.slim_optimize()
-constrained = random_sampling(floored, 200, seed=1)
+constrained = random_sampling(floored, 200, method="achr", seed=1)
 print(f"ethanol: free {result.samples['ethOUT'].mean():.2f}, "
       f"growth >= 90% {constrained.samples['ethOUT'].mean():.2f}")
 ```
@@ -302,15 +336,15 @@ The result passed back as `goodRxns` (Python `good_reactions`) on a later call s
 :class: warning
 
 - No seed is set. The numbers change in every run. Set a seed and report it together with the solver, because the warmup points come from LPs and another solver gives another chain, as does a solve of the same model before the sampling with GLPK ([First sample](#first-sample)). The distribution is reported.
-- Thinning is too small. Consecutive MCMC steps are correlated, so every 100th step is recorded. This suffices for this model and falls short for a genome-scale model. On yeast-GEM, samples 100 steps apart have a correlation of 0.93, and independent chains disagree on most reactions ([Flux sampling convergence and settings](../parameter-tuning/studies/sampling-convergence-calibration.md)). Reported results need chains with different seeds that agree.
+- Thinning is too small. Consecutive MCMC steps are correlated, so every 100th step is recorded. This suffices for this model and falls short for a genome-scale model. On yeast-GEM, samples 100 steps apart have a mean correlation of 0.65 to 0.94, depending on the seed, and independent chains disagree on most reactions ([Flux sampling convergence and settings](../parameter-tuning/studies/sampling-convergence-calibration.md)). Reported results need chains with different seeds that agree.
 - A mean is read as a prediction. The mean of a sample describes the feasible space and the sampler. It is a feasible state located where most of the volume is, which puts the mean growth below half of the optimum in [Distribution and range](#distribution-and-range). With `randomObjective` (Python `random_objective`) the samples are vertices, and a reaction can average 5 while every sample has it at 0 or 10.
 - A model with a wide-open medium is sampled. With an unconstrained medium the space is enormous and the distribution says nothing, so constrain the model first.
 - In MATLAB, the sampler raises `RAVEN:sampling`. The flux polytope has an empty interior, the warmup points cannot be generated, or the cone is a single point. Open the medium or check the feasibility of the model first.
-- In MATLAB, the `crhmc` method raises `RAVEN:sampling` with a message about the compiled solver. The download of the solver files failed or no files exist for the platform. Set the environment variable `RAVEN_POLYTOPE_SOLVER_DIR` to a folder that holds the solver files, either the bundles under their asset names or the unpacked files in a subfolder named `serial` or `openmp`. A download that failed is not repeated in the same MATLAB session.
-- In MATLAB, the `crhmc` method warns with `RAVEN:sampling` that thin reactions were fixed. The fallback ran, and the draws are skewed for the reactions coupled to the fixed ones. `info.fallbackReason` gives the reason, and `'fallback', false` returns the error instead.
-- In MATLAB, `info.terminateReason` is `'maxTime'` or `info.rhatMax` is above 1.01. The ESS was not reached or the chains disagree. Raise `maxTime` or the number of samples, or combine runs with different seeds.
-- Loops are present. They inflate the sampled space, and every sample drawn inside a cycle is wasted ([Flux variability](fva.md)).
-- The runtime on a genome-scale model is long. `achr` starts with two LPs per reaction for its warmup points, `chrr` starts with an FVA and a rounding step, and `crhmc` starts with an FVA of the flux ranges. The sampling steps after that solve no LP. `randomObjective` (Python `random_objective`) solves one LP per sample. A few hundred samples show the shape, and tens of thousands are not needed for that.
+- In MATLAB, the `crhmc` method raises `RAVEN:sampling` with a message about the compiled solver. The download of the solver files failed or no files exist for the platform. Set the environment variable `RAVEN_POLYTOPE_SOLVER_DIR` to a folder that holds the solver files, either the bundles under their asset names or the unpacked files in a subfolder named `serial` or `openmp`. A download that failed is not repeated in the same MATLAB session. In Python, the error is `SamplingError`, and the environment variable is `RAVEN_PYTHON_POLYTOPESOLVER`.
+- The `crhmc` method warns that thin reactions were fixed, with `RAVEN:sampling` in MATLAB and `SamplingWarning` in Python. The fallback ran, and the draws are skewed for the reactions coupled to the fixed ones. `info.fallbackReason` (Python `info.fallback_reason`) gives the reason, and `'fallback', false` (Python `fallback=False`) returns the error instead.
+- `info.terminateReason` (Python `info.terminate_reason`) is `'maxTime'`, or `info.rhatMax` (Python `info.rhat_max`) is above 1.01. The ESS was not reached or the chains disagree. Raise `maxTime` (Python `max_time`) or the number of samples, or combine runs with different seeds.
+- Loops are present. The sampled fluxes of the reactions in a loop have no biological meaning. Leave these reactions out of the analysis or close the loop with bounds ([Flux variability](fva.md)).
+- The runtime on a genome-scale model is long. `achr` starts with two LPs per reaction for its warmup points, `chrr` starts with an FVA and a rounding step, and `crhmc` starts with an FVA of the flux ranges. The sampling steps after that solve no LP. `randomObjective` (Python `random_objective`) solves one LP per sample. The number of independent draws decides the precision, and `crhmc` stops when their estimated number reaches `nSamples` (Python `n_samples`). Consecutive samples of `achr` and `chrr` are correlated, so the number of recorded samples is higher than the number of independent draws.
 :::
 
 ## See also

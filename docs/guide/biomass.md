@@ -37,8 +37,8 @@ pseudoRxns = {'protein pseudoreaction', 'carbohydrate pseudoreaction', ...
               'RNA pseudoreaction', 'DNA pseudoreaction', ...
               'lipid backbone pseudoreaction', 'cofactor pseudoreaction', ...
               'ion pseudoreaction'};
-strategies = {'mw_minus_2h', 'mw_minus_2h', 'mw_minus_water', 'mw_minus_water', ...
-              'grams', 'mw_minus_2h', 'mw_minus_2h'};
+strategies = {'mw_minus_2h', 'mw', 'mw_minus_water', 'mw_minus_water', ...
+              'grams', 'mw', 'mw'};
 
 components = cell(1, numel(names));
 for i = 1:numel(names)
@@ -46,6 +46,10 @@ for i = 1:numel(names)
         'pseudoreaction_name', pseudoRxns{i}, ...
         'mass_strategy', strategies{i});
 end
+components{5}.metabolite_name = 'lipid backbone';
+components{5}.scale_with = struct( ...
+    'pseudoreaction_name', 'lipid chain pseudoreaction', ...
+    'metabolite_name', 'lipid chain');
 
 biomassConfig = struct('biomass_rxn', 'r_4041', ...
     'proton_met', 's_0794', 'components', {components});
@@ -60,19 +64,24 @@ fprintf('%d components configured\n', numel(biomassConfig.components));
 :sync: python
 
 ```python
-from raven_toolbox.biomass import BiomassComponent, BiomassConfig
+from raven_toolbox.biomass import BiomassComponent, BiomassConfig, LinkedPseudoreaction
 from raven_toolbox.io import read_yaml_model
 
 model = read_yaml_model("yeast-GEM.yml")
 
 strategies = {
     "protein": "mw_minus_2h",
-    "carbohydrate": "mw_minus_2h",
+    "carbohydrate": "mw",
     "RNA": "mw_minus_water",
     "DNA": "mw_minus_water",
     "lipid backbone": "grams",
-    "cofactor": "mw_minus_2h",
-    "ion": "mw_minus_2h",
+    "cofactor": "mw",
+    "ion": "mw",
+}
+linked = {
+    "lipid backbone": (
+        LinkedPseudoreaction("lipid chain pseudoreaction", "lipid chain"),
+    ),
 }
 
 config = BiomassConfig(
@@ -83,6 +92,7 @@ config = BiomassConfig(
             name=name,
             pseudoreaction_name=f"{name} pseudoreaction",
             mass_strategy=strategy,
+            scale_with=linked.get(name, ()),
         )
         for name, strategy in strategies.items()
     ),
@@ -100,10 +110,10 @@ The component `name` has different roles in the two toolboxes. In MATLAB, the fr
 
 `mass_strategy` defines how the substrates of a pseudoreaction become grams:
 
-- `mw` multiplies each coefficient by the molecular weight of the metabolite.
-- `mw_minus_2h` reduces the molecular weight of each substrate by two hydrogens (2.016 g/mol), the protons that a charged tRNA releases in the protein pseudoreaction. A protein therefore weighs less than the sum of its amino acids.
+- `mw` multiplies each coefficient by the molecular weight of the metabolite. It applies to carbohydrates, cofactors and ions. The polysaccharides of yeast-GEM have the formula of one residue, for example C6H10O5 for glucan, so no mass has to be subtracted.
+- `mw_minus_2h` reduces the molecular weight of each substrate by two hydrogens (2.016 g/mol). It applies to the protein pseudoreaction, whose substrates are charged tRNAs. The formula of a charged tRNA minus two hydrogens is the formula of the amino acid residue in the protein: C3H7NOR becomes C3H5NO for alanine, where `R` is the tRNA and has no mass.
 - `mw_minus_water` reduces it by one water (18.015 g/mol), the mass lost in each polymerisation step of RNA and DNA.
-- `grams` takes the coefficients as g/gDW already, the form of the lipid backbone.
+- `grams` takes the coefficients as g/gDW already, the form of the lipid backbone. In yeast-GEM this overestimates the mass of ergosterol, whose coefficient is in mmol/gDW, by 0.016 g/gDW.
 
 ## Composition of the biomass
 
@@ -121,13 +131,13 @@ end
 
 ```text
   protein          0.4648
-  carbohydrate     0.3787
+  carbohydrate     0.3831
   RNA              0.0541
   DNA              0.0033
   lipidBackbone    0.0873
-  cofactor         0.0048
-  ion              0.0024
-  total            0.9954
+  cofactor         0.0049
+  ion              0.0025
+  total            1.0000
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -143,20 +153,20 @@ for name, value in fractions.items():
 
 ```text
   protein          0.4648
-  carbohydrate     0.3787
+  carbohydrate     0.3831
   RNA              0.0541
   DNA              0.0033
   lipid backbone   0.0873
-  cofactor         0.0048
-  ion              0.0024
-  total            0.9954
+  cofactor         0.0049
+  ion              0.0025
+  total            1.0000
 ```
 :::
 ::::
 
-The total is the value to check. One unit of flux through the biomass pseudoreaction consumes one gram of cell, which gives the growth rate the unit `/h`, so the fractions sum to about 1 g/gDW. A total far from 1 points to a component that was edited without rebalancing or to a wrong mass strategy, and every growth rate of the model is off by the same factor. The unedited yeast-GEM total is 0.9954.
+The total is the value to check. One unit of flux through the biomass pseudoreaction consumes one gram of cell, which gives the growth rate the unit `/h`, so the fractions sum to about 1 g/gDW. A total far from 1 has two common causes: a component was edited without rebalancing, or a mass strategy is wrong. In the first case the predicted growth rates are wrong, by an amount that depends on the component. In the second case the model is unaffected and the calculated fractions are wrong. The unedited yeast-GEM total is 1.0000.
 
-The lipid chain pseudoreaction is not in the configuration. yeast-GEM represents lipids with a backbone and a chain, which are two views of the same mass, and counting both would double it. The step [lipid curation](../protocol/lipid-curation.md) of the protocol explains the representation.
+The lipid chain pseudoreaction is not in the configuration. The backbone pseudoreaction contains the mass of whole lipids, 0.0873 g/gDW. The acyl chains in the chain pseudoreaction, 0.0428 g/gDW, are part of that mass, and counting them again would make the total too large. The step [lipid curation](../protocol/lipid-curation.md) of the protocol explains the representation.
 
 ## Changing one component
 
@@ -175,7 +185,7 @@ fprintf('protein %.4f, carbohydrate %.4f, total %.4f\n', ...
 ```
 
 ```text
-protein 0.5000, carbohydrate 0.3481, total 1.0000
+protein 0.5000, carbohydrate 0.3479, total 1.0000
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -193,20 +203,22 @@ print(f"protein {after['protein']:.4f}, "
 ```
 
 ```text
-protein 0.5000, carbohydrate 0.3481, total 1.0000
+protein 0.5000, carbohydrate 0.3479, total 1.0000
 ```
 :::
 ::::
 
 In MATLAB, `scaleBiomassFraction` returns a new struct and leaves its input unchanged. In Python, `scale_biomass` edits the model in place and returns `None`, and the example copies the model first. The same split applies in [Combining and simplifying models](combining.md).
 
-`balanceOut` (Python `balance_out`) names the component that absorbs the change. That component is rescaled so that the components sum to `targetTotal` (Python `target_total`), 1 g/gDW, whatever the total was before; here 0.9954 becomes 1.0000. The proton rebalance of a rescaled pseudoreaction can leave the total slightly above the target. The balancing component must be large enough to absorb the difference. When it would have to become negative, the function raises an error, so the pseudoreaction does not turn around. Without `balanceOut` (Python `balance_out`), the component is rescaled alone, which is correct when another step restores the total.
+`balanceOut` (Python `balance_out`) names the component that absorbs the change. That component is rescaled so that the components sum to `targetTotal` (Python `target_total`), 1 g/gDW, whatever the total was before. The proton rebalance of a rescaled pseudoreaction can leave the total slightly above the target. The balancing component must be large enough to absorb the difference. When it would have to become negative, the function raises an error, so the pseudoreaction does not turn around. Without `balanceOut` (Python `balance_out`), the component is rescaled alone, which is correct when another step restores the total.
 
-`scaleBiomassPseudoreaction` (Python `rescale_pseudoreaction`) works on one pseudoreaction. It rebalances the protons afterwards with the `proton_met` of the configuration, so the charge of the reaction stays balanced when its coefficients change.
+The lipid backbone of a SLIME model such as yeast-GEM can only be rescaled together with the lipid chains. The component field `scale_with` names the chain pseudoreaction and the metabolite that it produces, and both pseudoreactions are then multiplied by the same factor. Without this field, a change of the lipid backbone alone gives a model that does not grow. In Python, rescale such a component without `balance_out` and restore the total with a second call of `scale_biomass`.
+
+`scaleBiomassPseudoreaction` (Python `rescale_pseudoreaction`) works on one pseudoreaction and on those that `scale_with` names. It rebalances the protons afterwards with the `proton_met` of the configuration, so the charge of the reaction stays balanced when its coefficients change.
 
 ## Maintenance: GAM and NGAM
 
-Two numbers set what keeping a cell alive costs in ATP. The growth-associated maintenance (GAM) is the ATP that is hydrolysed per gram of biomass formed, in mmol/gDW. It sits in the coefficients of ATP, ADP, water, phosphate and protons in the biomass pseudoreaction. The non-growth-associated maintenance (NGAM) is the ATP that is hydrolysed per hour and gram of biomass, in mmol/gDW/h, and it is the fixed flux of a maintenance reaction. Together they decide how much substrate a model needs for a given growth rate.
+Two numbers describe the ATP cost that the biosynthetic reactions of a model do not include. The growth-associated maintenance (GAM) is the ATP that is hydrolysed per gram of biomass formed, in mmol/gDW. It sits in the coefficients of ATP, ADP, water, phosphate and protons in the biomass pseudoreaction. The non-growth-associated maintenance (NGAM) is the ATP that is hydrolysed per hour and gram of biomass, in mmol/gDW/h, and it is the fixed flux of a maintenance reaction. Together they decide how much substrate a model needs for a given growth rate.
 
 `setGAM` (Python `set_gam`) sets GAM, and NGAM when the maintenance reaction is given. The metabolites are matched by name, because the same name is used in every compartment. `getGAM` (Python `get_gam`) returns the size of the ATP coefficient.
 
@@ -327,7 +339,7 @@ The data here are made by the model itself: the uptake of the model with GAM 40 
 
 ## SBO term annotation
 
-An SBO term states what a reaction or metabolite is: a transport reaction, an exchange reaction, or a metabolite as opposed to a pseudo-species. Solvers ignore SBO terms, and the software that reads a model afterwards uses them.
+An SBO term states what a reaction or metabolite is: a transport reaction, an exchange reaction, or a metabolite as opposed to a pseudo-species. Solvers ignore SBO terms, and other software uses them. In Python, cobrapy uses them to recognise exchange reactions. In a model without an extracellular compartment, such as smallYeast, `model.exchanges` and `model.medium` are empty after the terms are added.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -433,9 +445,8 @@ ubiquitin: 8564.7 g/mol
 :class: warning
 
 - The configuration does not match the model. Components are matched by the name of the pseudoreaction. A component whose pseudoreaction is missing contributes zero without an error, and a mistyped name appears as a total that is too small.
-- The mass strategy is wrong. `mw` where the convention is `mw_minus_2h` or `mw_minus_water` increases the mass of every polymer by the mass of the bonds, and the total is then not close to 1.
-- A component is rescaled without balancing. Setting the protein content to a measured value and leaving the rest unchanged alters the total and rescales every growth rate of the model.
-- A lipid is counted twice. A representation with a backbone and a chain states the same mass in two ways, and one of them is included.
+- The mass strategy is wrong. In yeast-GEM, `mw` for protein, RNA and DNA raises the total from 1.000 to 1.019, which is easy to overlook.
+- A component is rescaled without balancing. One unit of biomass flux then stands for more or less than one gram of cells, and the growth rate has the wrong scale.
 - The fitted GAM is at an end of the grid. In Python, `fit_maintenance` searches 25 to 70 mmol/gDW in steps of 1.25 by default. A best value at either end means that the value that fits the data is outside the grid, and the argument `gams` widens it.
 - SBO terms are used as a validation. They record what the model already implies. Downstream software uses them, and they do not check the model.
 :::

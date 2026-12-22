@@ -4,7 +4,7 @@ The RAVEN Toolbox runs in MATLAB and works independently. It does not require th
 
 ## Requirements
 
-RAVEN needs MATLAB and no additional MathWorks toolboxes. No minimum release is stated, and continuous integration tests R2024b. [Requirements](index.md#requirements) lists the requirements of both toolboxes.
+RAVEN needs MATLAB and no additional MathWorks toolboxes. Without the Statistics and Machine Learning Toolbox, `compareMultipleModels` skips its projection and the clustering of its heatmaps. Parallel runs need the Parallel Computing Toolbox. No minimum release is stated, and continuous integration tests R2024b. [Requirements](index.md#requirements) lists the requirements of both toolboxes.
 
 ---
 
@@ -29,7 +29,7 @@ This method works without git. It downloads the archive of the tag of the docume
 
 ### Git clone
 
-The commands clone the repository and check out the tag of the documented release. A plain `git clone` follows the `develop` branch, which can contain changes made after the pre-release documented on this site.
+The commands clone the repository and check out the tag of the documented release. A plain `git clone` checks out the `main` branch, which holds the latest release and can be newer than the release documented on this site.
 
 ```bash
 git clone --depth=1 https://github.com/CompMetEng/RAVEN.git
@@ -42,7 +42,7 @@ Afterwards, add the RAVEN folder to the MATLAB path and [verify](#verify).
 
 ### Full package
 
-The full package `RAVEN-<version>-full.zip` is attached to every release on the [RAVEN releases page](https://github.com/CompMetEng/RAVEN/releases). It holds the RAVEN code, the binaries for Linux, macOS (Apple silicon and Intel) and Windows, and, from the release after 3.0.0b3, the KEGG data. It suits offline and managed machines. With 3.0.0b3, a KEGG reconstruction downloads the KEGG data ([Differences in the release 3.0.0b3](index.md#differences-in-the-release-300b3)); otherwise nothing is downloaded after the extraction.
+The full package `RAVEN-<version>-full.zip` is attached to every release on the [RAVEN releases page](https://github.com/CompMetEng/RAVEN/releases). It holds the RAVEN code, the binaries for Linux, macOS (Apple silicon and Intel) and Windows, and, from the release after 3.0.0b3, the KEGG data. It suits offline and managed machines. With 3.0.0b3, a KEGG reconstruction downloads the KEGG data ([Differences in the release 3.0.0b3](index.md#differences-in-the-release-300b3)).
 
 1. Download `RAVEN-<version>-full.zip` and extract it to any location.
 2. In MATLAB, add the RAVEN folder to the path (`pathtool`) and [verify](#verify).
@@ -72,11 +72,12 @@ checkRaven
 
 The first run downloads the minimal set of binaries for the platform, tests them and tests model import and export. What to look for in the output:
 
-- Lines that end in `Pass` are good.
-- `Not installed` lines for BLAST+, DIAMOND and HMMER are normal when the output is as in the sample. These tools are only downloaded by `checkRaven(false, 'full')`.
+- The import and export lines under `Model import and export` must end in `Pass`.
+- The line `Set RAVEN solver` must name a solver. `Not installed` is normal for the other solvers, and `Fail` is normal for `cobra` when the COBRA Toolbox is not initialised. The release 3.0.0b3 prints `Fail` for every solver that is not installed.
+- `Not installed` lines for BLAST+, DIAMOND and HMMER are normal after a plain `checkRaven`. These tools are only downloaded by `checkRaven(false, 'full')`.
 - The last line, `*** checkRaven complete ***`, also appears when there are warnings, so read the lines above it.
 
-A successful run of the development version on Linux prints output of this form (the solver section depends on the solvers that are installed and stored, and is shortened):
+A successful run of the development version on Linux prints output of this form. The sample leaves out some lines, and the solver section depends on the solvers that are installed and stored. The release 3.0.0b3 has no section `Binaries` and checks BLAST+, DIAMOND and HMMER under `Essential binary executables`.
 
 ```text
 *** THE RAVEN TOOLBOX ***
@@ -129,7 +130,7 @@ Downloading polytopesampler-v1-linux-x86_64.zip... COMPLETE
 2. Download the asset for the platform from the [toolbox-assets releases](https://github.com/CompMetEng/toolbox-assets/releases) and extract it into `src/external/` of the RAVEN folder, in the folder of the item.
 3. Use the [full package](#full-package) of a release, which needs no download.
 
-MATLAB can report that it could not save the path, which is common on shared or managed installations without write access to the `pathdef.m` of MATLAB. `addRavenToUserPath` then writes a `startup.m` that adds RAVEN to the path on every MATLAB start and leaves the shared path file unchanged. `addRavenToUserPath('overwrite', false)` appends to an existing `startup.m`, which is replaced otherwise.
+MATLAB can report that it could not save the path, which is common on shared or managed installations without write access to the `pathdef.m` of MATLAB. In that case, add the line `addpath(genpath('<RAVEN folder>'))` to the file `startup.m` in the folder that the MATLAB command `userpath` prints. MATLAB runs this file at every start, and the shared path file stays unchanged. The function `addRavenToUserPath`, which is meant to write this file, does not work in the release 3.0.0b3 and in the development version.
 
 [If a check fails](index.md#if-a-check-fails) lists more cases.
 
@@ -140,7 +141,7 @@ MATLAB can report that it could not save the path, which is common on shared or 
 | Method | How to upgrade |
 |---|---|
 | Source archive | Close MATLAB, delete the old RAVEN folder, download and extract the new archive, and run `checkRaven` |
-| Git clone | The tag of the documented release does not move, so a checkout of it has nothing to pull. To follow the development branch, run `git checkout develop` and `git pull origin develop`; `develop` can contain unreleased changes. Run `checkRaven` afterwards |
+| Git clone | The tag of the documented release does not move, so a checkout of it has nothing to pull. To follow the development branch, make the clone with `git clone --branch develop https://github.com/CompMetEng/RAVEN.git` and run `git pull` in it; `develop` can contain unreleased changes. Run `checkRaven` afterwards |
 | Full package | Close MATLAB, delete the old RAVEN folder, extract the new package, and run `checkRaven` |
 | Add-Ons manager | In MATLAB, open Help, then Check for Updates, select Update for RAVEN and run `checkRaven` again |
 
@@ -150,8 +151,8 @@ MATLAB can report that it could not save the path, which is common on shared or 
 
 | Method | How to remove |
 |---|---|
-| Source archive, git clone and full package | In MATLAB, run `which removeRavenFromPath` to locate the installation and `removeRavenFromPath` to clear RAVEN from the MATLAB path, then delete the RAVEN folder from disk |
-| Add-Ons manager | Remove RAVEN from the list under Add-Ons, then Manage Add-Ons. A following call of `removeRavenFromPath` should report an unrecognised-function error, which confirms that RAVEN is off the path |
+| Source archive, git clone and full package | In MATLAB, run `which checkRaven` to locate the RAVEN folder, and `rmpath(genpath('<RAVEN folder>'))` and `savepath` to remove it from the MATLAB path. Then delete the folder from disk. The function `removeRavenFromPath` removes nothing on Linux |
+| Add-Ons manager | Remove RAVEN from the list under Add-Ons, then Manage Add-Ons. A following call of `checkRaven` should report an unrecognised-function error, which confirms that RAVEN is off the path |
 
 ---
 

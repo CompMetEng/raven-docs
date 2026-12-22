@@ -46,6 +46,9 @@ A few transport and exchange reactions complete the pathway: the exchange of met
 
 ```matlab
 model = addRxnsGenesMets(model, modelSce, {'r_4494', 'r_4391', 'r_1714', 'r_1980', 'r_2098'});
+% yeast-GEM only exports methanol, so make both methanol reactions reversible
+model = setParam(model, 'rev', {'r_4494', 'r_4391'}, 1);
+model = setParam(model, 'lb', {'r_4494', 'r_4391'}, -1000);
 model = addTransport(model, 'c', 'p', {'D-xylulose 5-phosphate' 'methanol' ...
     'glycerone' 'glyceraldehyde 3-phosphate'}, true, false, 't_');
 ```

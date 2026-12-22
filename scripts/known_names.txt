@@ -167,6 +167,7 @@ allowNetProduction
 allow_net_production          # connect_blocked_reactions argument
 useModelConstraints
 maxTime                        # predictLocalization argument
+max_time
 time_limit                     # predict_localization / run_init / run_ftinit argument
 solve_time_limit               # prep_init_model / find_task_essential_reactions argument
 flux_eps                       # fseof argument
@@ -535,8 +536,6 @@ slime_layer                  # key of the lipids section of a lipid config.yml
 chain_names                   # key of the lipid_conversion profile
 
 # -- names on the CRHMC sampling page ------------------------------------------
-sampleCRHMC                   # RAVEN function on the branch feat/crhmc-sampling; remove when RAVEN develop has it
-downloadPolytopeSolver        # RAVEN function on the branch feat/crhmc-sampling; remove when RAVEN develop has it
 minFluxWidth                  # sampleCRHMC argument
 fluxBounds                    # sampleCRHMC argument and info field
 rhatMax                       # field of the info output of sampleCRHMC
@@ -557,3 +556,9 @@ change_protein_biomass        # argument of simulate_conditions
 delete_dead_end               # argument of simplify_model
 delete_duplicates             # argument of simplify_model
 delete_zero_interval          # argument of simplify_model
+scale_with                    # field of BiomassComponent and of a component of the biomass configuration
+keep_gene_free                # get_model_from_homology argument
+sortReversible                # sortModel argument
+load_yaml_model               # cobra.io.load_yaml_model, named in yaml-format.md
+euk90_kegg116                 # suffix of the dataDir folder of RAVEN 2
+prok90_kegg116                # suffix of the dataDir folder of RAVEN 2
