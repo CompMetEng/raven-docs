@@ -240,6 +240,136 @@ HEX1 flux: 1000.00
 :::
 ::::
 
+## ATP yield of a pathway
+
+A pathway is complete when it runs in steady state with nothing else supplied, and its ATP yield is a number that can be compared with the literature. The example extends `empty.xml` to glycolysis and asks how much ATP the model makes from one unit of sucrose.
+
+The reaction `ATPM` hydrolyses ATP and measures the yield. ATP and ADP have no exchange reaction, so the pathway regenerates them, and the largest flux through `ATPM` equals the ATP that the pathway makes. `ATPM` is irreversible, because its reverse would supply ATP without a cost. The exchange reactions are written as equations with metabolites at one end only.
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+glycolysis = importModel('empty.xml');
+steps = {
+    'HEX1',        'glucose + ATP => glucose-6-phosphate + ADP'
+    'HEX2',        'fructose + ATP => fructose-6-phosphate + ADP'
+    'PGI',         'glucose-6-phosphate <=> fructose-6-phosphate'
+    'PFK',         'fructose-6-phosphate + ATP => fructose-1,6-bisphosphate + ADP'
+    'FBA',         'fructose-1,6-bisphosphate <=> DHAP + GAP'
+    'TPI',         'DHAP <=> GAP'
+    'GAPDH',       'GAP + phosphate + NAD+ <=> 1,3-bisphosphoglycerate + NADH'
+    'PGK',         '1,3-bisphosphoglycerate + ADP <=> 3-phosphoglycerate + ATP'
+    'ENO',         '3-phosphoglycerate <=> PEP + H2O'
+    'PYK',         'PEP + ADP => pyruvate + ATP'
+    'ATPM',        'ATP + H2O => ADP + phosphate'
+    'sucroseIN',   '=> sucrose'
+    'waterEX',     'H2O <=>'
+    'pyruvateOUT', 'pyruvate =>'};
+newRxns = struct('rxns', {steps(:, 1)}, 'equations', {steps(:, 2)});
+glycolysis = addRxns(glycolysis, newRxns, 'eqnType', 2, ...
+    'compartment', 'e', 'allowNewMets', true);
+
+glycolysis = setParam(glycolysis, 'ub', 'sucroseIN', 1);
+glycolysis = setParam(glycolysis, 'obj', 'ATPM', 1);
+sol = solveLP(glycolysis);
+fprintf('ATP yield: %.1f\n', abs(sol.f));
+```
+
+```text
+...
+ATP yield: 0.0
+```
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+glycolysis = read_sbml_model("empty.xml")
+steps = {
+    "HEX1": "glucose + ATP => glucose-6-phosphate + ADP",
+    "HEX2": "fructose + ATP => fructose-6-phosphate + ADP",
+    "PGI": "glucose-6-phosphate <=> fructose-6-phosphate",
+    "PFK": "fructose-6-phosphate + ATP => fructose-1,6-bisphosphate + ADP",
+    "FBA": "fructose-1,6-bisphosphate <=> DHAP + GAP",
+    "TPI": "DHAP <=> GAP",
+    "GAPDH": "GAP + phosphate + NAD+ <=> 1,3-bisphosphoglycerate + NADH",
+    "PGK": "1,3-bisphosphoglycerate + ADP <=> 3-phosphoglycerate + ATP",
+    "ENO": "3-phosphoglycerate <=> PEP + H2O",
+    "PYK": "PEP + ADP => pyruvate + ATP",
+    "ATPM": "ATP + H2O => ADP + phosphate",
+    "sucroseIN": "=> sucrose",
+    "waterEX": "H2O <=>",
+    "pyruvateOUT": "pyruvate =>",
+}
+new_rxns = [{"id": id_, "equation": eqn} for id_, eqn in steps.items()]
+add_reactions_from_equations(glycolysis, new_rxns, mets_by="name",
+                             compartment="e", allow_new_mets=True)
+
+glycolysis.reactions.sucroseIN.upper_bound = 1
+glycolysis.objective = "ATPM"
+print(f"ATP yield: {abs(glycolysis.slim_optimize()):.1f}")
+```
+
+```text
+ATP yield: 0.0
+```
+:::
+::::
+
+The yield is zero, although every step of glycolysis is present. `GAPDH` makes NADH from NAD⁺, and no reaction turns NADH into NAD⁺, so in steady state `GAPDH` and the whole pathway carry no flux. Yeast without oxygen regenerates NAD⁺ by making ethanol. Two reactions of that pathway and the export of its products complete the model.
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+steps = {
+    'PDC',        'pyruvate => acetaldehyde + CO2'
+    'ADH',        'acetaldehyde + NADH <=> ethanol + NAD+'
+    'co2OUT',     'CO2 =>'
+    'ethanolOUT', 'ethanol =>'};
+newRxns = struct('rxns', {steps(:, 1)}, 'equations', {steps(:, 2)});
+glycolysis = addRxns(glycolysis, newRxns, 'eqnType', 2, ...
+    'compartment', 'e', 'allowNewMets', true);
+sol = solveLP(glycolysis);
+fprintf('ATP yield: %.1f\n', sol.f);
+fprintf('ethanol: %.1f\n', sol.x(getIndexes(glycolysis, 'ethanolOUT', 'rxns')));
+```
+
+```text
+ATP yield: 4.0
+ethanol: 4.0
+```
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+steps = {
+    "PDC": "pyruvate => acetaldehyde + CO2",
+    "ADH": "acetaldehyde + NADH <=> ethanol + NAD+",
+    "co2OUT": "CO2 =>",
+    "ethanolOUT": "ethanol =>",
+}
+new_rxns = [{"id": id_, "equation": eqn} for id_, eqn in steps.items()]
+add_reactions_from_equations(glycolysis, new_rxns, mets_by="name",
+                             compartment="e", allow_new_mets=True)
+solution = glycolysis.optimize()
+print(f"ATP yield: {solution.objective_value:.1f}")
+print(f"ethanol: {solution.fluxes['ethanolOUT']:.1f}")
+```
+
+```text
+ATP yield: 4.0
+ethanol: 4.0
+```
+:::
+::::
+
+One sucrose gives two hexoses, and each hexose gives two ATP and two ethanol, which is the known yield of fermentation. A higher yield points to a reaction that makes ATP or NAD⁺ without a cost, and [Errors hidden by cofactors](quality-control.md#errors-hidden-by-cofactors) shows how such a reaction is found.
+
 :::{admonition} Troubleshooting
 :class: warning
 

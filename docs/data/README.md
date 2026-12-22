@@ -13,6 +13,7 @@ The pages of the [user guide](../guide/index.md) load these files with a short p
 | [`anaerobic.yml`](anaerobic.yml) | 2 kB | transcribed from `anaerobicModel.m` of yeast-GEM | [Growth media and conditions](../guide/media.md) and [Comparing a model with measured conditions](../guide/experiments.md): a condition file, yeast-GEM under anaerobic conditions |
 | [`fluxData.tsv`](fluxData.tsv) | 0.3 kB | written for this guide; the values are not measurements | [Comparing a model with measured conditions](../guide/experiments.md) |
 | [`zeroFlux.tsv`](zeroFlux.tsv) | 0.02 kB | written for this guide | [Comparing a model with measured conditions](../guide/experiments.md) |
+| [`expression.txt`](expression.txt) | 126 kB | `RAVEN/tutorials/data/omics/expression.txt` | [Engineering targets](../guide/engineering.md): p-values of yeast genes from a microarray experiment. The file does not name the experiment |
 | [`tasks.txt`](tasks.txt) | 0.3 kB | written for this guide | [Metabolic tasks](../guide/tasks.md) and [Gap-filling](../guide/gap-filling.md): a task list for `smallYeast.yml` |
 | [`curation-mets.tsv`](curation-mets.tsv) | 0.3 kB | written for this guide | [Table-driven curation](../guide/curation.md): a metabolite curation table |
 | [`curation-genes.tsv`](curation-genes.tsv), [`curation-rxns.tsv`](curation-rxns.tsv), [`curation-rxns-coeffs.tsv`](curation-rxns-coeffs.tsv) | 0.3 kB together | written for this guide | [Table-driven curation](../guide/curation.md): the tables that add a gene and a reaction |

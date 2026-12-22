@@ -234,7 +234,6 @@ removeBlockedRxns               # removeGenes argument (MATLAB)
 # -- variables and identifiers used in worked examples ----------------------
 modelKO                       # guide/fba.md, the copied model in 4.4
 ethOUT                        # smallYeast.yml reaction id, the ethanol exchange
-iAL1006                       # model name in legacy tutorial 1
 modelA                        # a stand-in model name in prose
 modelB
 bmOUT
