@@ -549,3 +549,10 @@ fixedWidthTol                 # argument of sampleCHRR
 mveConverged                  # field of the info output of sampleCHRR
 solverThreshold               # sampleCRHMC argument
 ipmDistanceTol                # presolve option of the PolytopeSampler code
+makeAnaerobic                 # argument of simulateConditions
+make_anaerobic                # argument of simulate_conditions
+changeProteinBiomass          # argument of simulateConditions
+change_protein_biomass        # argument of simulate_conditions
+delete_dead_end               # argument of simplify_model
+delete_duplicates             # argument of simplify_model
+delete_zero_interval          # argument of simplify_model
