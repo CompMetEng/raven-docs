@@ -36,7 +36,7 @@ RAVEN uses `camelCase` and raven-toolbox uses `snake_case`. The generated mappin
 
 The function `add_reactions_from_equations` takes a sequence of mappings with the keys `id`, `equation`, `name`, `bounds`, `gene_reaction_rule` and `subsystem`. This corresponds to the `equations` form of the `rxnsToAdd` struct of `addRxns`. The form of `addRxns` with `mets` and `stoichCoeffs` has no counterpart, and the metadata fields of the struct, such as `eccodes`, `rxnMiriams` and `rxnNotes`, are not keys of the mapping.
 
-The page [MATLAB vs Python](matlab-vs-python.md) is generated at build time from the sources of both implementations. It has 133 rows for 131 documented RAVEN functions (`parseGrRule` and `setExchangeBounds` have two rows each): 57 matched automatically by name, 47 from a curated list and 29 covered by cobrapy. A further 42 RAVEN functions are listed as deliberately not ported and have no counterpart, so the page accounts for 173 RAVEN functions.
+The page [MATLAB vs Python](matlab-vs-python.md) is generated at build time from the sources of both implementations. It lists the pairs that match by name, the pairs from a curated list and the functions that cobrapy covers, with the number of each kind, and states where the functions of a pair return different results. A second table lists the RAVEN functions that are deliberately not ported, with the reason.
 
 ## Form of results
 

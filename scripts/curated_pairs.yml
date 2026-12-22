@@ -11,10 +11,11 @@
 # is not defined in the package, fails the build -- so this file cannot rot
 # quietly the way the old hand-written tables did.
 #
-# Three kinds of entry:
+# Four kinds of entry:
 #   aliases    -- a genuine counterpart under a different name
 #   cobrapy    -- no raven-toolbox function because cobrapy already covers it
 #   not_ported -- deliberately absent from Python, with the reason
+#   notes      -- how the result of a paired function differs, shown in its row
 
 aliases:
   # Manipulation
@@ -29,8 +30,6 @@ aliases:
   findDuplicateRxns: find_duplicate_reactions
   removeBadRxns: remove_bad_reactions
   removeMets: remove_metabolites
-  simplifyModel: remove_dead_end_reactions
-  sortModel: sort_identifiers
 
   # Curation, annotation, validation
   assignSBOterms: add_sbo_terms
@@ -121,6 +120,18 @@ cobrapy:
   getGenesFromGrRules: cobra.core.gene.GPR
   getAllRxnsFromGenes: cobra.Gene.reactions
   haveFlux: cobra.flux_analysis.find_blocked_reactions
+
+notes:
+  getEssentialRxns: >-
+    `getEssentialRxns` tests the model itself, without a requirement to grow, and
+    `find_task_essential_reactions` tests each task of a task list.
+    `single_reaction_deletion` of cobrapy tests growth.
+  haveFlux: >-
+    `haveFlux` marks the reactions that can carry flux, and `find_blocked_reactions`
+    returns the reactions that cannot.
+  standardizeGrRules: >-
+    `standardizeGrRules` writes the rules of a model with the same brackets and
+    operators and does not convert them to disjunctive normal form.
 
 not_ported:
   getINITModel: >-
