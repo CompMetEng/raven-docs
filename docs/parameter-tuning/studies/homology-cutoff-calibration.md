@@ -75,7 +75,7 @@ Seven eukaryotes with a BiGG model were rebuilt from each other: human, mouse, C
 
 The setting for distant bacteria was compared with the default under a rule that was written before the calculation: a gain over the lineages with an interval above 0, and no lineage that loses more than 0.02. The setting lost 0.049 for *T. cruzi*, 0.023 for *S. cerevisiae* and 0.007 for *P. falciparum*, and gained 0.021 for the mammals and 0.017 for the diatom. The other two settings were not part of the rule.
 
-With each setting, a draft from another lineage holds few of the reactions: 2 to 13 % of the curated model with the default. [Sources of a draft model](draft-sources.md) compares templates with KEGG.
+A draft from another lineage holds few of the reactions of the curated model: 2 to 13 % with the default (7 % on average), and 11 % on average with 3, 25, 50, 1e-10. [Sources of a draft model](draft-sources.md) compares templates with KEGG.
 
 For the six pairs between mammals (85 to 91 % identity), the settings gave equal scores. The models of mouse and hamster were made from models of human metabolism, so these pairs do not test the transfer of reactions.
 
