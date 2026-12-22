@@ -164,6 +164,42 @@ growth 0.1222 /h
 :::
 ::::
 
+## Tolerance
+
+The feasibility tolerance is the error that the solver accepts in each mass balance. RAVEN sets 1e-8 and raven-toolbox 1e-9. The default of cobrapy is 1e-7. At that value the accepted error can cover the demand for a trace component of the biomass, so the deletion of an essential gene can appear to grow. At 1e-8 and 1e-9, Gurobi and HiGHS gave the same gene deletions in five models ([Solver tolerance](../parameter-tuning/studies/solver-tolerance.md)).
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+sol = solveLP(model, 'params', struct('FeasibilityTol', 1e-9));
+fprintf('growth %.4f /h\n', sol.f);
+```
+
+```text
+growth 0.1222 /h
+```
+
+The option applies to this call only. RAVEN translates the name for each solver. The default is 1e-8 because GLPK stops with an error on yeast-GEM at 1e-9.
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+print("new models:", Configuration().tolerance)
+print("this model:", model.tolerance)
+```
+
+```text
+new models: 1e-09
+this model: 1e-09
+```
+
+The import of `raven_toolbox` changes the default of cobrapy to 1e-9, unless the script has set another value than 1e-7 before. A model that was read before the import keeps its tolerance, so import `raven_toolbox` first or set `model.tolerance = 1e-9`. A value that is set in `Configuration().tolerance` after the import applies to the models that cobrapy creates or reads afterwards. `read_yaml_model` and `read_matlab_model` of raven-toolbox give every model 1e-9.
+:::
+::::
+
 ## Failed solves
 
 An infeasible problem is the usual result of a bad edit, and the toolboxes report it differently. RAVEN sets `sol.stat` to `-1` and returns an empty flux vector. In Python with HiGHS and GLPK, `Model.optimize` returns a solution with the status `infeasible`, and `slim_optimize` returns `nan`. In Python with Gurobi, `Model.optimize` can raise an error, and `optimize_model` of raven-toolbox returns a solution with the status and `NaN` values instead.
