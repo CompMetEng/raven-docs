@@ -45,6 +45,8 @@ A pipeline that depends on the RAVEN 2 Excel curation template has two options. 
 | Aspect | RAVEN 2 | RAVEN 3 |
 |---|---|---|
 | Quoting | Every string has double quotes (default `preserveQuotes` true) | A string has double quotes where YAML needs them (reserved words, numbers, leading indicators, `: `). Other strings are bare |
+| Whole numbers | Without a decimal (`1000`) | With a decimal (`1000.0`) |
+| Metadata | `- metaData:`, with the date of the export | `- metaData: !!omap`, with the date of the model when it has one |
 | Indentation | List entries `    - !!omap` (four spaces), keys indented by six spaces | List entries `  - !!omap` (two spaces), keys indented by four spaces |
 | Reaction EC codes | Top-level field `eccodes` | Under `annotation: ec-code`. The top-level key is not written |
 | Metabolite SMILES | Top-level field | Under `annotation` as `smiles` |
@@ -76,13 +78,13 @@ The function `conversion/ravenCobraWrapper.m` keeps its signature, `newModel = r
 | Functions that build the database | `getGenesFromKEGG`, `getMetsFromKEGG` and `getRxnsFromKEGG` | `buildGlobalKEGGModel`, `buildGlobalGPR` and `readKEGGTable` |
 | Argument `keggPath` of `getModelFromKEGG` | Optional, default `external/kegg` | Removed |
 | Ortholog HMM library | One `.hmm` file per KEGG Orthology (KO) entry and one `hmmsearch` call per KO, through the Windows Subsystem for Linux (WSL) on Windows | One concatenated library per domain (`kegg120_eukaryotes.hmm` and `kegg120_prokaryotes.hmm`), one `hmmsearch` call against the whole proteome, and no WSL |
-| `dataDir` | Any local folder | For the homology method, which takes a FASTA file, the folder name must end in `kegg120_eukaryotes` or `kegg120_prokaryotes`. The annotation method ignores `dataDir` |
+| `dataDir` | A folder whose name ends in `euk90_kegg116` or `prok90_kegg116`, which RAVEN 2 downloaded when it was absent, or a folder with own KEGG or HMM files | For the homology method, which takes a FASTA file, the folder name must end in `kegg120_eukaryotes` or `kegg120_prokaryotes`. The annotation method ignores `dataDir` |
 | `nSequences`, `seqIdentity` (CD-HIT clustering controls) | Configurable | Removed; there is no local clustering step |
 | Default of `cutOff` | `10^-50` | `10^-30` |
 | Default of `minScoreRatioG` | `0.8` | `0.9` |
 | Calling convention | Positional | Positional or name-value (`parseRAVENargs`). A call with more positional arguments than the function defines raises `parseRAVENargs:tooManyArgs` |
 
-The first call of `getModelFromKEGG` downloads the data, builds the global KEGG model and saves it as `src/reconstruction/kegg/keggModel.mat`. The source header states that the first build needs a few hundred MB of disk, and the size of the cached file was not checked. The function `getKEGGModelForOrganism` loads the global model, the KO model and the five flag vectors from the same file. The external binaries and the KEGG data come from pinned `toolbox-assets` tags and are not bundled (see [Toolbox dependencies and installation](#toolbox-deps)).
+The first call of `getModelFromKEGG` downloads the data, builds the global KEGG model and saves it as `src/reconstruction/kegg/keggModel.mat`. The source header states that the first build needs a few hundred MB of disk, and the size of the cached file was not checked. The external binaries and the KEGG data come from pinned `toolbox-assets` tags and are not bundled (see [Toolbox dependencies and installation](#toolbox-deps)).
 
 The three functions take their optional arguments through `varargin`, in the RAVEN 2 order without the removed arguments. A position counts all arguments of the call, required ones included. Positional calls written for RAVEN 2 (checked against 2.11.3) change as follows.
 
@@ -114,7 +116,7 @@ The content of the KEGG artefacts, a gene-free reference model plus KO, reaction
 (gpr-parsing)=
 ## Parsing of gene-reaction rules
 
-RAVEN 3 parses gene-reaction rules into a tree. Five functions use the parser: `removeGenes`, `expandModel`, `findPotentialErrors`, `diffModels` and `curateModelFromTables`. The parser is not applied to a loaded model, so a rule keeps its text unless one of these functions changes it.
+RAVEN 3 parses gene-reaction rules into a tree. Five functions use the parser: `removeGenes`, `expandModel`, `findPotentialErrors`, `diffModels` and `curateModelFromTables`. `importModel` standardises the rules in text form and does not rebuild them from the tree. A rule that is not in disjunctive normal form keeps its text, apart from the case of its operators and extra spaces.
 
 | Function | RAVEN 2 parsing | RAVEN 3 parsing |
 |---|---|---|

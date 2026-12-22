@@ -2,7 +2,7 @@
 
 ## Citation of the toolboxes
 
-Work that uses RAVEN or raven-toolbox cites the RAVEN 2.0 paper below. The paper describes RAVEN 2; no paper describes RAVEN 3 or raven-toolbox. The text names the toolbox that ran the analysis and its version: `checkRaven` prints the version of RAVEN, and `raven_toolbox.__version__` the version of the Python package. The releases of RAVEN are archived on Zenodo ([10.5281/zenodo.3689518](https://doi.org/10.5281/zenodo.3689518)), which allows citing the version used. Work that uses ftINIT also cites the ftINIT paper.
+Work that uses RAVEN or raven-toolbox cites the RAVEN 2.0 paper below. The paper describes RAVEN 2; no paper describes RAVEN 3 or raven-toolbox. The text names the toolbox that ran the analysis and its version: `checkRaven` prints the version of RAVEN, and `raven_toolbox.__version__` the version of the Python package. The releases of RAVEN 2 are archived on Zenodo ([10.5281/zenodo.3689518](https://doi.org/10.5281/zenodo.3689518)). RAVEN 3 has no Zenodo record, so cite its version number and the address of its [GitHub release](https://github.com/CompMetEng/RAVEN/releases). Work that uses ftINIT also cites the ftINIT paper.
 
 RAVEN and raven-toolbox are released under the GPLv3 licence.
 
@@ -78,7 +78,7 @@ The GBM_1p1 model of [Comparing sampling methods](guide/sampling-methods.md) was
 
 ### Constrained Riemannian Hamiltonian Monte Carlo
 
-`sampleCRHMC` (MATLAB) implements the method of the first paper with the package PolytopeSamplerMatlab, which is licensed under GPL-3.0. The split R-hat of its diagnostics follows Gelman et al. The third paper describes the barrier Hamiltonian Monte Carlo method, which adds a backward involution check to the step of CRHMC.
+`sampleCRHMC` (Python `sample_crhmc`) implements the method of the first paper. In MATLAB, it runs the package PolytopeSamplerMatlab, which is licensed under GPL-3.0. In Python, it runs a port of that package. The split R-hat of its diagnostics follows Gelman et al. The third paper describes the barrier Hamiltonian Monte Carlo method, which adds a backward involution check to the step of CRHMC.
 
 > Kook Y, Lee YT, Shen R, Vempala S (2022). **Sampling with Riemannian
 > Hamiltonian Monte Carlo in a constrained space.** *Advances in Neural
