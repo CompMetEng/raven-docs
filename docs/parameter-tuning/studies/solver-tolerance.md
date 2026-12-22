@@ -17,7 +17,7 @@ The wrong calls concern three genes in yeast-GEM and ecYeastGEM and trace compon
 
 ## Setting in Python
 
-The import of `raven_toolbox` sets the tolerance of the models that are created or read afterwards. A model that was read before keeps its tolerance. A value in `cobra.Configuration()` that differs from 1e-7 is kept, and a value that is set after the import applies to the models that are read afterwards. The tolerance of a single model is changed with:
+The import of `raven_toolbox` sets the tolerance of the models that are created or read afterwards. A model that was read before keeps its tolerance. A value in `cobra.Configuration()` that differs from 1e-7 is kept, and a value that is set after the import applies to new models and to the models that `cobra.io.read_sbml_model` reads afterwards. `read_yaml_model` and `read_matlab_model` of raven-toolbox set 1e-9 on every model they read, whatever the value in `cobra.Configuration()`. The tolerance of a single model is changed with:
 
 ```python
 model.tolerance = 1e-9
