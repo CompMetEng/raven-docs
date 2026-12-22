@@ -100,11 +100,11 @@ exchange rxns:   0
 objective:       none
 ```
 
-The draft has one compartment. KEGG describes reactions, so every metabolite is in one undifferentiated space. A KEGG draft cannot distinguish mitochondrial and cytosolic reactions until it is localised. [Combining and simplifying models](combining.md) covers the reverse operation and what it discards.
+The draft has one compartment. KEGG describes reactions, so every metabolite is in one undifferentiated space. A KEGG draft cannot distinguish mitochondrial and cytosolic reactions until it is localised. `predictLocalization` and `assignCompartments` (Python `predict_localization` and `assign_compartments`) assign the reactions to compartments from localisation scores. The scores need a map of compartment names that suits their source ([Compartment labels of localisation scores](../parameter-tuning/studies/localization-scores.md)). [Combining and simplifying models](combining.md) covers the reverse operation and what it discards.
 
 The genes of a reaction are joined with `or` in every rule. KEGG does not state which genes form a complex, so the subunits of a complex appear as isozymes. Correct these rules before predicting gene deletions.
 
-The flags determine how inclusive the draft is. `keepIncomplete` (Python `keep_incomplete`) keeps reactions that KEGG labels incomplete, erroneous or unclear. `keepUndefinedStoich` (Python `keep_undefined_stoich`) keeps reactions with `n` or `x` in the stoichiometry, which cannot be balanced as written.
+The flags determine how inclusive the draft is. `keepIncomplete` (Python `keep_incomplete`) keeps reactions that KEGG labels incomplete, erroneous or unclear. Of these reactions, 64 % are not balanced ([KEGG HMM cut-off calibration](../parameter-tuning/studies/kegg-hmm-cutoff-calibration.md#labels-of-kegg-reactions)), so the flag is turned off before flux calculations. `keepUndefinedStoich` (Python `keep_undefined_stoich`) keeps reactions with `n` or `x` in the stoichiometry, which cannot be balanced as written.
 
 :::{python} In MATLAB, the options `'keepIncomplete', false` and `'keepUndefinedStoich', false` of `getKEGGModelForOrganism` turn them off.
 With both turned off:
