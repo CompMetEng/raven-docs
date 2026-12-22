@@ -93,15 +93,13 @@ enforced flux from 0.180 to 1.800
 
 `fseof` returns the whole scan in addition to its conclusion. `scan` is the matrix of fluxes by reaction and enforced flux level, `enforced` holds the levels, and `targets` is the classified table per reaction, sorted by score. `gene_targets` aggregates the result to genes, which is the usual form of a strain-design list.
 
-`flux_eps` is the tolerance for the check against the theoretical maximum flux. On iJO1366 with the target `EX_succ_e`, the counts are the same at `1e-8`, `1e-7` and `1e-6` ([Benchmarks of `fseof`, `remove_genes` and other defaults](../parameter-tuning/benchmarks.md)). `min_target` sets the lower end of the enforced range, by default one step (the top of the scan divided by `n_steps`). Passing the flux of the target reaction at the growth optimum as `min_target` starts the scan at the level that the cell already has.
+`min_target` sets the lower end of the enforced range, by default one step (the top of the scan divided by `n_steps`). Passing the flux of the target reaction at the growth optimum as `min_target` starts the scan at the level that the cell already has.
 :::
 ::::
 
-The example has 14 amplification targets in both languages. In Python, the 40 rows of the table also contain the reactions whose flux falls.
+The scan runs for `iterations` (Python `n_steps`) steps, ten by default. The top of the scan is `coefficient` (Python `max_fraction`) times the theoretical maximum product flux, `0.9` by default. The enforced flux is a lower bound on the target reaction by default.
 
-The scan runs for `iterations` (Python `n_steps`) steps, ten by default. The top of the scan is `coefficient` (Python `max_fraction`) times the theoretical maximum product flux, `0.9` by default. The theoretical maximum is the target flux in the pFBA solution that maximises the target. The enforced flux is a lower bound on the target reaction by default.
-
-`corrThreshold` (Python `correlation_threshold`) determines what counts as a target. A reaction is kept when the absolute Pearson correlation between its flux and the enforced product flux is at least this value, `0.9` by default. Alternative optima make individual fluxes change erratically between steps, and the threshold removes the reactions whose flux is not close to linear in the enforced flux. It does not remove a flux that is constant apart from the solver tolerance. In the example, `glcIN` and `HXK` are listed as amplification targets with a slope of 0.000. Rank the targets by slope or score, and ignore those with a slope close to zero. Two further thresholds are fixed: `1e-10` for a track above zero and `1e-8` for a final flux of zero.
+`corrThreshold` (Python `correlation_threshold`) determines what counts as a target. A reaction is kept when the absolute Pearson correlation between its flux and the enforced product flux is at least this value, `0.9` by default. Alternative optima make individual fluxes change erratically between steps, and the threshold removes the reactions whose flux is not close to linear in the enforced flux. It does not remove a flux that is constant apart from the solver tolerance. In the example, `glcIN` and `HXK` are listed as amplification targets with a slope of 0.000. Rank the targets by slope or score, and ignore those with a slope close to zero.
 
 ## Reading the scan
 
@@ -227,11 +225,7 @@ metabolite                                   name  z_score  p_value  n_genes   m
 :::
 ::::
 
-`geneFoldChanges` (Python `gene_fold_changes`) adds two results next to the full test, one for the up-regulated genes and one for the down-regulated genes. A metabolite of interest in a single direction can then be told apart from a metabolite that responds in either direction.
-
-Genes that the model does not have and missing (NaN) p-values are dropped. A p-value outside `[0, 1]` raises an error, because one invalid value would turn the whole result into `NaN`.
-
-Both toolboxes compute the background correction in closed form and report the same z-scores and one-sided p-values, sorted by z-score. RAVEN returns them as parallel arrays in a struct, and raven-toolbox returns one table per gene set.
+`geneFoldChanges` (Python `gene_fold_changes`) takes log fold changes, and a value of 0 or more counts as up-regulated. It adds two results next to the full test, one for the up-regulated and one for the down-regulated genes. Genes that the model does not have and missing (NaN) p-values are dropped. A p-value outside `[0, 1]` raises an error, because one invalid value would turn the whole result into `NaN`.
 
 :::{admonition} Troubleshooting
 :class: warning

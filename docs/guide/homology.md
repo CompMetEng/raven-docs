@@ -102,11 +102,11 @@ The two directions return different counts because they answer different questio
 
 The result has a different shape in the two toolboxes. RAVEN returns a struct array with one entry per direction. Each entry has `fromId`, `toId`, `fromGenes`, `toGenes` and per-hit vectors `evalue`, `aligLen` and `identity`. raven-toolbox returns one `pandas` DataFrame with the columns `from_id` and `to_id`, which holds both directions and can be filtered with DataFrame operations before it is passed on.
 
-Both call the same BLAST+ executables with the same parameters, so the hit counts agree. Neither toolbox includes the executables. RAVEN downloads them for the platform on first use and caches them. raven-toolbox uses `RAVEN_PYTHON_BLASTP` if it is set, then a `blastp` on the `PATH`, and downloads when neither exists. A first reconstruction that downloads needs network access.
+Both call the same BLAST+ executables with the same parameters, so the hit counts agree. [Download data and binaries](../installation/data-and-binaries.md) describes where the executables come from.
 
-In Python, `run_blast`, `run_diamond` and `run_supporth` use every CPU that the process can run on when `threads` is not given. In MATLAB, `getBlast`, `getDiamond` and `runSuppOrth` use the cores that are assigned to MATLAB (`feature('numcores')`), and `runSuppOrth` is the sole function with a `threads` option.
+In Python, `run_blast` and `run_diamond` use every CPU that the process can run on unless `threads` is given. In MATLAB, `getBlast` and `getDiamond` use the cores assigned to MATLAB (`feature('numcores')`), and only `runSuppOrth` has a `threads` option.
 
-`getDiamond` (Python `run_diamond`) is the alternative that searches with DIAMOND. With `--more-sensitive`, the setting of both toolboxes, DIAMOND was 11.7 and 14.3 times faster than BLASTP on two complete proteome pairs (12 s against 140 s, and 14 s against 200 s, in [Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md)). DIAMOND returned fewer hits: 32,192 against 54,513 for *K. lactis* against *S. cerevisiae*. After the filters identity 40, length 200 and E-value 1e-30, the two aligners kept 87.9 to 92.3 % of the same pairs on four targets (Jaccard index).
+`getDiamond` (Python `run_diamond`) searches with DIAMOND, which was 12 and 14 times faster than BLASTP on two pairs of complete proteomes ([Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md)). It finds fewer weak hits. After the same identity, length and E-value cut-offs, the two programs kept 88 to 92 % of the same gene pairs.
 
 `makeFakeBlastStructure` (Python `make_ortholog_hits`) puts orthology assignments from another source (OrthoFinder, OMA or a published table) into the structure that the transfer step expects, and no search is run.
 
@@ -155,7 +155,7 @@ The transfer works reaction by reaction. Each template gene is replaced by its a
 
 A search of the draft for `OLD_` finds the complexes to check.
 
-With several templates ordered by `preferredOrder` (Python `preferred_order`), a template gene that maps to a new gene which an earlier template already maps has its mappings removed and counts as a missing subunit, so the policy applies to it: the rule `(a and b) or x` with `a` taken gives `(OLD_<model>_a and nb) or nx` under `flag`, `nb or nx` under `keep` and `nx` under `drop`. The metabolites that a transferred reaction needs are transferred with it. The draft has 49 metabolites against 52 in the template, because the three metabolites that occur in dropped reactions alone are not created.
+With several templates ordered by `preferredOrder` (Python `preferred_order`), a template gene that maps to a new gene which an earlier template already maps has its mappings removed and counts as a missing subunit, so the policy applies to it: the rule `(a and b) or x` with `a` taken gives `(OLD_<model>_a and nb) or nx` under `flag`, `nb or nx` under `keep` and `nx` under `drop`. The metabolites that a transferred reaction needs are transferred with it.
 
 In MATLAB, the line `Standardizing grRules` shows that the rules of the template are rewritten in a canonical form before the substitution, so one rule written in two ways is handled identically.
 
@@ -171,13 +171,13 @@ Of the 16 template reactions that the draft lacks, 14 have no gene in the templa
 
 ## Hit cut-offs
 
-Three cut-offs select the accepted hits, and tightening any of them reduces the size of the draft.
+Three cut-offs select the accepted hits, and tightening any of them reduces the size of the draft. The values below come from the [Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md), which scored the draft of four organisms against KEGG.
 
-`maxE` / `max_evalue` (`1e-30`) is the maximum BLAST E-value, the number of hits of at least this quality that is expected by chance in a database of this size. The default is strict for BLAST, where `1e-5` is a common threshold, and it keeps the value of RAVEN 2. In four organisms, the F0.5 score against KEGG was identical from `1e-4` to `1e-30`, up to 0.006 lower at `1e-50` and 0.020 to 0.063 lower at `1e-100` ([Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md)).
+`minIde` / `min_identity` (`40`) is the minimum percentage of identical residues across the alignment. It is the cut-off with the largest effect: the score changed by 0.062 to 0.275 between 25 and 50 %. The best value was between 35 and 45 %, and the score fell quickly above 45 %. Values of 25 and 30 % gave a lower score than 35 % in all four organisms.
 
-`minLen` / `min_align_len` (`100`) is the minimum aligned length in residues. It rejects hits that align over a short conserved domain while the rest of the protein is unrelated. The value was measured against KEGG orthology assignments in four organisms ([Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md)). The values 50 and 100 gave the same score, 150 gave a score that was at most 0.003 lower, and 200 and 300 gave lower scores. At 200 the loss came mainly from recall, and precision and recall were not reported for 300.
+`minLen` / `min_align_len` (`100`) is the minimum aligned length in residues. It rejects hits that share only a short conserved domain. Values of 50 to 150 gave nearly the same score, and 200 and 300 gave lower scores.
 
-`minIde` / `min_identity` (`40`) is the minimum percentage of identical residues across the alignment.
+`maxE` / `max_evalue` (`1e-30`) is the maximum BLAST E-value, and it keeps the value of RAVEN 2. Values from `1e-4` to `1e-30` gave the same score in four organisms.
 
 A fourth parameter, `strictness`, sets how the two BLAST directions are combined. Level 2 is the loosest and accepts a hit in one direction. Level 1, the default, requires a hit that passes the cut-offs in both directions. Level 3 is the strictest. It keeps only the hits with the highest bitscore of each gene in each direction, all of them when several tie, and then requires both directions. The bitscore separates strong hits that all have an E-value of 0, as 97 of the 337 hits in the example do.
 
@@ -216,7 +216,7 @@ The two stricter thresholds remove five reactions and eight genes. The defaults 
 :::{admonition} Reproducing a RAVEN 2 reconstruction
 :class: note
 
-Some of these defaults differ from the values of RAVEN 2, so the same script can give a different draft in RAVEN 3. The values should be set explicitly, or [Migrating from RAVEN 2](../raven3-migration.md) consulted.
+The default of `minLen` was 200 in RAVEN 2 and is 100 in RAVEN 3. At `strictness` 3 the best hit was chosen by E-value and is now chosen by bitscore ([Migrating from RAVEN 2](../raven3-migration.md)).
 :::
 
 ## Contents of a draft
@@ -270,6 +270,7 @@ A homology draft is a set of claims about the reactions of the organism. Three s
 :class: warning
 
 - The identifiers do not match. The FASTA headers must contain the gene identifiers of the template model, and the template id must equal the id given to the search. In MATLAB, `getModelFromHomology` stops with an error in both cases. In Python, `get_model_from_homology` warns when the genes do not match, and returns an empty draft without a message when the template id differs.
+- UniProt headers are not accepted as gene ids. Gene ids that contain whitespace, parentheses, `|` or `&` cannot be written into a gene rule, and `getModelFromHomology` (Python `get_model_from_homology`) stops with an error. Reduce a header such as `sp|P33284|HXK_KLULA` to the accession before the search.
 - One template has the bias of one organism. Every reaction of the draft comes from the template, so the draft cannot have anything that the template lacks. Several templates, ordered with `preferredOrder` (Python `preferred_order`), spread the risk.
 - Absence is read as evidence. A missing reaction means that no acceptable hit was found, and it does not show that the organism lacks the capability. Sequencing gaps, divergent sequences and short proteins look the same.
 - Complete proteomes take longer. The example finishes in seconds because the template proteome has 61 sequences. Two complete yeast proteomes took 140 to 152 s with BLASTP and 11 to 12 s with DIAMOND on 4 threads ([Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md)).
