@@ -30,7 +30,7 @@ The SLIME formalism (Split Lipids Into Measurable Entities) is described in the 
 | Biomass | backbone and chain pseudoreactions that merge into the lipid pseudometabolite, with class abundances (backbone) and chain abundances in g per gDW | a lipid pseudoreaction with one term per class, in mmol per gDW, computed from the class and chain abundances |
 | yeast-GEM 9.1.0 | 4,102 reactions, 2,748 metabolites | 2,554 reactions, 2,113 metabolites |
 
-The pooled model is the smaller one and the one to use as a template for another organism. The yeast-GEM issue [yeast-GEM issue 289](https://github.com/SysBioChalmers/yeast-GEM/issues/289) states the reason: the SLIME reactions are a nuisance when yeast-GEM is the template model for a model with different acyl chains, and a representation without chain-specific reactions is simpler. The conversion from a SLIME model to a pooled model is the direction that the issue asks for. The other direction rebuilds the SLIME layer from the pooled model and its lipid config, so that a pooled model can be used where the flexibility of SLIMEr is wanted.
+The pooled model is the smaller one and the one to use as a template for another organism. The [yeast-GEM issue 289](https://github.com/SysBioChalmers/yeast-GEM/issues/289) states the reason: the SLIME reactions are a nuisance when yeast-GEM is the template model for a model with different acyl chains, and a representation without chain-specific reactions is simpler. The conversion from a SLIME model to a pooled model is the direction that the issue asks for. The other direction rebuilds the SLIME layer from the pooled model and its lipid config, so that a pooled model can be used where the flexibility of SLIMEr is wanted.
 
 ## Converting a SLIME model into a pooled model
 
@@ -103,7 +103,7 @@ MATLAB returns the pooled model as a new struct, and Python converts the model i
 
 ## The lipid config
 
-The config describes what is specific to a model. It is the `lipids:` section of a `config.yml` plus tables beside it, and `writeLipidConfig` and `write_config` write both. A `config.yml` that already has other sections keeps them.
+The config describes what is specific to a model. It is the `lipids:` section of a `config.yml` plus tables beside it, and `writeLipidConfig` (Python `write_config`) writes both. A `config.yml` that already has other sections keeps them.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -146,7 +146,7 @@ chain_abundance.tsv, class_abundance.tsv, classes.tsv, exceptions.tsv, reactions
 | `unexpanded.tsv` | the class metabolites that keep their pooled form |
 | `class_abundance.tsv`, `chain_abundance.tsv` | the abundance of each class and each chain in g/gDW, one column per condition |
 
-The columns of `reactions.tsv` and `exceptions.tsv` are what make a conversion reproducible. `slimer` balances the acyl chains of each reaction, so most reactions need no entry. A reaction for which several expansions balance is listed in `exceptions.tsv` with the one to keep, and an unlisted ambiguity stops `slimer` with an error. The option `ambiguity` set to `first` (Python `ambiguity="first"`, MATLAB `'ambiguity', 'first'`) takes the first expansion instead. The `participants` column ties a row to the expansion with those chains, so the order of the rows does not change which expansion gets which id, name and gene rule.
+The columns of `reactions.tsv` and `exceptions.tsv` are what make a conversion reproducible. `slimer` balances the acyl chains of each reaction, so most reactions need no entry. A reaction for which several expansions balance is listed in `exceptions.tsv` with the one to keep, and an unlisted ambiguity stops `slimer` with an error. The option `ambiguity` with the value `first` takes the first expansion instead. The `participants` column ties a row to the expansion with those chains, so the order of the rows does not change which expansion gets which id, name and gene rule.
 
 A toy config shows the structure. It has two lyso classes with one acyl chain and a diacyl class with two, and two chains:
 
@@ -162,7 +162,7 @@ diacyl   2          positional  C4R2
 
 ## Setting a composition and rebuilding the SLIME model
 
-`slimer` expands the pooled model into a SLIME model for one condition, and `setLipidComposition` sets the lipid pseudoreaction and the pooling reactions of a pooled model for a condition without expanding it. A new lipidomics dataset is a new column in the two abundance tables.
+`slimer` expands the pooled model into a SLIME model for one condition, and `setLipidComposition` (Python `set_lipid_composition`) sets the lipid pseudoreaction and the pooling reactions of a pooled model for a condition without expanding it. A new lipidomics dataset is a new column in the two abundance tables.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -205,7 +205,7 @@ The rebuilt model has 127 reactions fewer than the published one. These are the 
 
 The class abundances fix how many lipid species the biomass needs, and each species carries one or more chains. The chain abundances fix how many chains are supplied. The two come from one lipidomics dataset, and the SLIME model can only grow when they agree within a few tenths of a percent. When a condition scales the classes and the chains separately, they stop agreeing and the SLIME model does not grow, while the pooled model does.
 
-`slimer` prints the difference of the chains supplied from those needed and warns when it is larger than 0.5 %. `chainBalance` and `chain_balance` return both numbers in mmol per gDW. `balanceChainAbundance` and `balance_chain_abundance` multiply all chain abundances of a condition by one factor so that they match, which keeps the distribution over the chains as measured and changes only the total.
+`slimer` prints the difference of the chains supplied from those needed and warns when it is larger than 0.5 %. `chainBalance` (Python `chain_balance`) returns both numbers in mmol per gDW. `balanceChainAbundance` (Python `balance_chain_abundance`) multiplies all chain abundances of a condition by one factor so that they match, which keeps the distribution over the chains as measured and changes only the total.
 
 The example adds a condition in which phosphatidylcholine is 1.5 times its reference value:
 
@@ -287,9 +287,9 @@ The conversion in the direction pooled to SLIME needs a lipid config of the mode
 :::{admonition} Troubleshooting
 :class: warning
 
-- `unslimer` stops with `unslimer:missingLayer`. The model lacks a backbone, chain pseudoreaction, exchange reaction or metabolite that the profile names. The profile describes a different model version, or the model is already pooled.
-- `unslimer` stops with `unslimer:unknownChain`. The profile has no `chain_names` entry for a chain label found in the model. Add the label to the profile.
-- `unslimer` stops with `unslimer:namesDiffer`. Several reactions become identical after the conversion but carry different names, as the three cardiolipin phospholipase reactions do when the config has no exceptions. Keep them apart in `exceptions.tsv`.
+- `unslimer` stops because the model lacks a part of the SLIME layer (in MATLAB with the error `unslimer:missingLayer`). The model lacks a backbone, chain pseudoreaction, exchange reaction or metabolite that the profile names. The profile describes a different model version, or the model is already pooled.
+- `unslimer` stops at an unknown chain (`unslimer:unknownChain` in MATLAB, a `KeyError` in Python). The profile has no `chain_names` entry for a chain label found in the model. Add the label to the profile.
+- `unslimer` stops because names differ (`unslimer:namesDiffer` in MATLAB, an `UnslimerError` in Python). Several reactions become identical after the conversion but carry different names, as the three cardiolipin phospholipase reactions do when the config has no exceptions. Keep them apart in `exceptions.tsv`.
 - `slimer` reports an ambiguous expansion. The balance and the config leave more than one assignment of chains to a reaction. Add the reaction to `exceptions.tsv`, or pass `ambiguity` set to `first` to take the first expansion in a fixed order.
 - The pooled model grows and the rebuilt SLIME model does not. The chain abundances supply and demand different amounts of acyl chains. `slimer` warns when the difference exceeds 0.5 %, and the section above shows how to rescale the chain abundances.
 - A rebuild of a model that `unslimer` produced differs from the published SLIME model in reaction ids. `unslimer` is meant to be run once and is not reproducible in every detail, so keep its output as the new starting point.

@@ -179,7 +179,7 @@ print(f"Growth rate: {sol.objective_value:.4f} h-1")
 :link: guide/index
 :link-type: doc
 
-One page per task, with MATLAB and Python examples side by side. Most examples are executed, and their output is checked against the text.
+One page per task, with examples in MATLAB and Python. Most examples are executed, and their output is checked against the text.
 :::
 
 :::{grid-item-card} API reference

@@ -104,11 +104,11 @@ The result has a different shape in the two toolboxes. RAVEN returns a struct ar
 
 Both call the same BLAST+ executables with the same parameters, so the hit counts agree. Neither toolbox includes the executables. RAVEN downloads them for the platform on first use and caches them. raven-toolbox uses `RAVEN_PYTHON_BLASTP` if it is set, then a `blastp` on the `PATH`, and downloads when neither exists. A first reconstruction that downloads needs network access.
 
-Without `threads`, `run_blast`, `run_diamond` and `run_supporth` use every CPU that the process can run on. In MATLAB, `getBlast`, `getDiamond` and `runSuppOrth` use the cores that are assigned to MATLAB (`feature('numcores')`), and `runSuppOrth` is the sole function with a `threads` option.
+In Python, `run_blast`, `run_diamond` and `run_supporth` use every CPU that the process can run on when `threads` is not given. In MATLAB, `getBlast`, `getDiamond` and `runSuppOrth` use the cores that are assigned to MATLAB (`feature('numcores')`), and `runSuppOrth` is the sole function with a `threads` option.
 
-`getDiamond` and `run_diamond` are alternatives that search with DIAMOND. With `--more-sensitive`, the default of `run_diamond`, DIAMOND was 11.7 and 14.3 times faster than BLASTP on two complete proteome pairs (12 s against 140 s, and 14 s against 200 s, in [Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md)). DIAMOND returned fewer hits: 32,192 against 54,513 for *K. lactis* against *S. cerevisiae*. After the filters identity 40, length 200 and E-value 1e-30, the two aligners kept 87.9 to 92.3 % of the same pairs on four targets (Jaccard index).
+`getDiamond` (Python `run_diamond`) is the alternative that searches with DIAMOND. With `--more-sensitive`, the setting of both toolboxes, DIAMOND was 11.7 and 14.3 times faster than BLASTP on two complete proteome pairs (12 s against 140 s, and 14 s against 200 s, in [Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md)). DIAMOND returned fewer hits: 32,192 against 54,513 for *K. lactis* against *S. cerevisiae*. After the filters identity 40, length 200 and E-value 1e-30, the two aligners kept 87.9 to 92.3 % of the same pairs on four targets (Jaccard index).
 
-`makeFakeBlastStructure` and `make_ortholog_hits` put orthology assignments from another source (OrthoFinder, OMA or a published table) into the structure that the transfer step expects, and no search is run.
+`makeFakeBlastStructure` (Python `make_ortholog_hits`) puts orthology assignments from another source (OrthoFinder, OMA or a published table) into the structure that the transfer step expects, and no search is run.
 
 ## From hits to a draft
 
@@ -145,17 +145,17 @@ draft: 37 rxns, 49 mets, 54 genes
 :::
 ::::
 
-The transfer works reaction by reaction. For each reaction of the template, the genes in its gene rule are looked up in the hit table. A template gene is replaced by its accepted counterpart in the new organism, and the reaction is transferred when the rule can be satisfied after the substitution. A reaction that needs two subunits is kept with a placeholder gene (`OLD_<model>_<gene>`) for the missing subunit under the default `complexPolicy` (`complex_policy` in Python) of `flag`, and the policy `drop` removes each complex that has a missing subunit and removes the reaction when no complex remains. The rule `(A and B) or (C and D)` without a counterpart of `B` gives `C and D` under `drop`. A reaction with two isozymes is kept when either has a counterpart. With several templates ordered by `preferredOrder` (`preferred_order` in Python), a template gene that maps to a new gene which an earlier template already maps has its mappings removed and counts as a missing subunit, so `complexPolicy` applies to it: the rule `(a and b) or x` with `a` taken gives `(OLD_<model>_a and nb) or nx` under `flag`, `nb or nx` under `keep` and `nx` under `drop`. The metabolites that a transferred reaction needs are transferred with it. The draft has 49 metabolites against 52 in the template, because the three metabolites that occur in dropped reactions alone are not created.
+The transfer works reaction by reaction. For each reaction of the template, the genes in its gene rule are looked up in the hit table. A template gene is replaced by its accepted counterpart in the new organism, and the reaction is transferred when the rule can be satisfied after the substitution. A reaction that needs two subunits is kept with a placeholder gene (`OLD_<model>_<gene>`) for the missing subunit under the default `complexPolicy` (Python `complex_policy`) of `flag`, and the policy `drop` removes each complex that has a missing subunit and removes the reaction when no complex remains. The rule `(A and B) or (C and D)` without a counterpart of `B` gives `C and D` under `drop`. A reaction with two isozymes is kept when either has a counterpart. With several templates ordered by `preferredOrder` (Python `preferred_order`), a template gene that maps to a new gene which an earlier template already maps has its mappings removed and counts as a missing subunit, so the policy applies to it: the rule `(a and b) or x` with `a` taken gives `(OLD_<model>_a and nb) or nx` under `flag`, `nb or nx` under `keep` and `nx` under `drop`. The metabolites that a transferred reaction needs are transferred with it. The draft has 49 metabolites against 52 in the template, because the three metabolites that occur in dropped reactions alone are not created.
 
-The line `Standardizing grRules` shows RAVEN rewriting the rules of the template in a canonical form before the substitution. One rule written in two ways is then handled identically.
+In MATLAB, the line `Standardizing grRules` shows that the rules of the template are rewritten in a canonical form before the substitution, so one rule written in two ways is handled identically.
 
-`get_model_from_homology` returns a `HomologyResult`, which holds more than the model:
+In Python, `get_model_from_homology` returns a `HomologyResult`, which holds more than the model:
 
 - `.model` is the draft.
 - `.gene_map` maps, per template model, each template gene to the new genes that replace it (`{model_id: {template_gene: [new_gene, ...]}}`). It traces a reaction back to the evidence that placed it in the draft.
 - `.candidates` is filled when `review_identity=` is given. It collects the reactions that failed the identity cut-off and came within the given value, so these are near misses that a threshold rejected, and they are not reactions without a hit.
 
-RAVEN returns the draft and its hit genes as two separate outputs.
+In MATLAB, `getModelFromHomology` returns the draft and its hit genes as two separate outputs.
 
 The draft is smaller than the template, because reactions whose genes have no accepted counterpart are not transferred. This is the intended behaviour and also the main source of error, as a reaction left out because no hit passed the cut-offs looks the same as a reaction that the organism lacks.
 
@@ -259,10 +259,10 @@ A homology draft is a set of claims about the reactions of the organism. Three s
 :::{admonition} Troubleshooting
 :class: warning
 
-- The identifiers do not match. The headers of the FASTA file contain the gene identifiers of the `genes` field of the template model. A mismatch gives a draft without reactions and without an error.
-- One template has the bias of one organism. Every reaction of the draft comes from the template, so the draft cannot have anything that the template lacks. Several templates, ordered with `preferredOrder`, spread the risk.
+- The identifiers do not match. The headers of the FASTA file contain the gene identifiers of the template model. A mismatch gives a draft without reactions and without an error.
+- One template has the bias of one organism. Every reaction of the draft comes from the template, so the draft cannot have anything that the template lacks. Several templates, ordered with `preferredOrder` (Python `preferred_order`), spread the risk.
 - Absence is read as evidence. A missing reaction means that no acceptable hit was found, and it does not show that the organism lacks the capability. Sequencing gaps, divergent sequences and short proteins look the same.
-- Complete proteomes are slow. The example finishes in seconds because the template proteome has 61 sequences. Two complete proteomes take minutes to hours with BLASTP, and `getDiamond` and `run_diamond` are faster.
+- Complete proteomes are slow. The example finishes in seconds because the template proteome has 61 sequences. Two complete proteomes take minutes to hours with BLASTP, and `getDiamond` (Python `run_diamond`) is faster.
 :::
 
 ## See also

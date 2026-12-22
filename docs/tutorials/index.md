@@ -4,7 +4,7 @@ Five tutorials belonged to the original RAVEN 1 paper (Agren et al., 2013). The 
 
 | # | Tutorial | Content |
 |---|---|---|
-| 1 | [Importing a GEM and running FBA](tutorial1.md) | Load a model, set constraints and an objective, run FBA and visualise fluxes |
+| 1 | [Importing a GEM and running FBA](tutorial1.md) | Load a model, set constraints and an objective, run FBA, print and compare fluxes |
 | 2 | [Constructing a functional small model](tutorial2.md) | Build a model from scratch, with exchange reactions and the steady-state assumption |
 | 3 | [Knockouts and omics data](tutorial3.md) | Gene deletions, and a GEM as a scaffold for microarray data |
 | 4 | [Fixing an erroneous model](tutorial4.md) | Quality control: find and fix mass-balance and naming errors |
@@ -13,7 +13,7 @@ Five tutorials belonged to the original RAVEN 1 paper (Agren et al., 2013). The 
 ## Prerequisites
 
 - The tutorials use the MATLAB toolbox. RAVEN is installed and `checkRaven` passes ([Installation](../installation/raven.md)).
-- Tutorials 1 and 2 load their model with `importModel` (SBML), and Tutorials 3 and 4 load theirs with `readYAMLmodel` (YAML). `curateModelFromTables` curates an existing model from `.tsv` files ([Excel I/O](../raven3-migration/formats-and-reconstruction.md#excel-io)).
+- Tutorials 1 and 2 load an SBML file with `importModel`. Tutorials 3 and 4 and the solution of Tutorial 2 load a YAML file with `readYAMLmodel`. `curateModelFromTables` curates an existing model from `.tsv` files ([Excel I/O](../raven3-migration/formats-and-reconstruction.md#excel-io)).
 - A section of a script runs in MATLAB when it is highlighted and "Evaluate selection" is chosen from the context menu.
 - Tutorials 2, 3 and 4 have a companion script `*_solutions.m` with the completed exercise.
 

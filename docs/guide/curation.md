@@ -88,7 +88,7 @@ updated: ['MAL_m', 'AKG_m', 'P2G_c', 'P3G_c']
 (S)-malate charge -2, note: charge assigned at pH 7.3
 ```
 
-`batch_curate_from_tsv` edits the model in place and returns a `CurationResult` that lists the added and the updated entities per entity type. When a row overwrites an existing entity, a warning names the identifiers.
+`batch_curate_from_tsv` edits the model in place and returns a `CurationResult` that lists the added and the updated entities per entity type.
 
 `batch_curate` takes the same four tables as DataFrames, for a pipeline that builds the tables and does not read them from disk.
 :::
@@ -111,7 +111,7 @@ An empty cell is an instruction. By default, it overwrites the existing value of
 
 Some cells never overwrite: an empty `grRules` cell, and empty bounds. An empty charge or confidence score becomes 0 when another row has a value. A charge, confidence-score or annotation (MIRIAM) column without any value is not written. In Python, a text column that is present and blank in every row also clears the stored values.
 
-The table includes the columns that are curated, and every value that must survive is written in the file. A blank cell keeps the existing value when `overwriteWithEmpty` (Python `overwrite_with_empty`) is false.
+The table includes the columns that are curated, and every value that must survive is written in the file.
 :::
 
 :::{admonition} Troubleshooting

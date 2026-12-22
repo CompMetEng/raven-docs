@@ -25,8 +25,8 @@ A task list is a tab-separated table with one row per task. The columns hold the
 
 Two requirements of the format apply to MATLAB:
 
-- The header row starts with an empty cell. `parseTaskList` treats the leading rows whose first cell is not empty as comments and takes the first row with an empty first cell as the header, so a file without the leading tab has no header row.
-- The header row has a column named `ID`, which is the sole required column. A file without a row that starts with an empty cell raises `RAVEN:badInput` with the message that the TASKS sheet must have a column named ID.
+- The header row starts with an empty cell. `parseTaskList` (Python `parse_task_list`) treats the leading rows whose first cell is not empty as comments and takes the first row with an empty first cell as the header, so a file without the leading tab has no header row.
+- The header row has a column named `ID`, which is the sole required column. In MATLAB, a file without a row that starts with an empty cell raises `RAVEN:badInput` with the message that the TASKS sheet must have a column named ID.
 
 `parse_task_list` of raven-toolbox accepts the file with or without the leading empty cell, so a missing cell is noticed when the MATLAB example runs. `tasks.txt` has the full set of columns, and the columns after `OUT UB` are blank.
 
@@ -217,11 +217,16 @@ template = readYAMLmodel('smallYeast.yml');   % where the reactions come from
 :::{tab-item} 🐍 Python
 :sync: python
 
+<!-- run-examples: skip -->
+
 ```python
 from raven_toolbox.init import fill_tasks
+
+template = read_yaml_model("smallYeast.yml")   # where the reactions come from
+result = fill_tasks(model, template, tasks)
 ```
 
-`fill_tasks` is the gap-filling step of the ftINIT pipeline and is imported from `raven_toolbox.init`.
+`result.added_reactions` lists the added reactions, and `result.model` is the filled model. `fill_tasks` is the gap-filling step of the ftINIT pipeline and is imported from `raven_toolbox.init`.
 :::
 ::::
 

@@ -1,6 +1,6 @@
 # Editing an existing model
 
-Curation consists mostly of edits: a wrong stoichiometry, a superseded gene association or a reaction that does not belong in the model. Both toolboxes have a procedure for each of these edits.
+Curation consists mostly of edits: a wrong stoichiometry, a superseded gene association or a reaction that does not belong in the model. Both toolboxes have functions for these edits.
 
 ## Functions
 
@@ -137,7 +137,7 @@ fprintf('%s\n', grRules{idx});
 YBR196C or YLR354C
 ```
 
-`standardizeGrRules` returns the rules and a matching `rxnGeneMat` and no model, so the results are assigned back into the struct. Disjunctive normal form is the form that the scoring in [Context-specific models](init.md) expects.
+`standardizeGrRules` returns the rules and a matching `rxnGeneMat` and no model, so they take effect when they are assigned to `model.grRules` and `model.rxnGeneMat`. Disjunctive normal form is the form that the scoring in [Context-specific models](init.md) expects.
 :::
 :::{tab-item} 🐍 Python
 :sync: python

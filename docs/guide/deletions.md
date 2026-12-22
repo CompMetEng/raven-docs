@@ -17,7 +17,7 @@ A gene deletion analysis finds the genes that can be deleted while the organism 
 
 When at least one requested gene is in the model, the genes that no remaining reaction used before the removal are removed as well, including genes that were not requested. When no requested gene is in the model, no gene is removed.
 
-RAVEN standardises the rules in this case too when `standardizeRules` is true.
+In MATLAB, the rules are standardised in this case too when `standardizeRules` is true.
 
 ## Setup
 
@@ -149,7 +149,7 @@ The MATLAB filter counts these knockouts as lethal, because `findGeneDeletions` 
 
 ## Essential reactions
 
-Reaction essentiality asks the same question for reactions. `getEssentialRxns` and `single_reaction_deletion` answer different questions, and their answers differ by 24 reactions.
+Reaction essentiality asks the same question for reactions. `getEssentialRxns` in MATLAB and `single_reaction_deletion` in Python answer different questions, and their answers differ by 24 reactions.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB

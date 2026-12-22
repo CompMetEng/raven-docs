@@ -26,8 +26,7 @@ The artefacts (a reference model without genes and the tables of KOs, reactions 
 :sync: matlab
 
 ```matlab
-model = getKEGGModelForOrganism('sce', ...
-    'dataDir', fullfile(tempdir, 'kegg120_eukaryotes'));
+model = getKEGGModelForOrganism('sce');
 ```
 
 Without a `fastaFile`, the reconstruction runs from the organism abbreviation alone, and the HMM library is downloaded when a FASTA file is supplied. The reconstruction needs the global KEGG model, which `getModelFromKEGG` supplies. On first use there is no `keggModel.mat` to load, and the function assembles the model from the artefacts and saves it to that file.
@@ -93,9 +92,9 @@ Three cut-offs shape the assignment. `cutOff` (Python `cutoff`) is the HMMER sig
 
 ## Contents of a KEGG draft
 
-A KEGG draft has the size of a genome-scale model, and it differs from a working model in every other respect.
+A KEGG draft has the size of a genome-scale model, and it differs from a working model in every other respect. The draft of `sce` that raven-toolbox makes has this content:
 
-```text title="the sce draft, measured"
+```text title="the sce draft"
 reactions:     1362
 metabolites:   1507
 genes:          837
@@ -104,11 +103,11 @@ exchange rxns:   0
 objective:       none
 ```
 
-The draft has no compartments. KEGG describes reactions, so every metabolite is in one undifferentiated space. A KEGG draft cannot distinguish mitochondrial and cytosolic reactions until it is localised. [Combining and simplifying models](combining.md) covers the reverse operation and what it discards.
+The draft has one compartment. KEGG describes reactions, so every metabolite is in one undifferentiated space. A KEGG draft cannot distinguish mitochondrial and cytosolic reactions until it is localised. [Combining and simplifying models](combining.md) covers the reverse operation and what it discards.
 
 The flags determine how inclusive the draft is. `keepIncomplete` (Python `keep_incomplete`) keeps reactions that KEGG labels incomplete, erroneous or unclear. `keepUndefinedStoich` (Python `keep_undefined_stoich`) keeps reactions with `n` or `x` in the stoichiometry, which cannot be balanced as written.
 
-:::{python} In MATLAB, `keepIncomplete` and `keepUndefinedStoich` of `getKEGGModelForOrganism` are set to `false`.
+:::{python} In MATLAB, the options `'keepIncomplete', false` and `'keepUndefinedStoich', false` of `getKEGGModelForOrganism` turn them off.
 With both turned off:
 
 ```python
@@ -123,7 +122,7 @@ print(f"{len(strict.reactions)} rxns, {len(strict.genes)} genes "
 ```
 :::
 
-Turning both flags off removes nine reactions from this organism, and the effect differs between organisms and should be measured for each. `keepGeneral` (Python `keep_general`) is off by default, unlike the other flags. General reactions are placeholders such as "an alcohol + NAD+", and admitting them produces a network that appears to do more than it can.
+Turning both flags off removes nine reactions from the draft of `sce`, and the effect differs between organisms and should be measured for each. `keepGeneral` (Python `keep_general`) is off by default, unlike the other flags. General reactions are placeholders such as "an alcohol + NAD+", and admitting them produces a network that appears to do more than it can.
 
 :::{admonition} Troubleshooting
 :class: warning

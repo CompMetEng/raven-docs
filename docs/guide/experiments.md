@@ -110,8 +110,6 @@ maximum-growth conditions: None
 :::
 ::::
 
-A file that is not in the folder gives an empty result and no error.
-
 ## Constrain the model to one condition
 
 `applyFluxDataConstraints` (Python `apply_flux_data_constraints`) sets the bounds of the biomass reaction and of the measured exchange reactions to one condition, chosen by its number or its name. The biomass reaction gets the measured growth rate as its upper bound. An exchange reaction gets the measured flux as one bound and 0 as the other, so it may carry less than the measured flux. A percentage between 0 and 100 instead sets both bounds around the measured flux, with that percentage in total: 10 gives 0.95 and 1.05 times the flux. The preferred carbon source of the model is closed first, so that the data alone decides which carbon source is used, and its reaction id is the argument `cSource` (Python `c_source`).
@@ -183,7 +181,7 @@ The measured growth rate is a bound and not a target. The solve returns the high
 
 The model objective must be the maximisation of the growth. The function does not set the objective: each condition is solved with the objective that the model has, and the growth rate is the flux of the biomass reaction in that solution. Set the objective of the model to the biomass reaction before the simulation with `setParam(model, 'obj', 'r_2111', 1)` (Python `model.objective = "r_2111"`). With another objective the biomass flux is the value in one of the optimal solutions of that objective, and in a maximum-growth condition the distance then compares a number that is not the maximal growth rate with the measurement. The warning `simulateConditions:objectiveNotGrowth` (Python `UserWarning`) is issued once per call when the objective of the model is not the maximisation of the biomass reaction alone.
 
-The changes are made on a model that is restored afterwards. What makes a model anaerobic, and how the protein content is changed, depend on the organism, so the functions that do it have no default and are passed as arguments. Here the anaerobic condition file of [Growth media and conditions](media.md) is applied. A third function, the argument `optimize`, replaces the solve. It defaults to `solveLP` (Python `model.optimize()`).
+The changes are made on a model that is restored afterwards. What makes a model anaerobic, and how the protein content is changed, depend on the organism, so the functions that do it have no default and are passed as the arguments `makeAnaerobic` (Python `make_anaerobic`) and `changeProteinBiomass` (Python `change_protein_biomass`). Here the anaerobic condition file of [Growth media and conditions](media.md) is applied. A third function, the argument `optimize`, replaces the solve. It defaults to `solveLP` (Python `model.optimize()`).
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB

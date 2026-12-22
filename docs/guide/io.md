@@ -17,7 +17,7 @@ The function is chosen by the file format. All readers produce the same content 
 
 ## Setup
 
-The examples use two models from [`docs/data/`](../data/README.md): `smallYeast.yml` (RAVEN YAML, 45 kB) and `yeast-GEM.xml` (SBML, yeast-GEM v9.1.0).
+The examples use two models from [`docs/data/`](../data/README.md): `smallYeast.yml` (RAVEN YAML, 45 kB) and yeast-GEM v9.1.0, as `yeast-GEM.xml` (SBML) and `yeast-GEM.yml` (RAVEN YAML).
 
 ## Reading a model
 
@@ -70,7 +70,7 @@ yeastGEM_v9__46__1__46__0 4102 reactions
 
 yeast-GEM gives the same database identifier to several metabolites with different names. The duplication makes these annotations unusable for matching metabolites across models.
 
-The identifier of yeast-GEM read from SBML differs between the MATLAB output and the Python output. [Identifier mangling](#identifier-mangling) explains the difference.
+The identifier of yeast-GEM read from SBML differs between MATLAB and Python. [Identifier mangling](#identifier-mangling) explains the difference.
 
 ## Identifier mangling
 
@@ -165,7 +165,7 @@ print(len(roundtrip.reactions), len(roundtrip.metabolites), len(roundtrip.genes)
 53 52 61
 ```
 
-`write_sbml_model` of cobrapy has no argument for sorting, so a stable SBML file needs the sort on a copy first: `write_sbml_model(sort_identifiers(small.copy()), path)`.
+`write_sbml_model` of cobrapy has no argument for sorting, so a stable SBML file needs the sort on a copy first: `write_sbml_model(sort_identifiers(small.copy()), path)`, with `sort_identifiers` from `raven_toolbox.utils`.
 :::
 ::::
 

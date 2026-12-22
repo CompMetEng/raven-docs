@@ -97,7 +97,7 @@ enforced flux from 0.180 to 1.800
 :::
 ::::
 
-Both examples find 14 amplification targets. The 40 rows of the Python example also contain the reactions whose flux falls.
+The example has 14 amplification targets in both languages. In Python, the 40 rows of the table also contain the reactions whose flux falls.
 
 The scan runs for `iterations` (Python `n_steps`) steps, ten by default. The top of the scan is `coefficient` (Python `max_fraction`) times the theoretical maximum product flux, `0.9` by default. The theoretical maximum is the target flux in the pFBA solution that maximises the target. The enforced flux is a lower bound on the target reaction by default.
 
@@ -156,7 +156,7 @@ The slope is the change of the flux of a reaction per unit of enforced product. 
 
 Reporter metabolites start from expression data. Given the result of a differential-expression analysis, the reporter-metabolite method identifies the metabolites whose neighbourhood responds most strongly at the transcript level. The algorithm scores each metabolite from the p-values of the genes that catalyse its reactions and corrects for the number of these genes. A metabolite in a large subsystem does not rank high by size alone.
 
-Real p-values come from a differential-expression analysis. The p-values in the examples are derived from the gene identifiers so that the results are reproducible, and both examples compute the same input.
+Real p-values come from a differential-expression analysis. The p-values here are derived from the gene identifiers, so that the results are reproducible and the input is the same in both languages.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB

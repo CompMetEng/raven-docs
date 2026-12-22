@@ -140,7 +140,7 @@ print(f"{len(result.added_reactions)} added: "
 
 Both toolboxes return the reaction that was removed, and this identity is the result to report. `fillGaps` (Python `connect_blocked_reactions`) solves a MILP. It also returns the newly connected reactions and the reactions that cannot be connected.
 
-The numbers of these reactions from `fillGaps` are not stable, because the problem is a MILP with several equally optimal solutions, and the returned solution can change with the machine or the number of threads. Two CI runs on identical input reported 11 and 9 newly connected reactions.
+In MATLAB, the numbers of these reactions from `fillGaps` are not stable, because the problem is a MILP with several equally optimal solutions, and the returned solution can change with the machine or the number of threads. Two CI runs on identical input reported 11 and 9 newly connected reactions.
 
 `allowNetProduction` (Python `allow_net_production`) sets how strict the test is. A reaction can be blocked because a substrate is unavailable or because a product has nowhere to go. With net production allowed, the first case counts. Turning it off asks the harder question and usually adds more reactions.
 
@@ -312,7 +312,18 @@ tasks = parseTaskList('tasks.txt');
 
 ```python
 from raven_toolbox.init import fill_tasks
+from raven_toolbox.tasks import parse_task_list
+
+tasks = parse_task_list("tasks.txt")
+result = fill_tasks(draft, template, tasks)
+print(f"added: {result.added_reactions}, failed: {result.failed_tasks}")
 ```
+
+```text
+added: [], failed: []
+```
+
+A task with `SHOULD FAIL` is ignored.
 :::
 ::::
 

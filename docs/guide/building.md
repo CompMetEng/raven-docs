@@ -157,7 +157,7 @@ m2 + m5 --> m6 + m7
 bounds: (0.0, 1000.0) genes: YFR053C
 ```
 
-The key `bounds` holds the bounds of a reaction. `<=>` is reversible, and `-->`, `->` and `=>` are irreversible.
+A dictionary can also have the key `bounds`, which holds the bounds of the reaction. `<=>` is reversible, and `-->`, `->` and `=>` are irreversible.
 
 A gene named in the rule is created without a separate step and without a message. `allow_new_genes` and `allow_new_mets` should be set to `False` once the metabolites and genes of the model are defined.
 :::

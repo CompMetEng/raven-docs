@@ -180,7 +180,7 @@ print([m.id for m in matches])
 
 ## Subsystems
 
-RAVEN allows several subsystems per reaction, so an entry of `model.subSystems` is a string or a cell array of strings. The field as a whole has one of the two shapes, and `checkModelStruct` reports a mixture ([Checking a model](#checking-a-model)). cobrapy stores one string per reaction, and `subsystem_to_str` converts either form to a string.
+RAVEN allows several subsystems per reaction, so an entry of `model.subSystems` is a string or a cell array of strings. The field as a whole has one of the two shapes, and `checkModelStruct` reports a mixture ([Checking a model](#checking-a-model)). cobrapy stores one string per reaction, and in Python `subsystem_to_str` converts either form to a string.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -323,10 +323,10 @@ RAVEN and the COBRA Toolbox use different field names for the same model. In MAT
 :class: warning
 
 - Fields are out of alignment. In MATLAB, a hand edit of one reaction-length field without the others leaves a model that works and fails later, often far from the edit. `checkModelStruct` detects it.
-- A field has mixed contents. `model.subSystems` holds strings or cell arrays of strings, one kind per model. The whole field is converted.
+- A field has mixed contents. In MATLAB, `model.subSystems` holds strings or cell arrays of strings, one kind per model. The whole field is converted.
 - `model.rev` disagrees with the bounds. RAVEN stores the reversibility explicitly, so it can contradict `lb` and `ub` after a manual edit, and different functions read different fields. Python cannot reach this state, because `reaction.reversibility` is computed from the bounds on every read.
-- Subsystems are lists. Code that assumes a string in `reaction.subsystem` fails on a model imported from RAVEN. `subsystem_to_str` accepts both forms.
-- A name lookup returns several indices. `getIndexes` with `'metnames'` matches the name in every compartment. `'metcomps'` with the `name[comp]` form selects one metabolite.
+- Subsystems are lists. In Python, code that assumes a string in `reaction.subsystem` fails on a model imported from RAVEN. `subsystem_to_str` accepts both forms.
+- A name lookup returns several indices. In MATLAB, `getIndexes` with `'metnames'` matches the name in every compartment. `'metcomps'` with the `name[comp]` form selects one metabolite.
 :::
 
 ## See also

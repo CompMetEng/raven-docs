@@ -1,6 +1,6 @@
 # Tutorial 1: Import a GEM, set parameters and run FBA
 
-The tutorial loads a genome-scale metabolic model (GEM), sets reaction constraints and an objective function, runs a flux balance analysis (FBA) and visualises the fluxes.
+The tutorial loads a genome-scale metabolic model (GEM), sets reaction constraints and an objective function, runs a flux balance analysis (FBA), prints the fluxes and compares two flux distributions.
 
 The example uses the GEM of the filamentous fungus *Penicillium chrysogenum* (`iAL1006`), which is the SBML file `iAL1006 v1.00.xml`.
 

@@ -1,6 +1,6 @@
 # Solvers and configuration
 
-Most simulations on this site solve a linear program (LP). Gap-filling, minimal media with a minimum number of components, `solveLP` with `minFlux` set to 3, and ftINIT solve mixed-integer linear programs (MILPs). The quadratic MOMA in [Deletions and essentiality](deletions.md) solves a quadratic program (QP). The solvers that can solve each problem type depend on the solver and on the toolbox.
+Most simulations on this site solve a linear program (LP). Gap-filling, ftINIT and minimal media with a minimum number of components solve mixed-integer linear programs (MILPs), as does `solveLP` with `minFlux` set to 3 in MATLAB. The quadratic MOMA in [Deletions and essentiality](deletions.md) solves a quadratic program (QP). The solvers that can solve each problem type depend on the solver and on the toolbox.
 
 ## Functions
 

@@ -159,7 +159,7 @@ for balance in balances:
 :::
 ::::
 
-Exchange reactions are unbalanced by design, because they are where mass enters and leaves. They are filtered out before the number is judged. The argument `rxns` (Python `reactions`) restricts the check to a subset.
+Exchange reactions are unbalanced by design, because they are where mass enters and leaves, so the number is judged without them. The argument `rxns` (Python `reactions`) restricts the check to a subset.
 
 ## Reactions that cannot carry flux
 
@@ -200,7 +200,7 @@ blocked: ['ACO', 'ACS', 'ADH1', 'ADH2', 'ALD6']
 ::::
 
 :::{difference} MATLAB returns the active reactions and Python returns the blocked reactions
-`haveFlux` returns a logical vector that is true for each reaction that can carry flux. `find_blocked_reactions` returns the identifiers of the reactions that cannot carry flux. The two results are complementary, and both examples find 2 active and 52 blocked reactions.
+`haveFlux` returns a logical vector that is true for each reaction that can carry flux. `find_blocked_reactions` returns the identifiers of the reactions that cannot carry flux. The two results are complementary: in the example, 2 reactions are active and 52 are blocked in both languages.
 :::
 
 `smallYeastBad` has glucose and oxygen uptake open. The same test on `smallYeast` with that medium finds 52 of 53 reactions active, and the 52 blocked reactions here are blocked by the errors that the other checks find. The two reactions that carry flux, `SDH` and `FRDS2`, are the reverse of each other and form a cycle ([Loops in flux ranges](fva.md#loops-in-flux-ranges)).
@@ -263,8 +263,6 @@ one leak: ['F6P_c', 'GP_c', 'PYR_c']
 `gap_report` closes every boundary reaction, adds an output reaction for every metabolite, and lists in `can_produce_without_input` the metabolites whose output can carry flux.
 
 `find_leak_metabolite` takes the direction as the second argument. The field `metabolites` of its result is a list, and more than one identifier means that the metabolites can be exchanged together. A manual closure closes `model.boundary`. `model.exchanges` omits sinks and demands, because cobrapy does not count them as exchanges.
-
-`analyse_topology` requires a `templates` argument.
 :::
 ::::
 

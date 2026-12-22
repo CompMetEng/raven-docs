@@ -211,7 +211,7 @@ Glucose and oxygen are not sufficient for growth. yeast-GEM also needs nitrogen,
 
 An anaerobic yeast-GEM needs more than a closed oxygen exchange. Without oxygen the model cannot make sterols and unsaturated fatty acids, so they are supplied. Heme a leaves the cofactor pseudoreaction, the biomass gains an FADH2 term, and two reactions that glucose represses are blocked. These edits belong together, and both toolboxes read them from one YAML file, a condition, which is reviewed as data.
 
-[`anaerobic.yml`](../data/anaerobic.yml) is that file, transcribed from `anaerobicModel.m` of yeast-GEM, without its step for the amino-acid ratios:
+[`anaerobic.yml`](../data/anaerobic.yml) is that file, transcribed from `anaerobicModel.m` of yeast-GEM, without its step for the amino-acid ratios. The excerpt shows 5 of its 12 `bounds` entries:
 
 ```yaml title="anaerobic.yml (abridged)"
 cofactor_pseudoreaction:
@@ -354,7 +354,7 @@ The values are uptake rates. A zero is a component that the solution needs at a 
 :::
 ::::
 
-Both examples keep the same 14 of the 16 open uptakes. Water and H+ are dropped because other reactions supply them.
+The example keeps the same 14 of the 16 open uptakes in both languages. Water and H+ are dropped because other reactions supply them.
 
 :::{admonition} Troubleshooting
 :class: warning

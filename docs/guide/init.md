@@ -10,7 +10,7 @@ ftINIT is the recommended method and replaces the legacy method tINIT. The workf
 
 tINIT (`getINITModel`) reproduces a model that was built with it. It is supported and remains in RAVEN.
 
-tINIT issues the notice `RAVEN:legacyMethod` once per session, which states that the method is not intended for new work, and `warning('off','RAVEN:legacyMethod')` silences the notice.
+In MATLAB, tINIT issues the notice `RAVEN:legacyMethod` once per session, which states that the method is not intended for new work, and `warning('off','RAVEN:legacyMethod')` silences the notice.
 
 tINIT exists in MATLAB. RAVEN includes it for the models that were built with it. raven-toolbox has no such installed base and includes ftINIT, so a tINIT model is reproduced in MATLAB.
 
@@ -166,7 +166,7 @@ The list of spontaneous reactions is passed to the preparation. ftINIT keeps eve
 
 ## Expression data
 
-RAVEN takes one struct with the genes, the sample names, and a matrix of levels with genes in the rows and samples in the columns. `threshold` is the level above which a gene counts as expressed. Without it, the mean across the samples is used for each gene.
+In MATLAB, the expression data are one struct with the genes, the sample names, and a matrix of levels with genes in the rows and samples in the columns. Its field `threshold` is the level above which a gene counts as expressed, and without it the mean across the samples is used for each gene. In Python, `gene_scores_from_expression` takes a mapping from genes to levels and the argument `reference`, which is one level for all genes or a mapping with a level per gene.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -214,7 +214,7 @@ Scoring has two steps. `gene_scores_from_expression` scores the genes, and `scor
 :::
 ::::
 
-The score of a gene is 5·ln(level / reference), clamped to [−5, 10]. The reference level is the argument `threshold` (Python `reference`). A gene at its reference scores zero, which is neither in nor out. The clamp explains why two samples that differ widely can give nearly the same model.
+The score of a gene is 5·ln(level / reference), clamped to [−5, 10]. The reference level is `threshold` (Python `reference`). A gene at its reference scores zero, which is neither in nor out. The clamp explains why two samples that differ widely can give nearly the same model.
 
 ::::{python} The example shows the clamp on three genes.
 <!-- run-examples: skip -->
@@ -315,7 +315,7 @@ A negative score is a statement. `Not detected` scores -8, which pushes a reacti
 
 ### One gene in several cell types
 
-A tissue has several cell types, and a gene can be measured differently in each. `PKM` in the excerpt is `High` in hepatocytes and `Low` in bile duct cells.
+A tissue has several cell types, and a gene can be measured differently in each. `PKM` (`ENSG00000067225`) in the excerpt is `High` in hepatocytes and `Low` in bile duct cells.
 
 ::::{python} In MATLAB, `scoreModel` combines the cell types as set by `multipleCellScoring`.
 ```python
@@ -330,7 +330,7 @@ PKM  best +20.0, average +15.0
 ```
 ::::
 
-`'max'` (Python `"best"`) takes the maximum (+20.0 for `PKM`) and is the default. `'average'` (Python `"average"`) takes the mean (+15.0). The maximum describes the capacity of the tissue, and the mean describes its activity across cells. `celltype` (Python `celltype=`) selects one cell type, and the choice then does not arise.
+`'max'` (Python `"best"`) takes the maximum (+20.0 for `PKM` in the excerpt) and is the default. `'average'` (Python `"average"`) takes the mean (+15.0). The maximum describes the capacity of the tissue, and the mean describes its activity across cells. `celltype` (Python `celltype=`) selects one cell type, and the choice then does not arise.
 
 `parseHPArna` (Python `parse_hpa_rna`) reads the RNA-seq file, whose header is `Gene`, `Gene name`, `Tissue` followed by the TPM columns. These values are quantities, so `scoreModel` (Python `rna_gene_scores`) applies the logarithmic rule of the expression data. Both sources end as a mapping from genes to scores, which `scoreModel` (Python `score_reactions_from_genes`) applies to the gene rules.
 

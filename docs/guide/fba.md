@@ -158,7 +158,7 @@ growth on 10 mmol glucose: 0.8370 /h
 :::
 ::::
 
-The upper bound of `1000` on the same reaction is the convention of the model for an unbounded flux, and it allows glucose secretion, which the model has no reason to use. A bound is one half of a pair, and the half that faces the direction of interest limits the result. [Growth media and conditions](media.md) sets all bounds of a medium at once and covers the opposite sign convention of `model.medium`.
+The upper bound of `1000` on the same reaction is the convention of the model for an unbounded flux, and it allows glucose secretion, which the model has no reason to use. A bound is one half of a pair, and the half that faces the direction of interest limits the result. [Growth media and conditions](media.md) sets all bounds of a medium at once and covers the opposite sign convention of `model.medium` in cobrapy.
 
 ## Temporary changes
 
