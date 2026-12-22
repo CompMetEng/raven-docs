@@ -246,7 +246,7 @@ fprintf('elemental %d, charge %d\n', balance.balanceStatus, balance.chargeStatus
 elemental 1, charge -1
 ```
 
-The element balance and the charge balance are reported separately, each as `1` (balanced), `0` (unbalanced), `-1` (undecidable) or `-2` (formula that cannot be parsed). An undecidable balance means that the check could not run, and a failed charge balance means that the charges differ.
+The element balance and the charge balance are reported separately. The element balance is `1` (balanced), `0` (unbalanced), `-1` (undecidable) or `-2` (formula that cannot be parsed). The charge balance is `1`, `0` or `-1`. An undecidable balance means that the check could not run, and a failed charge balance means that the charges differ.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
