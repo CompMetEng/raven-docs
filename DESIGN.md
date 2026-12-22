@@ -74,7 +74,7 @@ published on Read the Docs.
 
 ### 4.1 Home (first page)
 
-The home page has a hero (logo, the tag "MATLAB & Python" and a tagline that names both tools), the announcement banner, and then five sections with these headings, in this order:
+The home page has a tagline that names both tools, the announcement banner, and then five sections with these headings, in this order:
 
 - **Installation.** Tabs with the labels `MATLAB (git)`, `MATLAB (Add-Ons)`, `Python (pip)` and `Python (git)`, MATLAB first. The git tabs say that the clone is the development version and link the tags page of the repository; the page does not state a tag. The Python tabs say why a pre-release needs `--pre`. A link leads to the Installation page.
 - **Key features.** Six cards, each linking into the guide, with one sentence pattern.
@@ -240,7 +240,7 @@ Generated from source, organised so each function is shown for both languages.
 - **Links to the sibling site.** Through the intersphinx inventory of gecko-docs. `conf.py` adds the inventory only when it can be fetched; a site that is not reachable leaves a note in the log and does not fail the strict build.
 - **Citations.** `references.md` holds the papers and a short paragraph on citation: the Python package raven-toolbox with its version, and RAVEN 3 with the RAVEN 2.0 paper.
 - **Troubleshooting.** The form is the warning admonition at the end of a page. A row or item carries the error identifier where the function raises one (`RAVEN:badInput`), so a search for the identifier finds the page. There is no page of common errors.
-- **Layout CSS.** raven-docs uses the default theme layout. gecko-docs widens the page for its workflow diagrams; the difference is deliberate and does not belong in the shared stylesheet.
+- **Layout CSS.** raven-docs and gecko-docs have the same layout: a top menu, the list of pages at the left (248 px), the headings of the page at the right (208 px), and a column of 896 px for tables and code, in which text is 640 px wide.
 
 ## 5. Conventions
 
@@ -300,10 +300,10 @@ into the relevant section above.)*
   management (tag `raven-docs` releases and activate them in the RTD project;
   RTD shows the version selector). Not mike/gh-pages.
 - **docs-site standard:** the site follows the shared standard. The brand colour
-  is `#1A4888` in light mode and `#6aa6e8` in dark mode, the values in
-  `custom.css`, set as `--site-accent`, `--pst-color-primary` and
-  `--pst-color-link`. The logo is the wordmark, with a white version for dark
-  mode. Logos and the favicon are in `docs/_static` only. The scripts are shared
+  is `#1A4888` in light mode and `#7FB2EC` in dark mode, the values in
+  `custom.css`, set as `--site-accent`, from which `--pst-color-primary` and
+  `--pst-color-link` follow. The logo is the wordmark. The header shows it in
+  white in both modes, because the header is dark. Logos and the favicon are in `docs/_static` only. The scripts are shared
   with the other sites. The guide page titles keep their numbers; the standard
   does not require them.
 - **Warnings are errors:** Read the Docs and CI build with `-W`. Links to the
@@ -318,3 +318,4 @@ into the relevant section above.)*
 - **Rules for every session:** `CLAUDE.md` holds the baseline rules of the `craft` plugin, `.claude/settings.json` enables the `craft` and `docs-site` plugins and turns on the hooks in `.githooks`, and `.github/workflows/repo-hygiene.yml` runs `.github/scripts/repo_hygiene.py` on every pull request. They refuse a tool author, trailer, mention, branch name or pull request footer.
 - **Lipid conversion page:** `docs/guide/lipids.md` documents `slimer`, `unslimer` and the lipid config as a task page with code tabs. It explains the pooled (restrictive) and SLIME (permissive) formulations of the SLIMEr paper and the yeast-GEM issue about them (SysBioChalmers/yeast-GEM#289), says that the conversion is written for yeast-GEM and works for other models that have a lipid config, and runs on yeast-GEM with the profile `docs/data/lipid-profile.yml`.
 - **Landing page, navigation and footer.** The home page has the sections of §4.1 and no paper, citation, licence or source code text; `references.md` holds the papers, the citation paragraph and the licence. Installation is at the root of the sidebar, the navbar label is "Migration", the guide index follows the order of §4.7, and the footer holds the lab link and the sibling site. Links to gecko-docs go through its intersphinx inventory, which a missing site does not turn into a build failure. The Troubleshooting form (admonition) and the "Purpose" column of the function tables are kept.
+- **Site style (2026-12-22).** The text is set in STIX Two Text; menus, tables and the function entries are set in Source Sans 3, and code in Inconsolata. The fonts are stored in `docs/_static/fonts`. The header is `#14335E` in light mode and `#132A4A` in dark mode with white text. Links and the current entry are `#1A4888` (dark mode `#7FB2EC`), and strings in code have the colour of the other site. All other text is black or grey, and warnings have an amber line and a triangle. A linked function name is a link in the code font; code without a link has no colour and no box. Tables have three rules and columns that follow their content. A long line of code continues on the next line with an arrow in the margin, and a printed table scrolls. An output block that follows a code block has the label "Output". The banner is one line. The header has the search field, the colour mode and the two repositories by name. Between 960 and 1079 px of window width it leaves out the repositories, because the menu takes the room. The footer shows the icon of the other site in white in dark mode. `custom.css` is the same in raven-docs and gecko-docs except for the block of project colours and the workflow diagrams, which gecko-docs adds, and `docs/_ext/site_style.py` is the same in both.

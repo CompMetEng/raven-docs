@@ -1,138 +1,346 @@
 /* ===== PROJECT COLOURS: the only block that differs between sites ======
-   Take the brand colour from the logo. The primary colour is the brand colour
-   itself (tab and border colour); the accent is used for links and the language
-   badge, and is the same as the primary colour when the brand colour is dark
-   enough for text. The dark value keeps a contrast ratio
-   of at least 4.5:1 on the dark page background. The theme reads the
-   --pst-color-* variables as plain colours (for example
-   `border: .125rem solid var(--pst-color-primary)`), so a list of numbers
-   makes every rule that uses them invalid. */
+   accent: links and the current entry, the brand colour in light mode.
+   string: strings in code, in the colour of the sibling site, so that they do
+   not look like links. tint: background of code and of the banner.
+   band: the header, with white text in both modes. Text in accent and string
+   has a contrast of at least 4.5:1 on the page and on the tint, and white has
+   it on the band. */
 html[data-theme="light"] {
   --site-accent: #1A4888;
-  --site-accent-bg: rgba(26,72,136, .12);
-  --pst-color-primary: #1A4888;
-  --pst-color-link: #1A4888;
+  --pst-color-link-hover: #0C2A55;
+  --site-string: #2D6E3B;
+  --site-tint: #F4F6F9;
+  --site-band: #14335E;
 }
 html[data-theme="dark"] {
-  --site-accent: #6aa6e8;
-  --site-accent-bg: rgba(26,72,136, .12);
-  --pst-color-primary: #6aa6e8;
-  --pst-color-link: #6aa6e8;
+  --site-accent: #7FB2EC;
+  --pst-color-link-hover: #B4D3F6;
+  --site-string: #87D398;
+  --site-tint: #1C2229;
+  --site-band: #132A4A;
 }
 
-/* ===== Inline links: visible as links in body text ===================== */
-/* The theme gives body links a colour change but no underline. External
-   references carry their own icon, so they are excluded. */
-.bd-article a:not(.reference.external) {
-  text-decoration: underline;
-  text-underline-offset: 2px;
+/* ===== Fonts: SIL Open Font License, Latin and Greek subsets, 166 kB ============= */
+@font-face { font-family: "STIX Two Text"; src: url("fonts/stix-two-text-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "STIX Two Text"; src: url("fonts/stix-two-text-latin-wght-italic.woff2") format("woff2"); font-weight: 400 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "STIX Two Text"; src: url("fonts/stix-two-text-greek-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0370-03FF; }
+@font-face { font-family: "Source Sans 3"; src: url("fonts/source-sans-3-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("fonts/source-sans-3-latin-wght-italic.woff2") format("woff2"); font-weight: 200 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Inconsolata"; src: url("fonts/inconsolata-latin-wght-normal.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+
+/* ===== Theme variables ================================================= */
+html {
+  --serif: "STIX Two Text", "Times New Roman", Times, serif;
+  --pst-font-family-base: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --pst-font-family-heading: var(--serif);
+  --pst-font-family-display: var(--pst-font-family-base);
+  --pst-font-family-monospace: "Inconsolata", ui-monospace, Menlo, Consolas, monospace;
+  --pst-font-size-h1: 2.5rem;
+  --pst-font-size-h2: 1.75rem;
+  --pst-font-size-h3: 1.375rem;
+  --pst-font-size-h4: 1.1875rem;
+  --pst-header-height: 3.5rem;
+  --pst-sidebar-font-size: .9375rem;
+  /* Text is set to the measure; every table and code block has the width of the column. */
+  --measure: 40rem;
+  --column: 56rem;
+  --left: 15.5rem;
+  --right: 13rem;
+  --gap: 2.5rem;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --pst-color-text-base: #1B2026;
+  --pst-color-text-muted: #55606D;
+  --pst-color-border: #CDD3DA;
+  --site-hairline: #E1E5E9;
+  --site-alert: #9A5200;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --pst-color-background: #15181C;
+  --pst-color-on-background: #15181C;
+  --pst-color-text-base: #D6DADF;
+  --pst-color-text-muted: #A1A9B3;
+  --pst-color-border: #454D57;
+  --site-hairline: #2C333B;
+  --site-alert: #E9A766;
+}
+html[data-theme] {
+  --pst-color-primary: var(--site-accent);
+  --pst-color-link: var(--pst-color-primary);
+  --pst-color-secondary: var(--pst-color-primary);
+  --pst-color-accent: var(--pst-color-primary);
+  --pst-color-link-higher-contrast: var(--pst-color-primary);
+  --pst-color-target: color-mix(in srgb, var(--pst-color-primary) 14%, transparent);
+  --pst-color-inline-code: var(--pst-color-text-base);
+  --pst-color-surface: var(--site-tint);
+  --pst-color-secondary-bg: var(--site-tint);
 }
 
-/* ===== Home page title ================================================
-   The page keeps a real H1 for the document structure, search engines and
-   screen readers. The logo beneath it carries the visible title. Sphinx
-   slugifies the heading "# RAVEN" to the section id "raven", which is
-   unique in the site. */
-#raven > h1 {
-  position: absolute;
-  width: 1px; height: 1px;
-  padding: 0; margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+/* ===== Header ========================================================== */
+.bd-page-width { max-width: calc(var(--left) + var(--right) + var(--column) + 2 * var(--gap) + 4rem); }
+.bd-header.bd-navbar { background: var(--site-band) !important; box-shadow: none; }
+.bd-header :is(.pst-navbar-icon, .theme-switch-button, button.sidebar-toggle, .repositories, .repositories a) { color: #fff; }
+.bd-header ul.navbar-nav > li.nav-item > :is(.nav-link, .dropdown-toggle):is(*, :hover) { color: #fff; }
+.bd-header ul.navbar-nav > li.nav-item.current > .nav-link { box-shadow: inset 0 -3px #fff; }
+.bd-header ul.navbar-nav > li.nav-item > .nav-link::before { display: none; }
+.bd-header :is(a, button):not(.dropdown-item):focus-visible { outline: 3px solid #fff !important; outline-offset: 1px; box-shadow: none !important; }
+.bd-header .bd-header__inner { padding-inline: 2rem; }
+.bd-header :is(.bd-header__inner, .navbar-header-items) { flex-wrap: nowrap; }
+.bd-header .navbar-brand { padding: 0; }
+.bd-header .navbar-brand img { height: 1.9rem; }
+.bd-header .navbar-brand img.only-light { filter: brightness(0) invert(1); } /* the logo in white, as in dark mode */
+.bd-header .navbar-header-items__start { width: auto; min-width: calc(var(--left) + var(--gap) - 1rem); margin: 0 1rem 0 0; gap: 1.1rem; }
+.bd-header ul.navbar-nav > li.nav-item > .nav-link { margin-inline: .65rem; font-size: 1rem; }
+.bd-header ul.navbar-nav > li.nav-item:first-child > .nav-link { margin-left: 0; }
+.bd-header .search-button-field { border-radius: 3px; border-color: transparent; background: var(--pst-color-background); color: var(--pst-color-text-muted); }
+.bd-header .search-button__kbd-shortcut { display: none; }
+.repositories { margin: 0; white-space: nowrap; font-size: .9375rem; }
+.repositories a { margin-left: .4rem; text-decoration: underline; text-underline-offset: .2em; }
+.repositories a:hover { text-decoration-thickness: 2px; }
+.bd-header-announcement { justify-content: flex-start; min-height: 0; padding: .3rem max(2rem, 50% - (var(--left) + var(--right) + var(--column) + 2 * var(--gap)) / 2); text-align: left; font-size: .875rem; color: var(--pst-color-text-base); }
+.bd-header-announcement a { color: var(--pst-color-link); margin-right: .6rem; }
+
+/* ===== Page frame and the two lists ==================================== */
+.bd-container__inner { padding-inline: 2rem; }
+.bd-main .bd-content { justify-content: flex-start; }
+.bd-main .bd-content .bd-article-container { min-width: 0; max-width: var(--column); padding: 1.25rem 0 2rem; overflow: visible; }
+.bd-main .bd-content .bd-article-container .bd-article { padding: 0; }
+ul.bd-breadcrumbs li.breadcrumb-item { font-size: .875rem; font-weight: 400; }
+ul.bd-breadcrumbs li.breadcrumb-home a { margin-left: 0; padding-left: 0; }
+.header-article__inner { padding: 0; }
+/* The scroll bar of a list shows while the list is in use. */
+.bd-sidebar { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.bd-sidebar:is(:hover, :focus-within) { scrollbar-color: var(--pst-color-border) transparent; }
+@media (min-width: 960px) {
+  .bd-sidebar-primary { --pst-sidebar-primary-width: var(--left); margin-right: var(--gap); padding: 1.6rem .5rem 1rem 0; border-right: 0; }
+  .bd-sidebar-primary:not(:has(nav.bd-links li, #ethical-ad-placement > *)) { display: none; }
+}
+@media (min-width: 1200px) {
+  .bd-sidebar-secondary { width: var(--right); margin-left: var(--gap); padding: 1.6rem 0 1rem; }
+}
+nav.bd-links { margin-right: 0; }
+nav.bd-links p.bd-links__title { position: absolute; clip-path: inset(50%); }
+nav.bd-links p.caption { font-size: .8125rem; font-weight: 600; color: var(--pst-color-text-base); margin: 1.2rem 0 .3rem; }
+nav.bd-links li > a { padding: .17rem 0 .17rem .8rem; line-height: 1.35; }
+nav.bd-links .current > a { box-shadow: none; }
+nav.bd-links li.current > a[aria-current="page"] { padding-left: calc(.8rem - 2px); border-left: 2px solid var(--pst-color-primary); }
+.bd-sidebar code { color: inherit !important; font-weight: inherit; font-size: 1em; }
+.onthispage { font-size: .8125rem; font-weight: 600; color: var(--pst-color-text-base); }
+.onthispage :is(i, svg) { display: none; }
+.page-toc { border-left: 0; }
+.page-toc a.nav-link { padding-block: .14rem; font-size: .875rem; line-height: 1.35; overflow-wrap: anywhere; }
+.page-toc a.nav-link:is(.active, [aria-current="true"]) { padding-left: calc(1rem - 3px); border-left: 3px solid var(--pst-color-primary); box-shadow: none; }
+
+/* ===== Keyboard focus and the skip link ================================ */
+:is(.bd-article, .bd-sidebar, .bd-header .dropdown-menu) a:focus-visible { outline: 3px solid var(--pst-color-primary) !important; outline-offset: 1px; box-shadow: none; }
+.bd-sidebar a:focus-visible { outline-offset: -3px; }
+.skip-link { --pst-color-warning: var(--pst-color-text-base); --pst-color-warning-text: var(--pst-color-background); }
+.skip-link:not(:focus-within) { transform: translateY(-110%); }
+
+/* ===== Text ============================================================ */
+.bd-article { font: 400 1.1875rem/1.55 var(--serif); overflow-wrap: break-word; }
+.bd-article :is(p, ul, ol, dl, blockquote, hr, .admonition, .sd-dropdown) { max-width: var(--measure); }
+.bd-article :is(table, dl) :is(p, ul, ol) { max-width: none; }
+.bd-article p { margin-bottom: .9rem; }
+.bd-article :is(h1, h2, h3, h4) { font-weight: 600; line-height: 1.2; letter-spacing: -.005em; }
+.bd-article :is(h1, h2, h3, h4) code { font-size: 1em; font-weight: 600; }
+.bd-article h1 { font-weight: 500; margin: .4rem 0 1.1rem; }
+.bd-article h2 { margin: 3rem 0 .9rem; }
+.bd-article h3 { margin: 1.9rem 0 .6rem; }
+.bd-article h4 { margin: 1.5rem 0 .4rem; font-style: italic; }
+.bd-article p.rubric { font: 600 .9375rem/1.4 var(--pst-font-family-base); margin: 1.3rem 0 .4rem; padding: 0; border: 0; }
+.bd-article hr { border-color: var(--pst-color-border); opacity: 1; }
+.bd-article blockquote { margin: 0 0 1.1rem; padding: 0 0 0 1.1rem; border: 0; border-left: 1px solid var(--pst-color-border); border-radius: 0; background: none; }
+
+/* Links have a thin underline. A linked function name is a link in the code
+   font; code that is not a link has the colour of the text. */
+.bd-article a:not(.headerlink, .sd-stretched-link) {
+  color: var(--pst-color-link);
+  text-decoration: underline 1px color-mix(in srgb, currentColor 50%, transparent);
+  text-underline-offset: .18em;
+}
+.bd-article a:hover { color: var(--pst-color-link-hover); text-decoration: underline 2px; }
+.bd-article :is(sub, sup) { line-height: 0; }
+code.literal { font-size: 1em; font-weight: 450; padding: 0; border: 0; background: none; line-height: 1; font-variant-ligatures: none; }
+.bd-article a code { color: inherit; }
+/* A long name (class set by site_style.py) may break anywhere. */
+code.long .pre { white-space: normal; overflow-wrap: anywhere; }
+
+/* ===== Tables: three rules, as in a journal ============================ */
+.pst-scrollable-table-container { margin: 1.2rem -4px 1.6rem; padding: 0 4px; scrollbar-width: thin; } /* 4px: the focus frame of a link at the edge */
+.bd-article .table { width: 100%; margin: 0; font: 400 1rem/1.4 var(--pst-font-family-base); border: solid var(--pst-color-text-base); border-width: 1.5px 0; }
+.bd-article .table :is(th, td) { padding: .42rem 1.4rem .42rem 0; border: 0; background: none; vertical-align: top; }
+.bd-article .table :is(th, td):last-child { padding-right: 0; }
+.bd-article .table tr { background: none !important; }
+.bd-article .table thead tr { border-bottom: 1px solid var(--pst-color-text-base); }
+.bd-article .table tbody tr + tr { border-top: 1px solid var(--site-hairline); }
+.bd-article .table th { font-weight: 600; }
+@media (min-width: 641px) { .bd-article .table td:nth-child(3):last-child { width: 50%; } }
+.bd-article .table:has(th:nth-child(6)) :is(th, td) { padding-right: .8rem; }
+.bd-article .table p { margin: 0; }
+.bd-article .table code .pre { white-space: normal; }
+.bd-article .table code.long { overflow-wrap: break-word; }
+/* ===== Code: a listing, with its output below ========================== */
+html[data-theme] div.highlight { background: none; }
+div[class*="highlight-"] { margin: 1rem 0 1.4rem; }
+div.highlight pre {
+  margin: 0; padding: .7rem 1.25rem; border: 0; border-radius: 0; scrollbar-width: thin;
+  background: var(--site-tint); color: var(--pst-color-text-base);
+  font-size: 1.125rem; font-weight: 450; line-height: 1.35; font-variant-ligatures: none;
+}
+/* A long line continues on the next one. The arrow in the margin marks this
+   and is not copied. A line of a printed table keeps its columns and scrolls. */
+.highlight .line { display: block; position: relative; white-space: pre-wrap; overflow-wrap: break-word; }
+:is(.highlight-text, .highlight-none, .highlight-default) .line.columns { white-space: pre; }
+.highlight .line::before {
+  content: "\21AA\A\21AA\A\21AA\A\21AA\A\21AA\A\21AA\A\21AA\A\21AA\A\21AA\A\21AA\A\21AA\A\21AA";
+  position: absolute; top: 1lh; bottom: 0; left: -1.05rem; overflow: hidden; white-space: pre;
+  color: var(--pst-color-text-muted); pointer-events: none;
+}
+:is(.highlight-text, .highlight-none, .highlight-default) .line.columns::before { content: none; }
+/* The scroll bar of a wide printed table is always visible. */
+div.highlight pre:has(.line.columns) { scrollbar-color: var(--pst-color-text-muted) var(--site-hairline); }
+/* Keywords bold, strings in the second colour, comments grey. */
+html[data-theme] .highlight pre span[class] { color: inherit; font-weight: inherit; background: none; border: 0; }
+html[data-theme] .highlight pre span[class^="k"] { font-weight: 700; }
+html[data-theme] .highlight pre span[class^="s"] { color: var(--site-string); }
+html[data-theme] .highlight pre span[class^="c"] { color: var(--pst-color-text-muted); }
+:is(.highlight-matlab, .highlight-python, .highlight-bash):has(+ .highlight-text) { margin-bottom: 0; }
+:is(.highlight-matlab, .highlight-python, .highlight-bash) + .highlight-text { margin-top: 0; }
+:is(.highlight-matlab, .highlight-python, .highlight-bash) + .highlight-text pre { background: none; border-bottom: 1px solid var(--pst-color-border); }
+:is(.highlight-matlab, .highlight-python, .highlight-bash) + .highlight-text .highlight::before {
+  content: "Output"; display: block; padding: .5rem 1.25rem 0;
+  font: 600 .8125rem/1.2 var(--pst-font-family-base); color: var(--pst-color-text-muted);
 }
 
-/* ===== Tables: fit the article column ================================= */
-/* table-layout:auto has no upper bound on the width; a fixed layout capped at
-   the container makes long cells wrap. */
-.bd-article table {
-  table-layout: fixed;
-  width: 100%;
-  max-width: 100%;
+/* ===== Tabs: quiet words on a rule ===================================== */
+.bd-article .sd-tab-set { margin: 1.1rem 0 1.5rem; }
+.bd-content .bd-article .sd-tab-set > input + label {
+  margin: 0 1.2rem 0 0; padding: .1rem 0; border: 0; background: none; transform: none;
+  font: 400 .9375rem/1.5 var(--pst-font-family-base); color: var(--pst-color-text-muted);
 }
-.bd-article table td,
-.bd-article table th {
-  overflow-wrap: break-word;
-}
-/* Sphinx wraps inline code in a nowrap span. In table cells a long identifier
-   list would widen the table, so there a code token may break. */
-.bd-article table code .pre {
-  white-space: normal;
-  overflow-wrap: break-word;
-}
+.bd-content .bd-article .sd-tab-set > input + label:hover { color: var(--pst-color-link-hover); text-decoration: underline; }
+.bd-content .bd-article .sd-tab-set > input:checked + label { font-weight: 600; color: var(--pst-color-text-base); box-shadow: inset 0 -2px 0 currentColor; }
+.bd-content .bd-article .sd-tab-set > input:focus-visible + label { outline: 3px solid var(--pst-color-primary); outline-offset: 2px; }
+.bd-content .bd-article .sd-tab-set > .sd-tab-content { padding: .9rem 0; border: solid var(--pst-color-border); border-width: 1px 0; border-radius: 0; background: none; }
+/* Code touches the rules; a tab set in a tab has one closing rule. */
+.bd-content .bd-article .sd-tab-content:has(> [class*="highlight-"]:first-child) { padding-top: 0; }
+.bd-content .bd-article .sd-tab-content:has(> [class*="highlight-"]:last-child) { padding-bottom: 0; }
+.bd-content .bd-article .sd-tab-content:has(> .sd-tab-set:only-child) { padding: .4rem 0 0; border-bottom: 0; }
+.sd-tab-content > .highlight-text:last-child pre { border-bottom: 0 !important; }
 
-/* ===== Home page hero ================================================= */
-.site-hero { text-align: center; padding: 1.5rem 0 1rem; }
-/* align-items:flex-end puts the badge's bottom edge on the logo's bottom
-   edge, whatever the rendered height of the logo is. */
-.site-logo-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: .6rem;
-  margin-bottom: .8rem;
-}
-.site-tag {
-  display: inline-block; font-size: .7rem; font-weight: 700;
-  letter-spacing: .07em; text-transform: uppercase;
-  color: var(--site-accent);
-  background: var(--site-accent-bg);
-  border-radius: 20px; padding: .2rem .75rem;
-  /* margin 0: the theme's paragraph spacing would lift the badge off the
-     bottom edge of the logo. */
-  margin: 0;
-}
-.site-tagline {
-  font-size: .95rem; color: var(--pst-color-text-muted);
-  max-width: 560px; margin: 0 auto; line-height: 1.65;
-}
+/* ===== Boxes, folded parts, badges ===================================== */
+.bd-article div.admonition { margin: 1.4rem 0; padding: .1rem 0 .1rem 1.1rem; border: 0; border-left: 3px solid var(--pst-color-primary); border-radius: 0; box-shadow: none !important; background: none; }
+.bd-article div.admonition:is(.warning, .caution, .attention, .danger, .error) { border-color: var(--site-alert); }
+.bd-article .admonition > .admonition-title.admonition-title { margin: 0 0 .4rem; padding: 0; background: none; font: 600 1.0625rem/1.4 var(--pst-font-family-base); }
+.bd-article .admonition > .admonition-title.admonition-title::after { content: none; }
+/* The sign of a warning is a triangle, not the colour alone. */
+.bd-article .admonition:is(.warning, .caution, .attention, .danger, .error) > .admonition-title::before { position: static; content: var(--pst-icon-exclamation-triangle); font: var(--fa-font-solid); font-size: .9em; margin: 0 .5em 0 0; color: var(--site-alert); }
+.bd-article .admonition > .admonition-title ~ * { margin-left: 0; margin-right: 0; }
+.bd-article details.sd-dropdown { box-shadow: none !important; }
+.bd-article details.sd-dropdown summary.sd-card-header { padding: .5rem 1rem; border: 0 !important; background: var(--site-tint); font: 600 1rem/1.4 var(--pst-font-family-base); }
+.bd-article details.sd-dropdown summary.sd-card-header + div.sd-summary-content { padding: .9rem 1rem; border: 0 !important; background: none; }
+.bd-article .sd-badge { padding: 0 .35em; border: 1px solid var(--pst-color-border); border-radius: 2px; background: none !important; color: var(--pst-color-text-muted) !important; font: 400 .8125rem/1.35 var(--pst-font-family-base); text-decoration: none !important; }
 
-/* ===== Home page logo: one image per colour scheme ==================== */
-.site-logo-light, .site-logo-dark {
-  max-width: 340px;
-  width: 100%;
-  height: auto;
-  /* The theme gives content images a white backing. The logos are
-     transparent and read on either background. */
-  background-color: transparent !important;
-}
-.site-logo-dark { display: none; }
-html[data-theme="dark"] .site-logo-light { display: none; }
-html[data-theme="dark"] .site-logo-dark { display: inline; }
+/* ===== Function entries of the API pages: sans serif, for lookup ======== */
+#reference { font: 400 1.0625rem/1.5 var(--pst-font-family-base); }
+#reference h2 { font-family: var(--serif); }
+#reference h3 { position: sticky; top: var(--pst-header-height); z-index: 2; margin: 2.4rem 0 .7rem; padding: .45rem 0 .35rem; border-bottom: 1px solid var(--pst-color-text-base); background: var(--pst-color-background); font: 700 1.375rem/1.3 var(--pst-font-family-monospace); }
+#reference p { margin-bottom: .7rem; }
+#reference div.highlight pre { font-size: 1.0625rem; }
+/* The signature of a Python function is one piece of inline code. */
+#reference h3 + p:has(> code:only-child) { max-width: none; }
+#reference h3 + p > code:only-child { display: block; padding: .7rem 1.25rem .7rem 2.85rem; text-indent: -1.6rem; background: var(--site-tint); font-size: 1.0625rem; line-height: 1.35; }
+#reference h3 + p > code:only-child .pre { white-space: normal; }
+/* An argument: the name and the type at the left, the description beside them. */
+#reference dl.myst { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: .3rem 1.5rem; max-width: none; margin: 0 0 1rem; }
+#reference dl.myst > dt { grid-column: 1; font-weight: 400; overflow-wrap: anywhere; }
+#reference dl.myst > dt code { font-weight: 700; }
+#reference dl.myst > dd { grid-column: 2; margin: 0; }
+#reference dl.myst > dd > :last-child { margin-bottom: 0; }
 
-/* ===== Footer: the lab and the sibling site ========================== */
-.site-footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .5rem 1.5rem;
-  margin: 0;
+/* ===== Home page: headings in the left column, content beside them ====== */
+/* The header has the logo, so the page starts with the tagline. */
+section:has(> .site-hero) > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.site-logo-row, .site-logo-light, .site-logo-dark, .site-tag { display: none; }
+.bd-article .site-tagline { max-width: 56rem; margin: 1.5rem 0 1rem; font-size: 2rem; line-height: 1.3; text-wrap: balance; }
+@media (min-width: 960px) {
+  .bd-main .bd-content .bd-article-container:has(.site-hero) { max-width: none; }
+  section:has(> .site-hero) > section { display: grid; grid-template-columns: var(--left) minmax(0, var(--column)); column-gap: var(--gap); margin-top: 2.6rem; padding-top: .8rem; border-top: 1px solid var(--pst-color-border); }
+  .bd-article section:has(> .site-hero) > section > h2 { grid-row: 1 / span 9; margin: 0; }
+  .bd-article section:has(> .site-hero) > section > :not(h2) { grid-column: 2; margin-top: 0; }
+  /* The rules of the first row of cards lie on the rule of the section. */
+  .bd-article section:has(> .site-hero) > section > .sd-container-fluid { margin-top: calc(-.8rem - 1px) !important; }
 }
-.site-footer-link {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-}
-.site-footer-link img {
-  height: 20px;
-  width: 20px;
-  background-color: transparent !important;
-}
+/* A card has a rule above it and no frame. */
+.bd-article .sd-container-fluid { margin: 0 !important; padding: 0; }
+.bd-article .sd-row { --sd-gutter-x: 2rem; }
+.bd-article .sd-card { border: 0; border-top: 1px solid var(--pst-color-border); border-radius: 0; background: none; }
+html[data-theme] .bd-article .sd-shadow-sm { box-shadow: none !important; }
+.bd-article .sd-card-hover:hover { transform: none; }
+.bd-article .sd-card-body { padding: .6rem 0 1.1rem; font: 400 1rem/1.45 var(--pst-font-family-base); }
+.bd-article .sd-card-title { font: 600 1.1875rem/1.3 var(--serif); margin-bottom: .2rem; }
+.bd-article .sd-card:has(> .sd-stretched-link) .sd-card-title { color: var(--pst-color-link); text-decoration: underline 1px color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: .18em; }
 
-/* ===== Narrow screens ================================================= */
-/* A fixed layout gives every column the same width, about 110 px on a phone,
-   and breaks identifiers in the middle of a word. Below the breakpoint the
-   table keeps its natural column widths and scrolls sideways inside the
-   article. */
+/* ===== Previous, next, footer ========================================== */
+.prev-next-area { border-top: 1px solid var(--pst-color-border); padding-top: .6rem; }
+.prev-next-area a { padding-inline: 0; }
+.prev-next-area a p.prev-next-title { font-size: 1rem; font-weight: 400; }
+.bd-footer .bd-footer__inner { padding-inline: 2rem; }
+.site-footer { display: flex; flex-wrap: wrap; gap: .5rem 1.8rem; margin: 0; font-size: .9375rem; }
+.site-footer-link { display: inline-flex; align-items: center; gap: .4rem; }
+.site-footer-link img { width: 20px; height: 20px; object-fit: contain; background-color: transparent !important; }
+html[data-theme="dark"] .site-footer-link img[src*="-icon"] { filter: brightness(0) invert(1); } /* the dark toolbox icon in white */
+
+/* ===== Narrower windows ================================================ */
+@media (max-width: 1439px) {
+  .bd-header .navbar-header-items__start { min-width: 0; margin-right: 1.2rem; }
+  .bd-header ul.navbar-nav > li.nav-item > .nav-link { margin-inline: .4rem; }
+  .bd-header .search-button-field > :not(svg, i) { display: none; }
+  .repositories span { position: absolute; clip-path: inset(50%); }
+}
+@media (max-width: 1399px) {
+  html { --left: 14rem; --right: 11.5rem; --gap: 2rem; }
+}
+@media (min-width: 960px) and (max-width: 1199px) {
+  .repositories { font-size: .875rem; }
+  .bd-header .navbar-brand img { height: 1.6rem; }
+  .bd-header .navbar-header-items__start { gap: .8rem; margin-right: .6rem; }
+  .bd-header ul.navbar-nav > li.nav-item > .nav-link { margin-inline: .3rem; font-size: .9375rem; }
+}
+@media (min-width: 960px) and (max-width: 1079px) {
+  .bd-header .navbar-item:has(.repositories) { display: none; } /* no room beside the menu */
+}
+@media (max-width: 959px) {
+  .bd-container__inner, .bd-header .bd-header__inner, .bd-footer .bd-footer__inner { padding-inline: 1.1rem; }
+  .bd-header .navbar-header-items__start { gap: .8rem; margin: 0 auto 0 .2rem; }
+  .bd-header .navbar-persistent--mobile { margin-left: 0; }
+  .bd-header button:is(.primary-toggle, .secondary-toggle) { margin: 0; }
+  .bd-header .bd-header__inner { column-gap: .35rem; }
+  .bd-header .navbar-brand img { height: 1.6rem; }
+  .bd-header-announcement { padding: .4rem 1.1rem; line-height: 1.35; }
+  .bd-article .site-tagline { font-size: 1.5rem; }
+}
 @media (max-width: 640px) {
-  .bd-article table {
-    table-layout: auto;
-    display: block;
-    overflow-x: auto;
-    max-width: 100%;
-  }
-  .bd-article table code .pre {
-    white-space: nowrap;
-  }
+  html { --pst-font-size-h1: 2rem; --pst-font-size-h2: 1.5rem; }
+  .bd-article { font-size: 1.125rem; }
+  .bd-article div.highlight pre { font-size: 1rem; }
+  .bd-header .bd-header__inner { padding-inline: .8rem; }
+  .bd-header .navbar-brand img { height: 1.3rem; }
+  .bd-header .navbar-header-items__start { gap: .5rem; }
+  /* Three columns: the third one goes below the other two. More columns scroll. */
+  .bd-article .table { width: auto; min-width: 100%; }
+  .bd-article .table :is(th, td) { padding-right: .9rem; }
+  .bd-article .table td:last-child { min-width: 10rem; }
+  .bd-article .table:has(th:nth-child(3):last-child) { display: block; width: 100%; }
+  .bd-article .table:has(th:nth-child(3):last-child) :is(thead, tbody) { display: block; }
+  .bd-article .table:has(th:nth-child(3):last-child) tr { display: grid; grid-template-columns: 44% 56%; padding: .4rem 0; }
+  .bd-article .table:has(th:nth-child(3):last-child) :is(th, td) { min-width: 0; padding: 0 .6rem 0 0; font-size: .9375rem; overflow-wrap: anywhere; }
+  .bd-article .table:has(th:nth-child(3):last-child) td:nth-child(-n + 2) code { font-size: .875rem; }
+  .bd-article .table:has(th:nth-child(3):last-child) :is(th, td):last-child { grid-column: 1 / -1; padding-top: .15rem; }
+  .bd-article .table:has(th:nth-child(3):last-child) th:last-child { position: absolute; clip-path: inset(50%); }
+  #reference dl.myst { display: block; }
+  #reference dl.myst > dd { margin: 0 0 .6rem 1.2rem; }
 }

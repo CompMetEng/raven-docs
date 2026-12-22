@@ -8,6 +8,9 @@ from __future__ import annotations
 
 import sys
 import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "_ext"))
 
 project = "RAVEN"
 copyright = "CompMetEng"
@@ -18,6 +21,7 @@ extensions = [
     "sphinx_design",
     "sphinx_copybutton",
     "sphinx.ext.intersphinx",
+    "site_style",  # _ext/site_style.py: tab labels, long names and code lines
 ]
 
 # cobrapy's inventory, which scripts/autolink.py uses to link cobrapy names on
@@ -111,7 +115,12 @@ html_theme_options = {
         },
     ],
     "use_edit_page_button": False,
-    "navbar_end": ["theme-switcher", "navbar-icon-links"],
+    "navbar_align": "left",
+    "header_links_before_dropdown": 6,
+    # repositories.html names the two repositories of icon_links in the header.
+    "navbar_end": ["theme-switcher", "repositories"],
+    # The header and both lists stay in view while the page scrolls.
+    "back_to_top_button": False,
     # One footer: the lab and the GECKO documentation. The theme's copyright and
     # Sphinx version lines are left out.
     "footer_start": ["site-footer"],
@@ -119,20 +128,21 @@ html_theme_options = {
     "footer_end": [],
     # The wordmark already carries the "RAVEN" text, so no separate navbar
     # logo text is needed alongside it.
+    # custom.css shows both in white, because the header is dark in both modes.
     "logo": {
         "image_light": "_static/raven-logo.png",
         "image_dark": "_static/raven-logo-white.png",
     },
     "announcement": (
-        "This site documents RAVEN <strong>3.0.0b3</strong> "
-        "(MATLAB and Python), a pre-release version. The API may still "
-        "change before the stable 3.0.0 release. The latest stable version "
-        "is RAVEN <strong>2.11.4</strong>, installed with the MATLAB "
-        "Add-Ons manager. "
-        '<a href="{upgrade}">Upgrade from RAVEN 2</a> | '
-        '<a href="{release_notes}">Release notes</a>.'
+        "Pre-release RAVEN <strong>3.0.0b3</strong>: the API may change before 3.0.0. "
+        "Stable: RAVEN <strong>2.11.4</strong>, a MATLAB Add-On. "
+        '<a href="{upgrade}">Upgrade from RAVEN 2</a> '
+        '<a href="{release_notes}">Release notes</a>'
     ),
 }
+
+# The left column holds the list of pages only; the home page has none.
+html_sidebars = {"index": [], "**": ["sidebar-nav-bs.html"]}
 
 html_context = {
     "default_mode": "auto",
@@ -146,9 +156,6 @@ def setup(app):
     and writes static pages before Sphinx's own file discovery runs;
     scripts/autolink.py then links function names on the guide pages.
     """
-    from pathlib import Path
-    import sys
-
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
     import autolink
     import gen_api_pages
