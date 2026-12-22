@@ -8,7 +8,7 @@ A draft model has holes: reactions that cannot carry flux because an upstream st
 |---|---|---|
 | `gapReport` | `gap_report` | find the holes first |
 | `fillGaps` | `connect_blocked_reactions` | add template reactions so that blocked reactions can carry flux |
-| `gapFillFastLP` | `fill_gaps_fast_lp` | the linear programming (LP) formulation (fastGapFill and swiftGapFill) |
+| `gapFillFastLP` | `fill_gaps_fast_lp` | the linear programming (LP) formulation (fastGapFill) |
 | `gapFillMILP` | `fill_gaps_milp` | the mixed-integer linear programming (MILP) formulation, for the cases where the LP is not sufficient |
 | `gapFillTopological` | `analyse_topology` | connectivity without solving an LP |
 | `fitTasks` | `fill_tasks` | fill until a task passes ([Metabolic tasks](tasks.md)) |
@@ -142,7 +142,7 @@ Both toolboxes return the reaction that was removed, and this identity is the re
 
 In MATLAB, `fillGaps` takes a cell array of templates, and `gapFillFastLP` and `gapFillMILP` take one model.
 
-`gapFillFastLP` (Python `fill_gaps_fast_lp`) (fastGapFill and its `swift` variant) solves one LP per blocked reaction. Each LP of the default variant forces a flux through that reaction and minimises a sum of absolute fluxes. In MATLAB, the sum covers all other reactions of the merged model. In Python, it covers the template reactions. The set over all LPs can be larger than the smallest set of template reactions. The method is fast and scales to a genome-scale draft.
+`gapFillFastLP` (Python `fill_gaps_fast_lp`) (fastGapFill) solves at most one LP per blocked reaction. Each LP forces a flux through that reaction and minimises the sum of the absolute fluxes of all other reactions of the merged model. The set over all LPs can be larger than the smallest set of template reactions. The method is fast and scales to a genome-scale draft.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -158,9 +158,9 @@ gapFillFastLP: 2 blocked reaction(s) found in draft model.
 [Warning: ... were renamed: ...]
 
 gapFillFastLP: 1 reaction(s) cannot be rescued by the universal database.
-gapFillFastLP: 1/2 blocked reaction(s) are rescuable; running fast...
-gapFillFastLP: added 3 reaction(s) from universal database.
-3 reactions added
+gapFillFastLP: 1/2 blocked reaction(s) are rescuable.
+gapFillFastLP: added 4 reaction(s) from universal database.
+4 reactions added
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -179,8 +179,10 @@ print(f"{len(result.added_reactions)} reactions added")
 :::
 ::::
 
-:::{difference} MATLAB adds 3 reactions and Python adds 1
-The MATLAB example adds 3 reactions and the Python example adds 1 (MATLAB adds 8 with Gurobi: the LP has alternative optima, and the solver selects one). The reactions in the LP and the sum that it minimises differ between the toolboxes. The MATLAB call first merges the whole template into the draft and renames every identifier that the draft already has, with a warning that lists the renamed identifiers. Its universal database therefore holds a second copy of the reactions of the draft, and the LP can rescue a blocked reaction through those duplicates. `fill_gaps_fast_lp` matches by identifier and treats the shared reactions as present already, so the missing reaction is the sole candidate.
+`gapFillFastLP` (Python `fill_gaps_fast_lp`) merges the whole template into the draft and renames every identifier that the draft already has. The MATLAB function lists the renamed identifiers in a warning. The merged model therefore holds a second copy of the reactions of the draft, with the suffix `_smallYeast` here. A flux through a reaction and through its copy have the same cost, so the LP has alternative optima and the solver selects one. `ADH1` is in every result, and an added reaction with the suffix is a copy of a reaction that the draft already has.
+
+:::{difference} The number of added reactions depends on the toolbox and the solver
+In this example, `gapFillFastLP` adds 4 reactions with GLPK, 8 with Gurobi and 15 with HiGHS. `fill_gaps_fast_lp` adds 1 reaction with GLPK, 8 with Gurobi and 7 with HiGHS.
 :::
 
 ## MILP formulation

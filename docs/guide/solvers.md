@@ -48,14 +48,14 @@ model.reactions.get_by_id("o2IN").upper_bound = 1000.0
 :sync: matlab
 
 ```matlab
-fprintf('RAVEN solver preference: %s\n', getpref('RAVEN', 'solver'));
+fprintf('RAVEN solver: %s\n', getRavenSolver());
 ```
 
 ```text
-RAVEN solver preference: ...
+RAVEN solver: ...
 ```
 
-This is the solver stored on the installation, and the output is therefore elided. A choice made with `'persist', false` holds for the session and is not shown here. `getpref` gives an error when no solver is stored. `checkRaven` tests the solvers, stores one that works and prints its name.
+The output depends on the installation. `getRavenSolver` returns the solver that RAVEN uses: the one that `setRavenSolver` selected in this session, or the stored one. When neither exists, it selects Gurobi if it works and HiGHS otherwise, for the session only. `checkRaven` tests the solvers, stores one that works and prints its name.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -72,7 +72,7 @@ default: ...
 this model: ...
 ```
 
-The output depends on the solvers that are installed. raven-toolbox sets the default when it is imported: Gurobi when it is installed and licensed, and HiGHS otherwise. Both lines print `raven_toolbox.utils.highs_interface` for HiGHS and `optlang.gurobi_interface` for Gurobi.
+The output depends on the solvers that are installed. raven-toolbox sets the default when it is imported: Gurobi when it solves a problem with more than 2000 variables, and HiGHS otherwise. The licence that `pip install gurobipy` includes is limited to 2000 variables, so HiGHS is the default with it. Both lines print `raven_toolbox.utils.highs_interface` for HiGHS and `optlang.gurobi_interface` for Gurobi.
 
 cobrapy has two levels. `Configuration()` holds the default for models created afterwards, and `model.solver` is the interface that a model uses.
 :::

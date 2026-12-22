@@ -63,7 +63,7 @@ fprintf('%d amplification target(s) of %d reactions\n', ...
 ```
 
 ```text
-14 amplification target(s) of 53 reactions
+12 amplification target(s) of 53 reactions
 ```
 
 `targets.logical` flags the amplification targets, as does `targets.amplify`, and `targets.knockdown` and `targets.knockout` hold the others.
@@ -84,8 +84,8 @@ print(f"enforced flux from {result.enforced[0]:.3f} to {result.enforced[-1]:.3f}
 ```
 
 ```text
-14 amplification target(s) of 53 reactions
-40 rows in total, both directions
+12 amplification target(s) of 53 reactions
+38 rows in total, both directions
 enforced flux from 0.180 to 1.800
 ```
 
@@ -99,7 +99,7 @@ enforced flux from 0.180 to 1.800
 
 The scan runs for `iterations` (Python `n_steps`) steps, ten by default. The top of the scan is `coefficient` (Python `max_fraction`) times the theoretical maximum product flux, `0.9` by default. The enforced flux is a lower bound on the target reaction by default.
 
-`corrThreshold` (Python `correlation_threshold`) determines what counts as a target. A reaction is kept when the absolute Pearson correlation between its flux and the enforced product flux is at least this value, `0.9` by default. Alternative optima make individual fluxes change erratically between steps, and the threshold removes the reactions whose flux is not close to linear in the enforced flux. It does not remove a flux that is constant apart from the solver tolerance. In the example, `glcIN` and `HXK` are listed as amplification targets with a slope of 0.000. Rank the targets by slope or score, and ignore those with a slope close to zero.
+`corrThreshold` (Python `correlation_threshold`) determines what counts as a target. A reaction is kept when the absolute Pearson correlation between its flux and the enforced product flux is at least this value, `0.9` by default. Alternative optima make individual fluxes change erratically between steps, and the threshold removes the reactions whose flux is not close to linear in the enforced flux. A reaction whose flux changes by less than 1e-5 of its maximum is left out, because its flux is constant apart from the solver tolerance. The slope or the score ranks the targets that remain.
 
 ## Reading the scan
 
@@ -111,7 +111,7 @@ The reliability of a target depends on the trend behind it. The scan matrix, whi
 
 ```matlab
 idx = find(targets.logical);
-[~, order] = sort(abs(targets.slope(idx)), 'descend');
+[~, order] = sort(round(abs(targets.slope(idx)), 3), 'descend');
 for i = 1:min(5, numel(order))
     j = idx(order(i));
     fprintf('  %-10s slope %8.3f\n', model.rxns{j}, targets.slope(j));

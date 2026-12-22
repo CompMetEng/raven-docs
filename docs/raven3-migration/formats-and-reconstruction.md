@@ -59,7 +59,7 @@ A file in an older SBML level or version has to be converted before `importModel
 (raven-cobra-interoperability)=
 ### RAVEN⇄COBRA interoperability
 
-The function `conversion/ravenCobraWrapper.m` keeps its signature, `newModel = ravenCobraWrapper(model)`. RAVEN 3 fixes two bugs that change its output. One is a stale variable that could reuse the wrong MIRIAM data in the conversion of gene annotations. The other is a mismatch of gene IDs that contain regular-expression metacharacters, for example `ENSG00000141510.16`, when the `rules` field is built from `grRules`.
+The function `conversion/ravenCobraWrapper.m` keeps its signature, `newModel = ravenCobraWrapper(model)`. RAVEN 3 fixes bugs that change its output. One is a stale variable that could reuse the wrong MIRIAM data in the conversion of gene annotations. Another is a mismatch of gene IDs that contain regular-expression metacharacters, for example `ENSG00000141510.16`, when the `rules` field is built from `grRules`. The conversion of EC codes, of several identifiers per entry and of the fields `b`, `csense` and `osenseStr` is also corrected.
 
 ---
 
@@ -106,20 +106,20 @@ The functions `curation/downloadGenomeData.m`, `curation/getGeneData.m` and `cur
 (gpr-parsing)=
 ## Parsing of gene-reaction rules
 
-RAVEN 3 parses gene-reaction rules into a tree. Five functions use the parser: `removeGenes`, `expandModel`, `findPotentialErrors`, `diffModels` and `curateModelFromTables`. `importModel` standardises the rules in text form and does not rebuild them from the tree. A rule that is not in disjunctive normal form keeps its text, apart from the case of its operators and extra spaces.
+RAVEN 3 parses gene-reaction rules into a tree. The table lists the functions in which this changes the result. `importModel` and `addRxns` standardise the rules with `standardizeGrRules`, which uses the parser as well. A rule that is not in disjunctive normal form keeps its text, apart from the case of its operators and extra spaces.
 
 | Function | RAVEN 2 parsing | RAVEN 3 parsing |
 |---|---|---|
 | `removeGenes` | Substring match on the gene ID (`"10"` also matches `"100"`) | Match on the exact gene token |
 | `expandModel` | Split on `' or '` after the parentheses are removed. An `AND`-ed subunit in a nested rule can be dropped | Isozyme expansion from the parse tree, which keeps nested `AND` and `OR` |
 | `findPotentialErrors` | Local function of `core/standardizeGrRules.m`. A string-pattern check for `") and ("` and similar patterns, with false positives on valid rules. Returns indices | A function of its own. Parse-tree detection of rules that are not in disjunctive normal form (DNF). `issues = findPotentialErrors(model)` returns a structure array with the fields `index`, `rxn`, `grRule` and `reason` |
-| `diffModels` | Not present | Compares grRules. Two rules are equal when their DNF forms are equal after sorting of genes and clauses, without absorption: `A or (A and B)` differs from `A` |
+| `diffModels` | Not present | Compares grRules. Two rules are equal when their DNF forms are equal after sorting of genes and clauses. A clause that contains all genes of another clause is left out, so `A or (A and B)` equals `A` |
 | `curateModelFromTables` | Not present | Parses the rules of the table input |
 
-`addRxns` does not use the parser. It takes the new gene IDs of a grRule from `getGenesFromGrRules`, which splits at the space-bounded tokens `and`, `or`, `&` and `|`. RAVEN 2 split at the substrings "and" and "or" anywhere, so an ID such as `band1` was cut at "and".
+`addRxns` takes the new gene IDs of a grRule from `getGenesFromGrRules`, which reads `and`, `or`, `&`, `&&`, `|` and `||` as operators when they are whole words. RAVEN 2 split at the substrings "and" and "or" anywhere, so an ID such as `band1` was cut at "and".
 
 The parser functions are in `utils/`. `parseGrRule` builds a tree with `type` (`'gene'`, `'and'` or `'or'`) and `children`. `grRuleToDNF` converts the tree to DNF, an OR of AND clauses. `isDnfGrRule` checks whether a rule has that form, and `grRuleToString` renders a tree as a canonical string.
 
 `parseGrRule` accepts `and` and `or` in any case and the symbols `&`, `&&`, `|` and `||`. It recognises operators as whole words, so `G1&G2` is one gene ID. A malformed rule raises `RAVEN:badGrRule`.
 
-The function `manipulation/standardizeGrRules.m`, which `importModel` calls, builds no parse tree. It converts ` AND ` and ` OR ` to lowercase and splits the rule at the space-bounded strings ` and ` and ` or `. It calls `findPotentialErrors` and returns the indices of rules that cannot be parsed or are not in DNF (`indexes2check`). A direct call lists these rules in one warning, and `importModel` passes `embedded` as `true`, which suppresses the warning. The function does not raise `RAVEN:badGrRule`.
+The function `manipulation/standardizeGrRules.m`, which `importModel` calls, writes every rule in DNF from its parse tree. It calls `findPotentialErrors` and returns the indices of rules that cannot be parsed or are not in DNF (`indexes2check`). A direct call lists these rules in one warning, and `importModel` passes `embedded` as `true`, which suppresses the warning. The function does not raise `RAVEN:badGrRule`.

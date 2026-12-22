@@ -106,7 +106,7 @@ Both call the same BLAST+ executables with the same parameters, so the hit count
 
 In Python, `run_blast` and `run_diamond` use every CPU that the process can run on unless `threads` is given. In MATLAB, `getBlast` and `getDiamond` use the cores assigned to MATLAB (`feature('numcores')`), and only `runSuppOrth` has a `threads` option.
 
-`getDiamond` (Python `run_diamond`) searches with DIAMOND, which was 12 and 14 times faster than BLASTP on two pairs of complete proteomes ([Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md)). It finds fewer weak hits. After the same identity, length and E-value cut-offs, the two programs kept 88 to 92 % of the same gene pairs.
+`getDiamond` (Python `run_diamond`) searches with DIAMOND, which was 12 and 14 times faster than BLASTP on two pairs of complete proteomes ([Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md)). It finds fewer weak hits. After the same identity, length and E-value cut-offs, the two programs kept 88 to 92 % of the same gene pairs. DIAMOND kept at most 25 hits per protein in that study, and `getDiamond` (Python `run_diamond`) keeps up to 500, as BLASTP does.
 
 `makeFakeBlastStructure` (Python `make_ortholog_hits`) puts orthology assignments from another source (OrthoFinder, OMA or a published table) into the structure that the transfer step expects, and no search is run.
 
@@ -269,7 +269,7 @@ A homology draft is a set of claims about the reactions of the organism. Three s
 :::{admonition} Troubleshooting
 :class: warning
 
-- The identifiers do not match. The FASTA headers must contain the gene identifiers of the template model, and the template id must equal the id given to the search. In MATLAB, `getModelFromHomology` stops with an error in both cases. In Python, `get_model_from_homology` warns when the genes do not match, and returns an empty draft without a message when the template id differs.
+- The identifiers do not match. The FASTA headers must contain the gene identifiers of the template model, and the template id must equal the id given to the search. `getModelFromHomology` (Python `get_model_from_homology`) stops with an error when the template id differs, and when fewer than 5 % of the genes of a template are in its hits.
 - UniProt headers are not accepted as gene ids. Gene ids that contain whitespace, parentheses, `|` or `&` cannot be written into a gene rule, and `getModelFromHomology` (Python `get_model_from_homology`) stops with an error. Reduce a header such as `sp|P33284|HXK_KLULA` to the accession before the search.
 - One template has the bias of one organism. Every reaction of the draft comes from the template, so the draft cannot have anything that the template lacks. Several templates, ordered with `preferredOrder` (Python `preferred_order`), spread the risk.
 - Absence is read as evidence. A missing reaction means that no acceptable hit was found, and it does not show that the organism lacks the capability. Sequencing gaps, divergent sequences and short proteins look the same.

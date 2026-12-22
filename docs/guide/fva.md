@@ -149,7 +149,7 @@ A reaction can show a wide range because it is part of a thermodynamically infea
 ```matlab
 [minFluxes, maxFluxes] = getAllowedBounds(model);
 span = full(maxFluxes - minFluxes);
-[~, order] = sort(span, 'descend');
+[~, order] = sort(round(span, 3), 'descend');
 fprintf('widest: %s (%.1f) and %s (%.1f)\n', ...
     model.rxns{order(1)}, span(order(1)), model.rxns{order(2)}, span(order(2)));
 
@@ -162,7 +162,7 @@ fprintf('with FRDS2 shut: growth %.4f /h, widest span %.1f\n', ...
 ```
 
 ```text
-widest: FRDS2 (1000.0) and SDH (1000.0)
+widest: SDH (1000.0) and FRDS2 (1000.0)
 with FRDS2 shut: growth 0.1222 /h, widest span 4.0
 ```
 

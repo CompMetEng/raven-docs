@@ -49,9 +49,7 @@ Both extractions are mixed-integer problems. Without Gurobi, both toolboxes use 
 
 The scheduled runs of a series have their own time limits. The limits are 120 s and 5000 s, plus a first run of 5 s in the last step of `1+1` and `2+1`, and 10000 s for `full`, which runs once.
 
-In MATLAB, with `setRavenSolver('glpk')`, RAVEN does not pass the `TimeLimit` of the schedule to GLPK, and `optimizeProb` sets a limit of 1000 s on every mixed-integer linear program (MILP) that GLPK solves.
-
-In Python, without `time_limit`, the scheduled runs keep these limits, for GLPK as for Gurobi.
+Both toolboxes pass these limits to every solver. In Python, the argument `time_limit` sets an upper limit for each run, and a run keeps its own limit when that is shorter.
 
 ## Template preparation
 
@@ -323,10 +321,10 @@ fprintf('%d rxns, %d genes\n', numel(contextModel.rxns), numel(contextModel.gene
 9544 rxns, 1785 genes
 ```
 
-Two argument errors fail without naming the argument:
+Two mistakes in the arguments give an error that does not always name the argument:
 
 - `hpaData` is the fourth positional argument. When it is skipped, the string `'transcrData'` is taken as `hpaData`, and the expression struct is assigned to `transcrData` by position.
-- The name of the step list is `'INITSteps'`. An unrecognised name is taken as a positional value, and the misleading error message `Metabolomics contains the same metabolite multiple times` appears.
+- The name of the step list is `'INITSteps'`. A misspelled name next to a correct one stops with the error `Unknown option` and a list of the options. A misspelled name alone is taken as a positional value, and the error message does not name it.
 :::
 :::{tab-item} 🐍 Python
 :sync: python

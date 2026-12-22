@@ -130,7 +130,7 @@ bounds: [0 Inf], genes: YFR053C
 
 `eqnType` specifies how the equation is written. The value `1` or `"id"` matches the metabolites against `model.mets`. The value `2` or `"name"` matches against `model.metNames` and uses `compartment` for the location. The value `3` or `"name[comp]"` reads the compartment from the token.
 
-`allowNewGenes` is required because `YFR053C` is not in the model. `allowNewMets` also accepts a string, which becomes the prefix of the generated identifiers. Metabolites added with `addMets` first have more annotation than `addRxns` can infer.
+`allowNewGenes` is needed here, because `YFR053C` is not in the model. `allowNewMets` also accepts a string, which becomes the prefix of the generated identifiers. Metabolites added with `addMets` first have more annotation than `addRxns` can infer.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -145,7 +145,7 @@ add_reactions_from_equations(model, [
         "equation": "m2 + m5 => m7 + m6",
         "gene_reaction_rule": "YFR053C",
     },
-])
+], allow_new_genes=True)
 
 hex1 = model.reactions.get_by_id("HEX1")
 print(hex1.reaction)
@@ -157,18 +157,16 @@ m2 + m5 --> m6 + m7
 bounds: (0.0, 1000.0) genes: YFR053C
 ```
 
-A dictionary can also have the key `bounds`, which holds the bounds of the reaction. `<=>` is reversible, and `-->`, `->` and `=>` are irreversible.
+`allow_new_genes` is needed here, because `YFR053C` is not in the model. A new metabolite needs a compartment, from the argument `compartment` or from a token `name[comp]`. A dictionary can also have the key `bounds`, which holds the bounds of the reaction. `<=>` is reversible, and `-->`, `->` and `=>` are irreversible.
 :::
 ::::
 
 The arrow sets the bounds, so an irreversible reaction needs no bounds, and bounds that are given override the arrow.
 
+`addRxns` (Python `add_reactions_from_equations`) raises an error for a gene or a metabolite that is not in the model, so a mistyped identifier does not create a new entity. `allowNewGenes` and `allowNewMets` (Python `allow_new_genes` and `allow_new_mets`) allow new entities.
+
 :::{difference} The default upper bound is `Inf` in MATLAB and 1000 in Python
 RAVEN takes the default from `model.annotation.defaultUB` when the model has this field, and uses `Inf` otherwise. The Python function takes the default upper bound of cobrapy, which is 1000.
-:::
-
-:::{difference} An unknown gene raises an error in MATLAB and is created in Python
-In MATLAB, `allowNewGenes` and `allowNewMets` default to `false`. `addRxns` raises an error for an unknown identifier unless the option is set, and a mistyped identifier does not create a new entity. In Python, `allow_new_genes` and `allow_new_mets` default to `True`. A mistyped gene is created without an error. A mistyped metabolite is created when its compartment is known, from the argument `compartment` or from a token `name[comp]`, and raises `ValueError` otherwise.
 :::
 
 ## Adding exchanges
@@ -245,7 +243,7 @@ HEX1 flux: 1000.00
 :::{admonition} Troubleshooting
 :class: warning
 
-- In Python, a typo in a gene rule creates a gene, and a typo in a metabolite creates a metabolite when `compartment` is given. Set `allow_new_genes=False` and `allow_new_mets=False` once everything is defined.
+- An unexpected gene or metabolite is in the model. With `allowNewGenes` or `allowNewMets` (Python `allow_new_genes` or `allow_new_mets`), a typo in a gene rule or an equation creates a new entity. Leave these options out once everything is defined.
 - The model has no exchange reactions. Nothing is taken up or secreted, so growth is zero and no error explains it.
 - The model has no external compartment. In Python, `add_boundary` cannot determine one and raises an error. In MATLAB, `addExchangeRxns` adds exchange reactions for internal metabolites without a warning, which opens the model to the uptake and secretion of intermediates.
 :::

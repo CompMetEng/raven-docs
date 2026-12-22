@@ -318,7 +318,7 @@ medium = getMinimalMedium(model, 'minGrowth', 0.9 * sol.f);
 ==============================================================
 ```
 
-The candidates are the exchange reactions with `lb < 0`. `minGrowth` defaults to 10 % of the optimum under the current bounds, and it is set explicitly when the question concerns a given growth rate. For yeast-GEM the medium has the same 14 components at 10 % and at 90 %, because the model needs each of them at any growth rate. `verbose` set to `false` suppresses the table and returns the identifiers. HiGHS, the default solver, and Gurobi solve the MILP without the warning.
+The candidates are the exchange reactions with `lb < 0`. `minGrowth` defaults to 10 % of the optimum under the current bounds, and it is set explicitly when the question concerns a given growth rate. For yeast-GEM the medium has the same 14 components at 10 % and at 90 %, because the model needs each of them at any growth rate. `verbose` set to `false` suppresses the table and returns the identifiers. HiGHS and Gurobi solve the MILP without the warning.
 :::
 :::{tab-item} 🐍 Python
 :sync: python

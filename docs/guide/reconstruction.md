@@ -450,7 +450,7 @@ The [reconstruction protocol for *H. polymorpha*](../protocol/index.md) follows 
 :::{admonition} Troubleshooting
 :class: warning
 
-- The draft is empty or has few reactions. The gene identifiers of the FASTA file and of the template model differ, or the identifier of the template model is not the one given to the search ([Reconstruction from homology](homology.md)).
+- The step from homology stops with an error, or the draft has few reactions. The gene identifiers of the FASTA file and of the template model differ, or the identifier of the template model is not the one given to the search ([Reconstruction from homology](homology.md)).
 - Gap-filling finds no solution. The medium lacks a nutrient, or no candidate can supply a component of the biomass. When the template grows on the same medium with the same biomass reaction, the medium is sufficient.
 - Gap-filling adds an uptake reaction. The candidates contain exchange reactions that the draft lacks. Remove them from the candidates, because an added uptake changes the medium.
 - The model has template genes. A reaction was copied with its genes from the template. Replace the genes by those of the organism, or remove them ([Editing an existing model](editing.md)).

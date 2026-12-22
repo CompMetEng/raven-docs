@@ -50,6 +50,7 @@ save_yaml_model               # cobra.io.save_yaml_model, named in yaml-format.m
 
 # -- COBRA Toolbox (MATLAB) / cobrapy names mentioned only for comparison ---
 changeCobraSolver             # COBRA Toolbox, sets the solver RAVEN hands over to
+osenseStr                     # field of the COBRA Toolbox structure, objective sense
 # Named in flux-sampling-algorithms.md to explain what raven-toolbox/RAVEN's own
 # sampler filenames were chosen to avoid clashing with -- not RAVEN functions.
 chrrSampler
@@ -272,6 +273,8 @@ object_id
 # -- raven-toolbox keyword arguments named in the guide ---------------------
 good_reactions                 # random_sampling argument
 metabolite_name                # field of a component in the biomass configuration
+metabolite_mass                # field of a component in the biomass configuration
+base_metabolite                # merge_compartments argument
 main_branch_flag               # export_for_git argument
 min_nr_fluxes                  # find_leak_metabolite argument
 overwrite_with_empty           # batch_curate_from_tsv argument
@@ -454,7 +457,6 @@ parse_hmmscan_tblout          # imported by analyze_hmm_cutoffs.py; not in query
 cannot_connect                # output of connect_blocked_reactions
 ml_prep                       # MATLAB script of the validation study
 fastLP                        # value of the algorithm option of fillGaps
-swiftLP                       # value of the algorithm option of fillGaps
 gapfillMILP                   # value of the algorithm option of fillGaps
 cannotConnect                 # output of fillGaps
 newModel                      # output of fillGaps

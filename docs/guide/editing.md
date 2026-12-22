@@ -77,13 +77,9 @@ G6P_c <=> F6P_c
 :::
 ::::
 
-A batch of curated reactions, which is what a curation spreadsheet turns into, is applied in one call. Every identifier must exist in the model, because `changeRxns` (Python `change_reaction_equations`) changes reactions and does not add them. Metabolites are matched by identifier by default.
+A batch of curated reactions, which is what a curation spreadsheet turns into, is applied in one call. Every identifier must exist in the model, because `changeRxns` (Python `change_reaction_equations`) changes reactions and does not add them. Metabolites are matched by identifier by default. An unknown metabolite in an equation raises an error unless `allowNewMets` (Python `allow_new_mets`) is set.
 
 The bounds are not changed. Rewriting an equation from `=>` to `<=>` does not make the reaction reversible, because the bounds (`lb` and `ub` in MATLAB) set the direction and the arrow does not. [Changing bounds and the objective](#changing-bounds-and-the-objective) sets them separately.
-
-:::{difference} An unknown metabolite in an equation raises an error in MATLAB and can be created in Python
-In MATLAB, `allowNewMets` defaults to `false`. In Python, `allow_new_mets` defaults to `True`, and an unknown metabolite is created when `compartment` is given or the token is `name[comp]`. Without a compartment, the function raises `ValueError`.
-:::
 
 ## Changing a gene association
 

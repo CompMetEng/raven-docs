@@ -34,13 +34,12 @@ fprintf('%s %d reactions\n', modelYeast.id, numel(modelYeast.rxns));
 ```
 
 ```text
-[Warning: The following fields have prefixes removed from all entries. If this is undesired, run importModel with removePrefix as false. Example: importModel('filename.xml',[],false);]
 [Warning: The following MIRIAM strings are associated to more than one unique metabolite name: bigg.metabolite/ficytb5 bigg.metabolite/hdd2coa bigg.metabolite/pail_cho bigg.metabolite/pchol_cho bigg.metabolite/succ bigg.metabolite/tchola chebi/CHEBI:138108 chebi/CHEBI:17140 chebi/CHEBI:18097 ...and 23 more]
 smallYeast 53 reactions
 yeastGEM_v9.1.0 4102 reactions
 ```
 
-Both warnings are informational, and the read continues. The first lists the fields from which `importModel` removed a prefix (`R_`, `M_`, `G_` or `C_`). The list is empty here, because the identifiers of yeast-GEM have no prefix. A prefix is removed when every identifier of that type has it, and `removePrefix` set to `false` keeps it. The second warning lists the database identifiers that the model gives to several metabolites with different names.
+The warning is informational, and the read continues. It lists the database identifiers that the model gives to several metabolites with different names. `importModel` removes a prefix (`R_`, `M_`, `G_` or `C_`) when every identifier of that type has it, and a warning then lists the fields concerned. `removePrefix` set to `false` keeps the prefix.
 
 `importModel` reads SBML Level 3 Version 1 with FBC version 2 and raises an error for older files. The [RAVEN 3 migration guide](../raven3-migration/formats-and-reconstruction.md#sbml-io) covers files that are rejected.
 :::
@@ -130,13 +129,11 @@ fprintf('%d %d %d\n', numel(roundtrip.rxns), numel(roundtrip.mets), ...
 ```
 
 ```text
-[Warning: The following fields have one or more entries that do not start with a letter or _ (conflicting with SBML specifications). Prefixes are added to all entries in those fields:]
 Document written
-[Warning: The following fields have prefixes removed from all entries. If this is undesired, run importModel with removePrefix as false. Example: importModel('filename.xml',[],false);]
 53 52 61
 ```
 
-SBML requires that an identifier starts with a letter or an underscore. `exportModel` adds a prefix to a whole field when one identifier in it does not, and `importModel` removes it again. The two warnings list the fields concerned, and no field is listed here because all identifiers of the model start with a letter. `neverPrefix` set to `true` suppresses the prefix, and the file is then not valid SBML.
+SBML requires that an identifier starts with a letter or an underscore. `exportModel` adds a prefix to a whole field when one identifier in it does not, and `importModel` removes it again. Each function gives a warning that lists the fields concerned. There is no warning here, because all identifiers of the model start with a letter. `neverPrefix` set to `true` suppresses the prefix, and the file is then not valid SBML.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -227,7 +224,6 @@ fprintf('%s\n', strjoin(sort({written.name}), ', '));
 ```
 
 ```text
-[Warning: The following fields have one or more entries that do not start with a letter or _ (conflicting with SBML specifications). Prefixes are added to all entries in those fields:]
 Document written
 dependencies.txt, smallYeast.xml, smallYeast.yml
 ```

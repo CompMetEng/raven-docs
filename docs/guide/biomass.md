@@ -103,14 +103,14 @@ print(len(config.components), "components configured")
 :::
 ::::
 
-The component `name` has different roles in the two toolboxes. In MATLAB, the fractions are returned as a struct keyed by the name, so the name is a valid field name and contains no space, and the lipid backbone is `lipidBackbone` in the configuration. In Python, the name is free text, such as `lipid backbone`. `scaleBiomassPseudoreaction` (Python `rescale_pseudoreaction`) uses the name to identify the metabolite that the pseudoreaction produces and leaves it unscaled, so the name matches the wording of the model. In MATLAB, a name that differs from the metabolite name, such as `lipidBackbone`, leaves the product unprotected unless the component has the field `metabolite_name` with the name of the metabolite. `pseudoreaction_name` locates the reaction in both toolboxes, with the same string.
+The component `name` has different roles in the two toolboxes. In MATLAB, the fractions are returned as a struct keyed by the name, so the name is a valid field name and contains no space, and the lipid backbone is `lipidBackbone` in the configuration. In Python, the name is free text, such as `lipid backbone`. `scaleBiomassPseudoreaction` (Python `rescale_pseudoreaction`) uses the name to identify the metabolite that the pseudoreaction produces and leaves it unscaled, so the name matches the wording of the model. A name that differs from the metabolite name, such as `lipidBackbone`, needs the field `metabolite_name` with the name of the metabolite, and the function raises an error when the pseudoreaction does not produce that metabolite. `pseudoreaction_name` locates the reaction in both toolboxes, with the same string.
 
 `mass_strategy` defines how the substrates of a pseudoreaction become grams:
 
 - `mw` multiplies each coefficient by the molecular weight of the metabolite. It applies to carbohydrates, cofactors and ions. The polysaccharides of yeast-GEM have the formula of one residue, for example C6H10O5 for glucan, so no mass has to be subtracted.
 - `mw_minus_2h` reduces the molecular weight of each substrate by two hydrogens (2.016 g/mol). It applies to the protein pseudoreaction, whose substrates are charged tRNAs. The formula of a charged tRNA minus two hydrogens is the formula of the amino acid residue in the protein: C3H7NOR becomes C3H5NO for alanine, where `R` is the tRNA and has no mass.
 - `mw_minus_water` reduces it by one water (18.015 g/mol), the mass lost in each polymerisation step of RNA and DNA.
-- `grams` takes the coefficients as g/gDW already, the form of the lipid backbone. In yeast-GEM this overestimates the mass of ergosterol, whose coefficient is in mmol/gDW, by 0.016 g/gDW.
+- `grams` takes the coefficients as g/gDW already, the form of the lipid backbone. In yeast-GEM the coefficient of ergosterol is in mmol/gDW, so its mass is overestimated by 0.016 g/gDW. The field `metabolite_mass` of the configuration, with the molar mass of such a metabolite, converts its coefficient to grams.
 
 ## Composition of the biomass
 
@@ -129,12 +129,12 @@ end
 ```text
   protein          0.4648
   carbohydrate     0.3831
-  RNA              0.0541
-  DNA              0.0033
+  RNA              0.0606
+  DNA              0.0037
   lipidBackbone    0.0873
-  cofactor         0.0049
+  cofactor         0.0048
   ion              0.0025
-  total            1.0000
+  total            1.0068
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -151,17 +151,17 @@ for name, value in fractions.items():
 ```text
   protein          0.4648
   carbohydrate     0.3831
-  RNA              0.0541
-  DNA              0.0033
+  RNA              0.0606
+  DNA              0.0037
   lipid backbone   0.0873
-  cofactor         0.0049
+  cofactor         0.0048
   ion              0.0025
-  total            1.0000
+  total            1.0068
 ```
 :::
 ::::
 
-The total is the value to check. One unit of flux through the biomass pseudoreaction consumes one gram of cell, which gives the growth rate the unit `/h`, so the fractions sum to about 1 g/gDW. A total far from 1 has two common causes: a component was edited without rebalancing, or a mass strategy is wrong. In the first case the predicted growth rates are wrong, by an amount that depends on the component. In the second case the model is unaffected and the calculated fractions are wrong. The unedited yeast-GEM total is 1.0000.
+The total is the value to check. One unit of flux through the biomass pseudoreaction consumes one gram of cell, which gives the growth rate the unit `/h`, so the fractions sum to about 1 g/gDW. A total far from 1 has two common causes: a component was edited without rebalancing, or a mass strategy is wrong. In the first case the predicted growth rates are wrong, by an amount that depends on the component. In the second case the model is unaffected and the calculated fractions are wrong. The total of the unedited yeast-GEM is 1.0068. The protons that balance the charge of a pseudoreaction, `proton_met` in the configuration, are not part of the biomass and do not count in the fractions.
 
 The lipid chain pseudoreaction is not in the configuration. The backbone pseudoreaction contains the mass of whole lipids, 0.0873 g/gDW. The acyl chains in the chain pseudoreaction, 0.0428 g/gDW, are part of that mass, and counting them again would make the total too large. The step [lipid curation](../protocol/lipid-curation.md) of the protocol explains the representation.
 
@@ -182,7 +182,7 @@ fprintf('protein %.4f, carbohydrate %.4f, total %.4f\n', ...
 ```
 
 ```text
-protein 0.5000, carbohydrate 0.3479, total 1.0000
+protein 0.5000, carbohydrate 0.3411, total 1.0000
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -200,14 +200,14 @@ print(f"protein {after['protein']:.4f}, "
 ```
 
 ```text
-protein 0.5000, carbohydrate 0.3479, total 1.0000
+protein 0.5000, carbohydrate 0.3411, total 1.0000
 ```
 :::
 ::::
 
-`balanceOut` (Python `balance_out`) names the component that absorbs the change. That component is rescaled so that the components sum to `targetTotal` (Python `target_total`), 1 g/gDW, whatever the total was before. The proton rebalance of a rescaled pseudoreaction can leave the total slightly above the target. The balancing component must be large enough to absorb the difference. When it would have to become negative, the function raises an error, so the pseudoreaction does not turn around. Without `balanceOut` (Python `balance_out`), the component is rescaled alone, which is correct when another step restores the total.
+`balanceOut` (Python `balance_out`) names the component that absorbs the change. That component is rescaled so that the components sum to `targetTotal` (Python `target_total`), 1 g/gDW, whatever the total was before. The balancing component must be large enough to absorb the difference. When it would have to become negative, the function raises an error, so the pseudoreaction does not turn around. Without `balanceOut` (Python `balance_out`), the component is rescaled alone, which is correct when another step restores the total.
 
-The lipid backbone of a SLIME model such as yeast-GEM can only be rescaled together with the lipid chains. The component field `scale_with` names the chain pseudoreaction and the metabolite that it produces, and both pseudoreactions are then multiplied by the same factor. Without this field, a change of the lipid backbone alone gives a model that does not grow. In Python, rescale such a component without `balance_out` and restore the total with a second call of `scale_biomass`.
+The lipid backbone of a SLIME model such as yeast-GEM can only be rescaled together with the lipid chains. The component field `scale_with` names the chain pseudoreaction and the metabolite that it produces, and both pseudoreactions are then multiplied by the same factor. Without this field, a change of the lipid backbone alone gives a model that does not grow.
 
 `scaleBiomassPseudoreaction` (Python `rescale_pseudoreaction`) works on one pseudoreaction and on those that `scale_with` names. It rebalances the protons afterwards with the `proton_met` of the configuration, so the charge of the reaction stays balanced when its coefficients change.
 
@@ -330,7 +330,7 @@ The data here are made by the model itself: the uptake of the model with GAM 40 
 :class: warning
 
 - The configuration does not match the model. Components are matched by the name of the pseudoreaction. A component whose pseudoreaction is missing contributes zero without an error, and a mistyped name appears as a total that is too small.
-- The mass strategy is wrong. In yeast-GEM, `mw` for protein, RNA and DNA raises the total from 1.000 to 1.019, which is easy to overlook.
+- The mass strategy is wrong. In yeast-GEM, `mw` for protein, RNA and DNA raises the total from 1.007 to 1.019, which is easy to overlook.
 - A component is rescaled without balancing. One unit of biomass flux then stands for more or less than one gram of cells, and the growth rate has the wrong scale.
 - The fitted GAM is at an end of the grid. In Python, `fit_maintenance` searches 25 to 70 mmol/gDW in steps of 1.25 by default. A best value at either end means that the value that fits the data is outside the grid, and the argument `gams` widens it.
 :::

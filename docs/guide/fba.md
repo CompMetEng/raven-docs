@@ -44,7 +44,7 @@ The objective is `model.c`, a vector with one entry per reaction, and `model.c =
 | `stat` | Meaning |
 |---|---|
 | `1` | solved to optimality |
-| `0` | a feasible solution was found without a proof of optimality |
+| `0` | a feasible solution was found without a proof of optimality, or the problem is unbounded and `sol.f` is `Inf` |
 | `-1` | no feasible solution was found, and `sol.x` and `sol.f` are empty |
 | `-2` | solved, and the second optimisation requested by `minFlux` failed |
 

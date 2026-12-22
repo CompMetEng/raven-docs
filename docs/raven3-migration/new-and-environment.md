@@ -7,7 +7,7 @@ RAVEN 3 changes gap-filling and the extraction of context-specific models with `
 
 | Aspect | RAVEN 2 | RAVEN 3 |
 |---|---|---|
-| `fillGaps` algorithm | One built-in mixed-integer linear programming (MILP) strategy that maximises connectivity | The same strategy is the default (`algorithm` `'reference'`). The option `algorithm` adds `'fastLP'`, `'swiftLP'`, `'gapfillMILP'` and `'topological'` |
+| `fillGaps` algorithm | One built-in mixed-integer linear programming (MILP) strategy that maximises connectivity | The same strategy is the default (`algorithm` `'reference'`). The option `algorithm` adds `'fastLP'`, `'gapfillMILP'` and `'topological'` |
 | `fillGaps` positional arguments | `allowNetProduction, useModelConstraints, supressWarnings, rxnScores` | The first four optional arguments are unchanged. `params` is the 7th and `algorithm` the 8th argument, followed by `epsilon`, `minGrowth` and `verbose`. All can also be given as name-value pairs |
 | `ftINIT` tie-breaking | Depends on the solver seed, and the retries of the MILP set the seed to 1234 | The option `resolveTies` adds a best-effort selection among tied solutions |
 | `ftINIT` proof of optimality | Retries with an increasing relative gap, which is derived from an absolute-gap setting and the last objective value | The option `proveAbsGap` proves each stage to a fixed absolute gap in one solve (`MIPGap` 0) |
@@ -69,13 +69,13 @@ The function documentation of `sampleCHRR` states that the polytope is rounded b
 
 | Aspect | RAVEN 2 | RAVEN 3 |
 |---|---|---|
-| MATLAB version | No minimum stated. `readYAMLmodel` has a fallback for releases before R2020b (`readlines`) | No minimum stated, and the code has no check that rejects an older release. `readYAMLmodel` keeps the fallback for releases before R2020b, `parseTaskList` calls `readcell` (R2019a) for Excel task lists, and `addIdentifierPrefix` calls `regexpPattern` (R2020b). Continuous integration uses a single release, R2024b |
+| MATLAB version | No minimum stated. `readYAMLmodel` has a fallback for releases before R2020b (`readlines`) | No minimum stated, and the code has no check that rejects an older release. `readYAMLmodel` keeps the fallback for releases before R2020b, `parseTaskList` calls `readcell` (R2019a) for Excel task lists, and `addIdentifierPrefix` and `checkModelStruct` call `regexpPattern` (R2020b). Continuous integration uses a single release, R2024b |
 | Statistics and Machine Learning Toolbox | Required by `compareMultipleModels` (`mdscale`, `pdist`, `squareform` and `tsne`, with an error without them) and by `compareRxnsGenesMetsComps` (`combnk`) | Optional in `compareMultipleModels`. Without it the projection and the clustering of the heatmap are skipped |
 | Bioinformatics Toolbox | Required by `getKEGGModelForOrganism` when it builds missing per-KO alignments from a local KEGG dump (`fastaread` and `fastawrite`) | Not required (`io/readFasta.m` and `io/writeFasta.m`) |
 | Optimization Toolbox | Required for `qMOMA` and `solveQP` (`quadprog`) | Not required, because both functions are removed |
 | Parallel Computing Toolbox | Optional. The `parfor` loops, for example in `getAllowedBounds` and `randomSampling`, run serially without it | Optional. `parallelWorkersRAVEN` returns 0 workers when `runParallel` is false, which runs the `parfor` loops as plain loops |
 | Excel I/O | Bundled Apache POI (Java) | OOXML writer without dependencies |
-| LP and MILP solver | Required: bundled `glpk`, or Gurobi, SCIP or COBRA | HiGHS is new and is the default. GLPK, SCIP, Gurobi and the COBRA Toolbox solvers can still be used |
+| LP and MILP solver | Required: bundled `glpk`, or Gurobi, SCIP or COBRA | HiGHS is new. Without a selected solver, RAVEN uses Gurobi if it works and HiGHS otherwise. `setRavenSolver` selects Gurobi, HiGHS, GLPK, SCIP or the COBRA Toolbox |
 | Installation self-check | `installation/checkInstallation.m` runs `importExportTests`, `solverTests` and the test files of BLAST+, DIAMOND, HMMER, CD-HIT and MAFFT to fill its table of passed and failed tests | `checkRaven` in the repository root imports `empty.xml`, exports SBML, imports and exports YAML, exports Excel and solves a two-reaction LP per solver. `checkInstallation` forwards to it (see [Renamed and merged functions](#renamed-merged-and-consolidated-functions)) |
 
 RAVEN 3 downloads its solver interfaces, binaries and KEGG data instead of holding them in the repository. [Download data and binaries](../installation/data-and-binaries.md) lists what is downloaded, when, and how to work offline.

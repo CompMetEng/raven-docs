@@ -49,13 +49,22 @@ The same call on the same model gives a different output. Positions count all ar
 | `getKEGGModelForOrganism`, `minScoreRatioG` | The default is `0.9`. In RAVEN 2 it was `0.8` |
 | `sortModel`, `sortReversible` | The default is `false`, so reversible reactions keep their direction. In RAVEN 2 it was `true`. Use `sortModel(model, 'sortReversible', true)` for the RAVEN 2 result |
 | `optimizeProb`, feasibility tolerance | The default is `1e-8`. In RAVEN 2 it was `1e-9` |
+| Selection of reactions or metabolites in `addExchangeRxns`, `addTransport`, `copyToComps`, `setExchangeBounds`, `constructEquations`, `convertToIrrev`, `haveFlux`, `getAllowedBounds`, `canExchange`, `getElementalBalance` and `getMinNrFluxes` | An empty cell array or an empty mask selects nothing. `[]` or no argument selects all. In RAVEN 2, every empty value selected all |
+| `getDiamond` | DIAMOND returns up to 500 hits per protein. RAVEN 2 used the default of DIAMOND, 25 |
+| `addRavenToUserPath`, `overwrite` | The default is `false`, and the other lines of an existing `startup.m` stay. In RAVEN 2 it was `true`, and the file was replaced |
 
 ### Corrected behaviour
 
 | Function | RAVEN 3 behaviour |
 |---|---|
 | `getModelFromHomology`, merging of gene-reaction rules (GPR) | Gene substitution uses exact tokens. RAVEN 2 used regular expressions or `strrep` |
-| `removeGenes`, `addRxns` | `removeGenes` evaluates the rule as a tree, so isozymes and complexes are handled. A rule that is not in disjunctive normal form, such as `(G1 or G2) and G3`, is skipped with a warning, as in RAVEN 2, unless `'standardizeRules', false` is given. `addRxns` splits a rule at the space-bounded tokens `and` and `or`, so a gene ID such as `band1` stays whole, and it builds no tree. RAVEN 2 matched substrings |
+| `removeGenes`, `addRxns` | `removeGenes` evaluates the rule as a tree, so isozymes and complexes are handled. This includes a rule that is not in disjunctive normal form: `(G1 or G2) and G3` without `G3` closes the reaction, where RAVEN 2 skipped the rule with a warning. A rule that cannot be parsed stays unchanged and gives a warning. `addRxns` recognises the operators as whole words, so a gene ID such as `band1` stays whole. RAVEN 2 matched substrings |
+| `solveLP` | An unbounded problem returns `stat` 0, `f` `Inf` and a feasible flux vector. RAVEN 2 returned `stat` -1 with the message that the problem is infeasible |
+| `convertToIrrev`, `getMinNrFluxes`, `solveLP` with `minFlux`, `haveFlux` and the INIT functions | A reaction with a negative lower bound is reversible. RAVEN 2 used the field `rev` only |
+| `convertToIrrev` | The reverse copy of a reaction has the opposite objective coefficient. In RAVEN 2 it was 0 for a positive coefficient |
+| `checkModelStruct` | A field with another length than its identifiers is an error, which also stops the export functions. RAVEN 2 did not compare the lengths |
+| `replaceMets` | Metabolite names that differ only in case are different metabolites. RAVEN 2 ignored the case |
+| `addRxns`, `changeRxns`, `addRxnsGenesMets`, `constructEquations` | Stoichiometric coefficients keep all their digits. RAVEN 2 wrote them with 5 significant digits |
 | `expandModel` | The rule is parsed with `grRuleToDNF`. A rule that cannot be parsed (`RAVEN:badGrRule`) stays unchanged and its reaction is listed in `rxnToCheck`. A rule that expands to more than 10000 isozymes raises `RAVEN:grRuleTooComplex`. RAVEN 2 split the rule string at `' or '` and `' and '` (see [Parsing of gene-reaction rules](#gpr-parsing)) |
 | `findPotentialErrors` | The changelog of RAVEN 3 states that the check uses a parse tree (see [Parsing of gene-reaction rules](#gpr-parsing)) |
 | `changeGrRules(..., 'replace', false)` onto a reaction without genes | Produces a valid grRule. RAVEN 2 wrapped the new rule as `() or (X)`, which RAVEN 3 cannot parse |
