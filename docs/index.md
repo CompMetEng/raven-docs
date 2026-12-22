@@ -9,83 +9,6 @@
   <p class="site-tagline">A toolkit for building, curating, and simulating genome-scale metabolic models, available for MATLAB and Python. This site documents both.</p>
 </div>
 
-## Installation
-
-Choose MATLAB or Python, then one way to install the documented release.
-
-::::::{tab-set}
-:::::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
-
-::::{tab-set}
-:::{tab-item} Add-Ons manager
-
-The Add-Ons manager installs RAVEN 2.x until RAVEN 3.0 is published there, so it does not install the documented release. RAVEN 2.x has [its own documentation](https://github.com/SysBioChalmers/RAVEN/wiki). The documented release is installed from the archive, from git or from the full package. See [Add-Ons manager](installation/raven.md#add-ons-manager).
-:::
-:::{tab-item} Archive
-
-Download [the archive of the tag 3.0.0b3](https://github.com/CompMetEng/RAVEN/archive/refs/tags/3.0.0b3.zip) and extract it to any folder. Git is not needed. In MATLAB, run `pathtool`, choose Add Folder, select the RAVEN folder and choose Save. Then run:
-
-```matlab
-checkRaven
-```
-
-The first run downloads the files that RAVEN needs, so it needs internet access. A successful run ends with `*** checkRaven complete ***`. The end line also appears when the run printed warnings, so read the lines above it.
-:::
-:::{tab-item} Git
-
-A plain clone has the `main` branch, which holds the latest release. The commands check out the tag of the documented release:
-
-```bash
-git clone --depth=1 https://github.com/CompMetEng/RAVEN.git
-cd RAVEN
-git fetch --depth=1 origin tag 3.0.0b3
-git checkout 3.0.0b3
-```
-
-Add the RAVEN folder to the MATLAB path and run `checkRaven`.
-:::
-:::{tab-item} Full package (offline)
-
-The full package `RAVEN-<version>-full.zip` is attached to a release on the [releases page](https://github.com/CompMetEng/RAVEN/releases). It holds the binaries for every platform and, from the release after 3.0.0b3, the KEGG data. It suits machines without network access. Extract it, add the folder to the MATLAB path and run `checkRaven`. See [Full package](installation/raven.md#full-package).
-:::
-::::
-:::::
-:::::{tab-item} 🐍 Python
-:sync: python
-
-::::{tab-set}
-:::{tab-item} pip
-
-```bash
-pip install "raven-toolbox>=3.0.0b1"
-```
-
-Then check the installation:
-
-```bash
-python -c "import raven_toolbox; print(raven_toolbox.__version__)"
-```
-
-The command prints the installed version. PyPI also holds the stable release 0.4.0, which `pip install raven-toolbox` selects. The version specifier selects the newest release of raven-toolbox 3, and [Pinned release](installation/python.md#pinned-release) installs a fixed one.
-:::
-:::{tab-item} Git
-
-The commands install the tag of the documented release from a clone:
-
-```bash
-git clone --depth=1 --branch v3.0.0b3 https://github.com/CompMetEng/raven-toolbox.git
-pip install -e raven-toolbox/
-```
-
-A clone without `--branch` has the `main` branch, and `--branch develop` selects the development version.
-:::
-::::
-:::::
-::::::
-
-[Installation](installation/index.md) lists the requirements, how to choose a solver, how to work offline and what to do when a check fails. [Download data and binaries](installation/data-and-binaries.md) describes the minimal and the full download.
-
 ## Key features
 
 ::::{grid} 1 2 3 3
@@ -133,6 +56,36 @@ Checks the structure, the mass and charge balance, the connectivity and the meta
 :::
 
 ::::
+
+## Installation
+
+Choose MATLAB or Python.
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+Download [the archive of the tag 3.0.0b3](https://github.com/CompMetEng/RAVEN/archive/refs/tags/3.0.0b3.zip) and extract it to any folder. Git is not needed. In MATLAB, run `pathtool`, choose Add Folder, select the RAVEN folder and choose Save. Then run:
+
+```matlab
+checkRaven
+```
+
+The first run downloads the files that RAVEN needs, so it needs internet access. [Verify](installation/raven.md#verify) explains the output. The Add-Ons manager installs RAVEN 2.x and not the documented release ([Add-Ons manager](installation/raven.md#add-ons-manager)).
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```bash
+pip install "raven-toolbox>=3.0.0b1"
+python -c "import raven_toolbox; print(raven_toolbox.__version__)"
+```
+
+The second command prints the installed version. The version specifier selects the newest release of raven-toolbox 3. Without it, `pip install raven-toolbox` selects the older release 0.4.0.
+:::
+::::
+
+[Installation](installation/index.md) describes the installation with git, the offline package, the solvers and the checks.
 
 ## Quick start
 

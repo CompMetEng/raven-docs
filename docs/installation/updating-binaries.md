@@ -14,7 +14,7 @@ The documentation build does not run the commands below.
 | `blast` | `blastp`, `makeblastdb` | the other executables and the documentation of the suite |
 | `hmmer` | `hmmsearch` | the rest of the suite |
 
-A bundle holds the executables that the toolboxes invoke for a user: `makeblastdb` and `blastp` of BLAST+, the `makedb` and `blastp` subcommands of DIAMOND, and `hmmsearch` of HMMER. The build of the KEGG libraries needs `hmmbuild`, MAFFT and CD-HIT as well; they are not bundled, and [Update the KEGG assets](updating-kegg-assets.md) lists them. The published BLAST+ ZIP files are 13 to 35 MB, depending on the platform.
+The build of the KEGG libraries needs `hmmbuild`, MAFFT and CD-HIT as well. They are not bundled, and [Update the KEGG assets](updating-kegg-assets.md) lists them.
 
 ## File name and layout
 
@@ -36,7 +36,7 @@ A ZIP file is named `<bundle>-<version>-<os>-<arch>.zip`. It is flat: the execut
 
 No native Windows build of HMMER 3.4 exists, because upstream targets POSIX systems. The published `windows-x86_64` asset is HMMER 3.3.2, repackaged from RAVEN v2.10.5, the last release that bundles a Cygwin-compiled Windows build. The file `cygwin1.dll` ships beside the `.exe`.
 
-The libraries that HMMER 3.4 builds are concatenated ASCII files in the `HMMER3/f` format, which is unchanged from HMMER 3.1 to 3.4, and HMMER 3.4 is a maintenance release over 3.3.2 without a change of the protein scoring model. HMMER 3.3.2 therefore gives the same bit scores on these libraries, and the calibrated KEGG cut-offs carry over. This holds while the libraries stay in ASCII format.
+The libraries are in the ASCII format `HMMER3/f`, which is unchanged from HMMER 3.1 to 3.4, so version 3.3.2 reads them.
 
 ## Publish a bundle
 

@@ -6,23 +6,13 @@ RAVEN runs in MATLAB (the RAVEN toolbox) and in Python (the package raven-toolbo
 
 | Situation | Go to |
 |---|---|
-| I use MATLAB and install for the first time, with internet | [First time in MATLAB](#first-time-in-matlab), four steps |
+| I use MATLAB and install for the first time, with internet | [Source archive](raven.md#source-archive), then [Verify](raven.md#verify) |
 | I use Python, with internet | [Install](python.md#install), then [verify](python.md#verify) |
 | The machine has no internet, the folder is read-only, or the version must not change | [Offline and managed machines](#offline-and-managed-machines) |
+| I need to know which files are downloaded and where they are stored | [Download data and binaries](data-and-binaries.md) |
 | `checkRaven` printed warnings, or a Python tool is missing | [If a check fails](#if-a-check-fails) |
 | I choose or change the solver | [Choosing a solver](#choosing-a-solver) |
 | I upgrade or remove an installation | [MATLAB](raven.md#upgrade) and [Python](python.md#upgrade) |
-
-## First time in MATLAB
-
-The steps need MATLAB and internet access. Git is not needed. The Add-Ons manager of MATLAB installs RAVEN 2.x, which has [its own documentation](https://github.com/SysBioChalmers/RAVEN/wiki), so do not use it for the documented release.
-
-1. Download [the archive of the documented release](https://github.com/CompMetEng/RAVEN/archive/refs/tags/3.0.0b3.zip) and extract it to any folder.
-2. In MATLAB, type `pathtool` in the command window. In the dialog, choose Add Folder, select the RAVEN folder and choose Save.
-3. Type `checkRaven` in the command window. The first run downloads the files that RAVEN needs.
-4. The run ends with `*** checkRaven complete ***`, also when there are warnings, so read the lines above it. The installation works when the lines on model import and export end in `Pass` and the line `Set RAVEN solver` names a solver. `Fail` or `Not installed` is normal for a solver that is not installed. [Verify](raven.md#verify) explains the lines.
-
-Other ways to install are on [RAVEN (MATLAB)](raven.md#install).
 
 ## Requirements
 
@@ -69,37 +59,11 @@ The installation pages describe the development version of both toolboxes. The r
 
 ## Offline and managed machines
 
-[Working offline](data-and-binaries.md#working-offline) holds the one full text for both toolboxes. Each step of the subsections was verified on its own, and no complete recipe from start to finish was tested.
-
-### Without internet
-
-- MATLAB: use the full package of a release. It holds the binaries for every platform and, from the release after 3.0.0b3, the KEGG data ([Full package](raven.md#full-package)). With 3.0.0b3, a KEGG reconstruction downloads the KEGG data.
-- Python: on a machine with internet, run `raven-toolbox-binaries --set runtime` to fetch the tools, and fetch the KEGG data as [Working offline](data-and-binaries.md#working-offline) describes. Copy the cache folder to the machine without internet. Leave `RAVEN_PYTHON_AUTOFETCH` unset there, because raven-toolbox ignores the cached tools when it is 0.
-
-### Compute nodes without internet
-
-1. Prepare on a login node that has internet. MATLAB: install RAVEN into a folder that the nodes can read and run `checkRaven(false,'full')`, or extract the full package there. Python: install the package into a virtual environment in a folder that the nodes can read, set `XDG_CACHE_HOME` to a folder that the nodes can read and run `raven-toolbox-binaries --set runtime`.
-2. In the job, add the RAVEN folder to the MATLAB path (MATLAB), or activate the virtual environment and set the same `XDG_CACHE_HOME` (Python).
-
-The KEGG data is fetched on first use into the same cache. In Python, `python -c "from raven_toolbox.data import ensure_kegg_data; ensure_kegg_data()"` fetches the KEGG core bundle ahead. The HMM libraries are fetched with `ensure_kegg_hmm_library`, which takes the domain.
-
-### Read-only installs
-
-- Python: the cache is in `$XDG_CACHE_HOME/raven_toolbox`, or in `~/.cache/raven_toolbox` when the variable is not set. Set `XDG_CACHE_HOME` to a folder that can be written.
-- MATLAB: only the solver interfaces, libSBML and the polytope sampler can be stored outside the RAVEN folder. When `src/external` cannot be written, they go to a folder of the MATLAB preferences or to the temporary folder, and RAVEN finds them there. The preference `RAVEN/binaryDir` names another folder for the solver interfaces and libSBML, and is set with `setpref('RAVEN', 'binaryDir', '<folder>')` before `checkRaven`.
-- MATLAB: BLAST+, DIAMOND, HMMER and the KEGG data must be in the RAVEN folder itself. Before the folder is made read-only, run `checkRaven(false, 'full')` and one reconstruction with `getKEGGModelForOrganism`, because the first reconstruction extracts the KEGG data in that folder.
-- MATLAB stores its preferences in the home folder of the user. The fallback folder, `RAVEN/binaryDir` and the stored solver therefore belong to that user. A job that runs with another home folder sets them itself.
-
-### Pinning a version
-
-| Method | How |
+| Situation | Go to |
 |---|---|
-| MATLAB, archive | [The archive of the tag 3.0.0b3](https://github.com/CompMetEng/RAVEN/archive/refs/tags/3.0.0b3.zip) |
-| MATLAB, git | `git fetch --depth=1 origin tag 3.0.0b3`, then `git checkout 3.0.0b3` |
-| MATLAB, full package | `RAVEN-<version>-full.zip` of a release; one fixed file |
-| Python | `pip install "raven-toolbox==3.0.0b3"` |
-
-`pip` pins the package and not its dependencies, which can differ between two installs. `pip install "raven-toolbox>=3.0.0b1"` takes the newest release of raven-toolbox 3.
+| No internet on the machine or on the compute nodes | [Working offline](data-and-binaries.md#working-offline) |
+| The folder or the home folder is read-only | [Working offline](data-and-binaries.md#working-offline) |
+| The version must not change | MATLAB: [archive of the tag](raven.md#source-archive). Python: [pinned release](python.md#pinned-release) |
 
 ## If a check fails
 
@@ -108,9 +72,9 @@ The KEGG data is fetched on first use into the same cache. In Python, `python -c
 | Case | What to do |
 |---|---|
 | A binary could not be downloaded | `checkRaven` gives a warning and still ends with `*** checkRaven complete ***`. Run `downloadRavenBinaries` and read the reason that it reports; or download the asset for the platform from the [toolbox-assets releases](https://github.com/CompMetEng/toolbox-assets/releases) into `src/external/` of the RAVEN folder; or use the full package |
-| There is no internet on the machine | The same three remedies; see [Compute nodes without internet](#compute-nodes-without-internet) |
+| There is no internet on the machine | The same three remedies; see [Working offline](data-and-binaries.md#working-offline) |
 | MATLAB could not save the path | Add `addpath(genpath('<RAVEN folder>'))` to the file `startup.m`; see [Verify](raven.md#verify) |
-| The folder cannot be written | See [Read-only installs](#read-only-installs) |
+| The folder cannot be written | See [Working offline](data-and-binaries.md#working-offline) |
 | The Add-Ons manager installed RAVEN 2.x | Remove it ([Remove](raven.md#remove)) and use the archive. To keep RAVEN 2.x, use [its documentation](https://github.com/SysBioChalmers/RAVEN/wiki) |
 | Gurobi does not pass | Fix the installation of Gurobi and run `checkRaven`, or select another solver with `setRavenSolver` |
 
@@ -122,7 +86,7 @@ The KEGG data is fetched on first use into the same cache. In Python, `python -c
 | `import raven-toolbox` is not valid | The import name is `raven_toolbox`, with an underscore |
 | A tool such as BLAST+ is missing | Run `raven-toolbox-binaries --set runtime`, or set `RAVEN_PYTHON_<TOOL>` to an installed binary (for example `RAVEN_PYTHON_BLASTP`); [Tool resolution](data-and-binaries.md#tool-resolution) lists the variables |
 | The cache cannot be written | Set `XDG_CACHE_HOME` to a folder that can be written |
-| A node has no internet | See [Compute nodes without internet](#compute-nodes-without-internet) |
+| A node has no internet | See [Working offline](data-and-binaries.md#working-offline) |
 
 ## Getting help
 
@@ -133,4 +97,5 @@ Installation problems are reported as an issue on [RAVEN](https://github.com/Com
 
 raven
 python
+data-and-binaries
 ```

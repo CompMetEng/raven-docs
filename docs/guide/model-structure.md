@@ -26,7 +26,7 @@ A model is a struct of parallel arrays in MATLAB and a graph of objects in Pytho
 | `model.grRules` | `reaction.gene_reaction_rule` | same Boolean syntax |
 | `model.rxnGeneMat` | `reaction.genes`, `gene.reactions` | navigable from both sides |
 | `model.lb`, `model.ub` | `reaction.bounds` | |
-| `model.rev` | derived from the bounds | `reaction.reversibility` is read-only |
+| `model.rev` | derived from the bounds | RAVEN stores `rev` and it can disagree with `lb` and `ub`; `reaction.reversibility` is read-only and computed from the bounds |
 | `model.S` | `create_stoichiometric_matrix(model)` | built on demand |
 | `model.comps`, `model.metComps` | `metabolite.compartment`, `model.compartments` | |
 | `model.subSystems` | `reaction.subsystem` | RAVEN allows several subsystems per reaction |
@@ -174,7 +174,7 @@ print([m.id for m in matches])
 ['G6P_c']
 ```
 
-`parse_name_comp` splits the string without access to a model, and the `query` after it finds the metabolite with that name and compartment. The compartment is `None` when the string has no trailing bracket, so one call accepts both forms and the caller determines what a missing compartment means. An empty list means that the name is absent, and more than one entry means that the name is duplicated in that compartment. The function is imported from `raven_toolbox.utils.parse`, and the namespace `raven_toolbox.utils` does not re-export it.
+`parse_name_comp` splits the string without access to a model, and returns `None` for a missing compartment. The `query` then finds the metabolite. An empty list means that the name is absent, and several entries mean that the name occurs more than once in that compartment.
 :::
 ::::
 
@@ -323,10 +323,6 @@ RAVEN and the COBRA Toolbox use different field names for the same model. In MAT
 :class: warning
 
 - Fields are out of alignment. In MATLAB, a hand edit of one reaction-length field without the others leaves a model that works and fails later, often far from the edit. `removeReactions`, `removeMets` and `removeGenes` change all fields that belong to the removed entries.
-- A field has mixed contents. In MATLAB, `model.subSystems` holds strings or cell arrays of strings, one kind per model. The whole field is converted.
-- `model.rev` disagrees with the bounds. RAVEN stores the reversibility explicitly, so it can contradict `lb` and `ub` after a manual edit, and different functions read different fields. Python cannot reach this state, because `reaction.reversibility` is computed from the bounds on every read.
-- Subsystems are lists. In Python, code that assumes a string in `reaction.subsystem` fails on a model imported from RAVEN. `subsystem_to_str` accepts both forms.
-- A name lookup returns several indices. In MATLAB, `getIndexes` with `'metnames'` matches the name in every compartment. `'metcomps'` with the `name[comp]` form selects one metabolite.
 :::
 
 ## See also

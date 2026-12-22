@@ -180,6 +180,9 @@ defaultUB                      # metaData field
 geckoLight                     # legacy metaData field spelling for gecko_light
 gecko_light                    # top-level YAML key, not a function
 deltaG                         # RAVEN model struct field / YAML field
+metDeltaG                     # RAVEN model field
+rxnDeltaG                     # RAVEN model field
+confidence_score              # YAML key of a reaction
 metFrom                        # RAVEN model struct field / YAML field
 rxnNotes                       # legacy RAVEN YAML reaction-notes field name
 rxnMiriams                     # RAVEN model struct field

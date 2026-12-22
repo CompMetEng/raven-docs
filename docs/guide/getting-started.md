@@ -15,7 +15,7 @@ The page covers loading a model, reporting its size and inspecting one reaction,
 
 ## Setup
 
-The examples use `smallYeast.yml`, a model of the central carbon metabolism of yeast that is included with RAVEN. The file is [`docs/data/smallYeast.yml`](../data/smallYeast.yml), and the examples run in the directory that contains it.
+The examples use `smallYeast.yml`, a model of the central carbon metabolism of yeast that is included with RAVEN.
 
 One of the toolboxes must be installed first ([Installation](../installation/index.md)). The Setup section of most pages names the files that the page needs. All of them are in [`docs/data/`](../data/README.md), which is also the working directory when the `raven-docs` repository is cloned. The blocks of a page build on each other and run in order in one MATLAB or Python session.
 
@@ -103,8 +103,6 @@ The collections are attributes, so their lengths are the totals, and the counts 
 :::
 ::::
 
-In MATLAB, `printModelStats` also counts per compartment. Python has no equivalent function.
-
 The 52 metabolites reduce to 45 unique metabolites, because 7 of them exist in both the cytosol and the mitochondrion. [Combining and simplifying models](combining.md) arrives at the same 45 when it merges the compartments.
 
 ## Inspecting a reaction
@@ -157,7 +155,7 @@ YBR196C
 
 The MATLAB equation uses metabolite names and the Python equation uses metabolite identifiers. Both describe the same stoichiometry.
 
-The bounds define the direction. A lower bound of −1000 allows the reaction to run backwards, and a lower bound of zero does not. cobrapy derives `reversibility` from the bounds whenever it is read, so the two cannot disagree. RAVEN stores a separate `model.rev` field next to the bounds, and one can be changed without the other. [Model structure and identifiers](model-structure.md) describes how to keep the two fields consistent.
+The bounds define the direction. A lower bound of −1000 allows the reaction to run backwards, and a lower bound of zero does not. cobrapy derives `reversibility` from the bounds whenever it is read, so the two cannot disagree. RAVEN stores a separate `model.rev` field next to the bounds, and one can be changed without the other. [Model structure and identifiers](model-structure.md) lists the corresponding fields.
 
 ## Inspecting a metabolite
 
@@ -196,8 +194,6 @@ takes part in 4 reactions
 The model updates `Metabolite.reactions` when reactions are added or removed, so no matrix lookup is needed.
 :::
 ::::
-
-The formula of a metabolite is required for a mass-balance check. In MATLAB, a reaction that contains a metabolite without a formula is undecidable, which is a different case from an unbalanced reaction. In Python, cobrapy counts such a metabolite as having no elements and reports the reaction as unbalanced ([Mass balance of a reaction](#mass-balance-of-a-reaction)).
 
 ## Inspecting a gene
 

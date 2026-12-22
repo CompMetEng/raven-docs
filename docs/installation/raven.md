@@ -4,7 +4,7 @@ The RAVEN Toolbox runs in MATLAB and works independently. It does not require th
 
 ## Requirements
 
-RAVEN needs MATLAB and no additional MathWorks toolboxes. Without the Statistics and Machine Learning Toolbox, `compareMultipleModels` skips its projection and the clustering of its heatmaps. Parallel runs need the Parallel Computing Toolbox. No minimum release is stated, and continuous integration tests R2024b. [Requirements](index.md#requirements) lists the requirements of both toolboxes.
+Without the Statistics and Machine Learning Toolbox, `compareMultipleModels` skips its projection and the clustering of its heatmaps. Parallel runs need the Parallel Computing Toolbox. No minimum release is stated, and continuous integration tests R2024b. [Requirements](index.md#requirements) lists the requirements of both toolboxes.
 
 ---
 
@@ -51,13 +51,7 @@ The full package `RAVEN-<version>-full.zip` is attached to every release on the 
 
 ### Add-Ons manager
 
-The installation runs from within MATLAB and needs no separate download. The installed version is the latest stable release (RAVEN 2.x), which is older than the documented release. The [RAVEN 2 documentation](https://github.com/SysBioChalmers/RAVEN/wiki) describes it.
-
-1. Open the Home tab and select Add-Ons, then Get Add-Ons.
-2. Search for RAVEN Toolbox and select Add, then Add to MATLAB.
-3. [Verify the installation](#verify).
-
-When MATLAB does not load the toolbox after step 2, `matlab.addons.enableAddon("RAVEN")` enables it.
+The Add-Ons manager of MATLAB installs RAVEN 2.x, which its [own documentation](https://github.com/SysBioChalmers/RAVEN/wiki) describes.
 
 ---
 
@@ -77,28 +71,9 @@ The first run downloads the minimal set of binaries for the platform, tests them
 - `Not installed` lines for BLAST+, DIAMOND and HMMER are normal after a plain `checkRaven`. These tools are only downloaded by `checkRaven(false, 'full')`.
 - The last line, `*** checkRaven complete ***`, also appears when there are warnings, so read the lines above it.
 
-A successful run of the development version on Linux prints output of this form. The sample leaves out some lines, and the solver section depends on the solvers that are installed and stored. The release 3.0.0b3 has no section `Binaries` and checks BLAST+, DIAMOND and HMMER under `Essential binary executables`.
+A successful run of the development version prints output of this form. The sample leaves out most lines and sections, and the solver section depends on the solvers that are installed and stored. The release 3.0.0b3 has no section `Binaries` and checks BLAST+, DIAMOND and HMMER under `Essential binary executables`.
 
 ```text
-*** THE RAVEN TOOLBOX ***
- > Installation type                    Advanced (via git)
- > Checking RAVEN release               3.0.0b3
- > Checking MATLAB release              2023a
- > Checking system architecture         glnxa64
- > Set RAVEN in MATLAB path             Pass
- > Save MATLAB path                     Pass
-=== Binaries ===
- > Downloading the default binaries for glnxa64 (those that are missing)
-   Run checkRaven(false,'full') to get all binaries
-Downloading highsmex-1.15.1-linux-x86_64.zip... COMPLETE
-Downloading libsbmlmex-5.22.0-linux-x86_64.zip... COMPLETE
-Downloading polytopesampler-v1-linux-x86_64.zip... COMPLETE
-   > highs                              Pass (src/external/highs)
-   > libsbml                            Pass (src/external/libSBML)
-   > polytope                           Pass (src/external/PolytopeSampler/resources/bin/serial)
- > Testing the binaries
-   > HiGHS (callhighs)                  Pass
-   > Polytope sampler (sampleCRHMC)     Pass
 === Model import and export ===
  > Checking libSBML version             5.22.0
  > Checking model import and export
@@ -112,23 +87,10 @@ Downloading polytopesampler-v1-linux-x86_64.zip... COMPLETE
    > gurobi                             Not installed
    > highs                              Pass
    ...
-=== Homology search executables ===
- > Checking BLAST+                      Not installed
-   This is needed to run getBlast(); run checkRaven(false,'full') to download it
- > Checking DIAMOND                     Not installed
-   This is needed to run getDiamond(); run checkRaven(false,'full') to download it
- > Checking HMMER                       Not installed
-   This is needed to run getKEGGModelFromHomology() with a FASTA file as input; run checkRaven(false,'full') to download it
-=== Compatibility ===
- > Checking function uniqueness         Pass
 *** checkRaven complete ***
 ```
 
-`checkRaven(false, 'full')` downloads every binary for the platform, and `checkRaven(false, 'none')` neither downloads nor tests binaries. `checkRaven` never stops with an error because of a binary. A binary that cannot be downloaded or does not work gives a warning with three ways to get it:
-
-1. Run `downloadRavenBinaries` (or `downloadRavenBinaries('full')`) and read the reason that it reports.
-2. Download the asset for the platform from the [toolbox-assets releases](https://github.com/CompMetEng/toolbox-assets/releases) and extract it into `src/external/` of the RAVEN folder, in the folder of the item.
-3. Use the [full package](#full-package) of a release, which needs no download.
+`checkRaven(false, 'full')` downloads every binary for the platform, and `checkRaven(false, 'none')` neither downloads nor tests binaries. `checkRaven` never stops with an error because of a binary. A binary that cannot be downloaded or does not work gives a warning that names three remedies, which [If a check fails](index.md#if-a-check-fails) lists.
 
 MATLAB can report that it could not save the path, which is common on shared or managed installations without write access to the `pathdef.m` of MATLAB. In that case, add the line `addpath(genpath('<RAVEN folder>'))` to the file `startup.m` in the folder that the MATLAB command `userpath` prints. MATLAB runs this file at every start, and the shared path file stays unchanged. The function `addRavenToUserPath`, which is meant to write this file, does not work in the release 3.0.0b3 and in the development version.
 
@@ -143,7 +105,6 @@ MATLAB can report that it could not save the path, which is common on shared or 
 | Source archive | Close MATLAB, delete the old RAVEN folder, download and extract the new archive, and run `checkRaven` |
 | Git clone | The tag of the documented release does not move, so a checkout of it has nothing to pull. To follow the development branch, make the clone with `git clone --branch develop https://github.com/CompMetEng/RAVEN.git` and run `git pull` in it; `develop` can contain unreleased changes. Run `checkRaven` afterwards |
 | Full package | Close MATLAB, delete the old RAVEN folder, extract the new package, and run `checkRaven` |
-| Add-Ons manager | In MATLAB, open Help, then Check for Updates, select Update for RAVEN and run `checkRaven` again |
 
 ---
 
@@ -187,9 +148,3 @@ setRavenSolver('cobra');
 ```
 
 `ravenCobraWrapper` converts a model between the RAVEN struct and the COBRA Toolbox structure ([COBRA Toolbox conversion](../raven3-vs-raven-toolbox/what-each-has.md#cobra-toolbox-conversion)).
-
----
-
-## Getting help
-
-Installation problems are reported as an issue on [GitHub](https://github.com/CompMetEng/RAVEN/issues).

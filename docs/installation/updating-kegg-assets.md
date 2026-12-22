@@ -17,7 +17,7 @@ A release has the name `kegg<N>`, with `N` the KEGG release number, and four ass
 | `kegg<N>_prokaryotes.hmm.gz` | the profile HMM library of the prokaryotic organisms |
 | `kegg<N>_taxonomy.gz` | the KEGG `taxonomy` file, which assigns each organism to a domain and which `phyl_dist` reads |
 
-Each library holds one profile per KO in ASCII HMMER format, compressed with gzip. It is not indexed with `hmmpress`: `hmmsearch` reads the decompressed file, the gzip file is roughly ten times smaller than a binary index, MATLAB and Python read the same file, and the file stays readable across HMMER versions. The native Windows build of `hmmsearch` is an older version (3.3.2) than the Linux and macOS builds.
+Each library holds one profile per KO in ASCII HMMER format, compressed with gzip. It is not indexed with `hmmpress`, because `hmmsearch` reads the decompressed file.
 
 Release tags are immutable. A release that is published under a name is not changed afterwards, and a correction becomes a new release.
 
@@ -100,14 +100,6 @@ The first command computes the URL, the SHA-256 sum and the size of each asset a
 - **raven-docs:** update the sizes in [Download data and binaries](data-and-binaries.md), and rerun the examples of [Reconstruction from KEGG](../guide/kegg.md) with the new release. That page quotes the release, the counts of the drafts and the timings.
 
 A new KEGG release changes the drafts. Adopt it in a release of the toolboxes after a review of the changes in the drafts of a few organisms against the previous release.
-
-## Format of the assets
-
-The tables are gzipped TSV and the reference model is gzipped YAML. The assets use gzip throughout, including the large `organism_gene_ko` table, because MATLAB reads gzip with its built-in `gunzip` and has no `xz` dependency. Both toolboxes share the files, so a format that MATLAB reads at a high cost is excluded. The files are larger, and a user downloads them once per release.
-
-The table `organism_gene_ko` is sorted by `(organism, gene)`. The order places the gene identifiers of one organism next to each other, compresses better and matches the by-organism queries of both toolboxes. The sort is an external merge sort bounded by `chunk_rows`, so it stays within memory at the scale of KEGG.
-
-Parquet would be smaller and typed, and MATLAB reads it natively since R2019a, but it needs the package `pyarrow` in Python. It becomes a candidate if the load time is the bottleneck and the size is not, or if either toolbox starts to read columns repeatedly. SQLite is excluded, because MATLAB needs the Database Toolbox to read it, which removes the property of the same files in both languages without extra dependencies.
 
 ## See also
 
