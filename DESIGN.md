@@ -158,7 +158,7 @@ Conventions:
   reference (`scripts/autolink.py` adds the links at build time: every name in
   the table and the first mention per section in the prose); setup; two to five numbered steps, each with an example in both languages and
   its real output; "Troubleshooting"; "See also".
-- **cobrapy is marked, three ways** (the page `docs/guide/cobrapy.md` explains the badge; the guide index does not): a badge in the function table linking to
+- **cobrapy is marked, three ways** (the page `docs/guide/executed-examples.md` explains the badge; the guide index does not): a badge in the function table linking to
   cobrapy's docs, an explicit import in the snippet
   (`from cobra.io import read_sbml_model`), and a line of prose wherever the
   MATLAB example would make a cobrapy call look like RAVEN's. A reader who thinks
@@ -166,9 +166,8 @@ Conventions:
 - **Never fake a pairing.** Where nothing equivalent exists, the example says so.
   `scripts/check_names.py` lists names that resolve to neither toolbox.
 - **Differences are the content.** Where the two toolboxes genuinely disagree,
-  `getExchangeRxns` counting 273 exchanges where `model.exchanges` counts 270,
-  `fillGaps` being a MILP where `connect_blocked_reactions` is an LP, say so on
-  the page.
+  for example `getExchangeRxns` counting 273 exchanges where `model.exchanges`
+  counts 270, say so on the page.
 
 #### 4.4.2 Protocols
 
