@@ -7,11 +7,7 @@ A flux balance analysis (FBA) solution is one point in a space of equally optima
 | MATLAB | Python | Purpose |
 |---|---|---|
 | `getAllowedBounds` | `flux_variability_analysis` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | the range of each reaction |
-| `haveFlux` | `find_blocked_reactions` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | reactions that can carry flux (MATLAB) or cannot (Python) |
 | `solveLP` (`minFlux`) | `pfba` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | one representative optimum |
-| no equivalent | `loopless_solution` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | an optimum without thermodynamically infeasible loops |
-| no equivalent | `add_loopless` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | the constraints behind `loopless="fastSNP"` |
-| no equivalent | `find_good_reactions` | reactions whose range does not come from a loop |
 
 ## Setup
 
@@ -170,7 +166,7 @@ widest: FRDS2 (1000.0) and SDH (1000.0)
 with FRDS2 shut: growth 0.1222 /h, widest span 4.0
 ```
 
-The check is to close one reaction of a suspected cycle and to see whether anything downstream moves.
+Close one reaction of the suspected cycle and solve again. Growth must stay the same. Closing `SDH` instead of `FRDS2` also removes the loop, but growth falls to 0.0737 /h.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -197,60 +193,18 @@ The `loopless` argument names the algorithm that forbids the cycle. `"fastSNP"` 
 ::::
 
 :::{difference} MATLAB closes one arm of the cycle and Python adds loopless constraints
-RAVEN has no loopless FVA. The two methods give the same number: each reduces the widest range in the model from 1000 to 4.
+RAVEN has no loopless FVA.
 :::
 
-`FRDS2` and `SDH` catalyse the same interconversion in opposite directions. Together they form a cycle that carries any flux while it consumes and produces nothing. The pair therefore reaches the default bound of 1000, and the largest range of the model follows from the stoichiometry and does not describe the organism. Growth does not change when `FRDS2` is closed, so the 1000 units of flux do no work.
+`FRDS2` and `SDH` catalyse the same interconversion in opposite directions. Together they form a cycle that carries any flux while it consumes and produces nothing. The pair therefore reaches the default bound of 1000, and the largest range of the model follows from the stoichiometry and does not describe the organism.
 
 ## Representative solution
 
-A single flux distribution is needed for a figure or for a comparison of two conditions. It is taken from parsimonious FBA (pFBA), which minimises the total absolute flux subject to the objective. The pFBA solution carries no loop flux, because a cycle adds flux and a parsimonious solution has no reason to carry one. It is less arbitrary than the first vertex that is found, and it need not be unique: when two pathways cost the same total flux, pFBA can return either. A single flux is reported together with its range.
-
-A plain FBA solution can carry loop flux. [Loops in flux ranges](#loops-in-flux-ranges) showed that the cycle exists in this model, so the solver can return a vertex with 1000 units around `FRDS2` and `SDH`.
-
-::::{tab-set}
-:::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
-
-```matlab
-solPars = solveLP(model, 'minFlux', 1);
-idx = getIndexes(model, 'biomassOUT', 'rxns');
-fprintf('growth: %.4f /h, total flux: %.1f\n', solPars.x(idx), sum(abs(solPars.x)));
-```
-
-```text
-growth: 0.1222 /h, total flux: 20.9
-```
-
-`minFlux` selects parsimonious FBA. It is also the closest option in RAVEN to excluding loops.
-:::
-:::{tab-item} 🐍 Python
-:sync: python
-
-```python
-from cobra.flux_analysis import loopless_solution, pfba
-
-print(f"plain     {model.optimize().fluxes.abs().sum():.1f}")
-print(f"loopless  {loopless_solution(model).fluxes.abs().sum():.1f}")
-print(f"pFBA      {pfba(model).fluxes.abs().sum():.1f}")
-```
-
-```text
-plain     20.9
-loopless  20.9
-pFBA      20.9
-```
-
-All three methods agree here, because the optimum that the solver returned carries no loop flux. This was not guaranteed for the plain solution, and `loopless_solution` prevents loop flux.
-:::
-::::
+A single flux distribution for a figure is taken from parsimonious FBA ([Parsimonious solution](fba.md#parsimonious-solution)) and reported together with the range of each flux. A parsimonious solution carries no loop flux.
 
 :::{admonition} Troubleshooting
 :class: warning
 
-- `fraction_of_optimum` is not set in Python. cobrapy defaults to `1.0` and returns the ranges at the optimum, and `getAllowedBounds` answers for the whole feasible space. The same call in the two toolboxes asks different questions unless the call states which one is meant.
-- A flux with a wide range is reported. When the range at the optimum is wide, the number in a results table is one of many equally good solutions.
-- A loop is mistaken for capacity. Wide ranges on internal cycles follow from the stoichiometry and do not describe the organism ([Loops in flux ranges](#loops-in-flux-ranges)).
 - Loopless FVA is a mixed-integer linear programme (MILP). In Python, `loopless="fastSNP"` adds binary variables, so it is much slower than plain FVA and needs a good solver for anything larger than a small model.
 - FVA on a genome-scale model needs two LPs per reaction. Both toolboxes parallelise it (`runParallel` in MATLAB, `processes` in Python). Where spawning processes is blocked in Python, set `Configuration().processes = 1`, and the run takes longer.
 :::

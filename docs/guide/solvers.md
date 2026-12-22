@@ -10,16 +10,14 @@ Most simulations on this site solve a linear program (LP). Some gap-filling func
 | `checkRaven` | no equivalent | test the solver |
 | `solveLP` | `Model.optimize` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | solve and return a solution object |
 | `optimizeProb` | `Model.solver` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | solve a problem that the toolbox built |
-| no equivalent | `switch_to_scipy`, `repair_scipy_problem` | use the scipy (HiGHS) solver on a model of any size |
-| no equivalent | `fast_solver_while_building`, `edit_on_fast_solver` | build and edit a large model on GLPK, then return to scipy |
 | no equivalent | `optimize_model` | solve and return a solution with its status when the problem is infeasible, on every solver |
-| no equivalent | `constraint_shadow_prices` | shadow prices of named constraints, on every solver |
+| no equivalent | `constraint_shadow_prices` | shadow prices of named constraints after a solve |
 
 ## Setup
 
 The model is `smallYeast.yml` from [`docs/data/`](../data/README.md), with glucose and oxygen opened so that there is a problem to solve.
 
-In this model, the uptake reactions are written as `=> metabolite` and are closed at `[0 0]`. Uptake is a positive flux, and an uptake reaction is opened by raising its upper bound. Lowering the lower bound instead gives a model that solves, reports success and grows at zero.
+This model writes uptake as `=> metabolite`, so uptake is a positive flux and the upper bound opens it. In yeast-GEM uptake is a negative flux and the lower bound opens it ([Growth media and conditions](media.md)). Changing the wrong bound gives no error, and the model grows at zero.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -42,8 +40,6 @@ model.reactions.get_by_id("o2IN").upper_bound = 1000.0
 ```
 :::
 ::::
-
-The sign convention is the opposite of the one in yeast-GEM, where uptake is a negative flux through an exchange reaction. A model uses the convention of its author, and the direction in which the equation is written determines which bound opens the reaction. [Growth media and conditions](media.md) works with the other convention.
 
 ## Solver in use
 
@@ -95,74 +91,22 @@ RAVEN stores the choice in the MATLAB preferences, so it persists across session
 :sync: matlab
 
 ```matlab
-setRavenSolver('highs');    % 'glpk', 'gurobi', 'scip', or 'cobra' to hand over to the COBRA Toolbox
+setRavenSolver('highs');
 ```
 
-The accepted values are `'highs'`, `'glpk'`, `'gurobi'`, `'scip'` and `'cobra'`. `'highs'`, `'glpk'` and `'scip'` use interfaces that `setRavenSolver` downloads with `downloadRavenBinaries` when they are missing. `'gurobi'` needs Gurobi on the MATLAB path. `'cobra'` translates the problem to the format of the COBRA Toolbox and uses the solver last selected with `changeCobraSolver`. It requires an initialised COBRA Toolbox, which `setRavenSolver` checks, and it raises an error without storing a preference that cannot work.
+`'highs'`, `'glpk'` and `'scip'` use interfaces that `setRavenSolver` downloads with `downloadRavenBinaries` when they are missing. `'gurobi'` needs Gurobi on the MATLAB path. `'cobra'` translates the problem to the format of the COBRA Toolbox and uses the solver last selected with `changeCobraSolver`. It requires an initialised COBRA Toolbox, which `setRavenSolver` checks, and it raises an error without storing a preference that cannot work.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
 
 ```python
-model.solver = "glpk"       # or "highs", "gurobi", "cplex", "osqp", ...
+model.solver = "highs"      # or "gurobi", "glpk", "cplex", ...
 
 from cobra import Configuration
-Configuration().solver = "glpk"     # the default for models loaded later
+Configuration().solver = "highs"    # the default for models loaded later
 ```
 
-Assigning to `model.solver` rebuilds the problem of this model. Assigning to `Configuration().solver` changes the default for models created afterwards and leaves existing models unchanged. The available names are the optlang interfaces that are installed and `"highs"`, which raven-toolbox adds when it is imported.
-:::
-::::
-
-## The scipy solver
-
-::::{python} In MATLAB, `setRavenSolver('highs')` selects HiGHS.
-The scipy interface of optlang solves with HiGHS, which ships with SciPy, so a Python environment has a solver without a further installation. cobrapy selects it with `model.solver = "scipy"`. Its interface behaves differently from the others in three ways that matter for a model of genome-scale size:
-
-- It numbers the variables of the problem by column, and after a variable is removed some names keep an old column. Fluxes are then read from the wrong columns, or raise an `IndexError`, and a later removal deletes the wrong column of the matrix. Removals run when the next problem is built, so the error appears in code that removed nothing itself.
-- It stores the coefficient matrix densely and copies it for every added or removed variable or constraint. Building or editing a model of thousands of reactions takes hours.
-- After a solve that finds no optimum it returns no values, and `Model.optimize` fails with a `TypeError` instead of returning a solution with a status.
-
-`switch_to_scipy` moves a model to a solver that does not have these problems: a sparse problem that numbers the columns correctly, keeps the coefficients in dictionaries and gives HiGHS a sparse matrix, and returns NaN values with the status after a solve without an optimum. A model that is already on the scipy solver and is edited directly is repaired with `repair_scipy_problem`, before the first removal. `edit_on_fast_solver` runs structural edits on GLPK inside a `with` block and converts the model back, and `fast_solver_while_building` makes GLPK the default solver for the models that are created inside the block.
-
-`optimize_model` is `Model.optimize` for every solver: when the solver reports a status that is not optimal, it returns a solution with that status and NaN values, where Gurobi and the scipy interface raise an error. `constraint_shadow_prices` returns the shadow prices of named constraints, such as the balance of a metabolite, on every solver, including the scipy interface, where `Metabolite.shadow_price` raises an error and `Solution.shadow_prices` holds `NaN`.
-::::
-
-::::{tab-set}
-:::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
-
-RAVEN solves through `solveLP` with HiGHS, GLPK, Gurobi or SCIP and has no scipy solver. A failed solve returns `sol.stat` of `-1`, as shown under Failed solves below.
-:::
-:::{tab-item} 🐍 Python
-:sync: python
-
-```python
-from raven_toolbox.utils.solver import (
-    constraint_shadow_prices, optimize_model, switch_to_scipy,
-)
-
-fast = model.copy()
-switch_to_scipy(fast)
-print("solver:", fast.solver.__class__.__module__)
-print(f"growth: {optimize_model(fast).objective_value:.4f} /h")
-price = constraint_shadow_prices(fast, ["GLC_c"])
-print(f"shadow price of the glucose balance: {price[0]:.4f}")
-
-with fast:
-    fast.reactions.get_by_id("biomassOUT").lower_bound = 1.0
-    fast.reactions.get_by_id("glcIN").bounds = (0, 0)
-    print("infeasible:", optimize_model(fast).status)
-```
-
-```text
-solver: optlang.scipy_interface
-growth: 0.1222 /h
-shadow price of the glucose balance: -0.1222
-infeasible: infeasible
-```
-
-`switch_to_scipy` keeps the objective and its direction. [Solution objects](#solution-objects) explains the sign of a shadow price. Without the sign, the price of the glucose balance is the growth per unit of glucose, which is the growth rate with a glucose uptake of 1.
+Assigning to `model.solver` rebuilds the problem of this model. Assigning to `Configuration().solver` changes the default for models created afterwards and leaves existing models unchanged. The available names are the optlang interfaces that are installed and `"highs"`, which raven-toolbox adds when it is imported. The environment variable `RAVEN_PYTHON_SOLVER` sets the default before Python starts.
 :::
 ::::
 
@@ -178,7 +122,7 @@ The two solution objects contain the same information under different names.
 | `sol.msg` | `solution.status` | message of the solver |
 | `sol.sPrice`, `sol.rCost` | `solution.shadow_prices`, `solution.reduced_costs` | dual values |
 
-In MATLAB, `sol.stat` takes four values: `1` for solved to optimality, `0` for feasible without a proof of optimality, `-1` when no feasible solution was found, and `-2` for solved with a failure of the flux minimisation (`minFlux`) afterwards. Only `1` means that the fluxes answer the question.
+In MATLAB, `sol.stat` takes the four values that [Simulating growth with FBA](fba.md#solving) lists. Only `1` means that the fluxes answer the question. In Python, `constraint_shadow_prices` returns the shadow prices of named constraints after a solve.
 
 RAVEN returns `sPrice` and `rCost` only when `minFlux` is 0, because the second optimisation replaces the problem that the duals describe.
 
@@ -200,7 +144,7 @@ stat 1: Optimal solution found
 growth 0.1222 /h
 ```
 
-`solveLP` builds a problem struct in the COBRA format and passes it to `optimizeProb`, which calls the selected solver. `optimizeProb` is called directly to solve a problem that the toolbox built, such as the MILPs inside gap-filling. It takes two name-value arguments: `'params'`, a struct that is passed to the solver, and `'verbose'`, which shows the progress of a MILP. RAVEN uses one field of `params` itself and does not pass it on. `maxRatio` applies to LPs, splits badly scaled columns through auxiliary metabolites before solving and leaves the feasible region unchanged.
+`solveLP` passes `'params'`, a struct of solver options, to the selected solver. Its field `maxRatio` belongs to RAVEN and splits badly scaled reactions before an LP is solved: `solveLP(model, 'params', struct('maxRatio', 1e6))`.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -262,8 +206,6 @@ slim_optimize: nan
 :::
 ::::
 
-The status, `sol.stat` (Python `solution.status`), should be checked before a number is used.
-
 An infeasible model is over-constrained, and no solution satisfies the constraints as written. A feasible model with an optimum of zero is a different case. A nutrient is missing, a bound has the wrong sign, or a gap blocks the objective reaction.
 
 :::{admonition} Troubleshooting
@@ -271,7 +213,6 @@ An infeasible model is over-constrained, and no solution satisfies the constrain
 
 - A solver is set and missing. In MATLAB, `setRavenSolver('gurobi')` stores the preference whether or not Gurobi is present, and the failure appears at the next solve. `checkRaven` tests the solver directly.
 - A large MILP runs on GLPK. This happens only when GLPK was selected, and RAVEN then warns with the identifier `RAVEN:glpkMILP`. One ftINIT extraction of Human-GEM took 2182 s with GLPK, which stopped at its time limits, and 92 s with Gurobi ([benchmark](../parameter-tuning/studies/init-solver-benchmark.md)). Select HiGHS or Gurobi.
-- Fluxes are read after a solve that is not optimal. In MATLAB, `sol.stat` of `0` means that a feasible point was found without a proof of optimality, and `-2` means that the parsimonious step failed after an optimal first solve. Both return numbers.
 - Solvers give slightly different results. Alternative optima allow two solvers to return different flux distributions with the same objective value. Fix one solver for any comparison.
 :::
 
