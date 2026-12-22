@@ -53,8 +53,9 @@ An expected-output block consisting of a single ``...`` matches anything, and
 ``...`` inside a block matches any run of characters -- the same convention as
 doctest's ELLIPSIS. Use it for timings, paths and long tables.
 
-When both languages run, the tabs of each section are compared: a value printed
-under the same label with the opposite sign in the other tab is reported. That is
+The two languages of each section are compared: a value printed under the same
+label with the opposite sign in the other language is reported. A run of one
+language is compared with the documented output of the other. That is
 the one thing the per-block check cannot see, since a block that runs cleanly and
 prints a wrong number still matches the wrong number written beneath it.
 """
@@ -717,6 +718,38 @@ def cross_check(results: list[PageResult], tolerance: float = 1e-6) -> list[str]
     return findings
 
 
+def documented_results(pages: list[Path], language: str) -> list[PageResult]:
+    """The examples of ``language`` with their documented output, without running them."""
+    results = [collect_examples(page, language) for page in pages]
+    for result in results:
+        for example in result.examples:
+            if example.output_fence is not None and not example.skip:
+                indent = example.output_fence.indent
+                example.actual = "\n".join(line.removeprefix(indent) for line in example.output_fence.body)
+                example.status = "ok"
+    return results
+
+
+def report_sign_flips(results: list[PageResult], pages: list[Path]) -> int:
+    """Print the sign flips between the languages and return their number.
+
+    A language that was not run takes part with its documented output, so that a
+    run of one language makes the comparison as well.
+    """
+    ran = {result.language for result in results}
+    for language in LANGUAGES:
+        if language not in ran:
+            results = results + documented_results(pages, language)
+    findings = cross_check(results)
+    for finding in findings:
+        print(f"  TABS  {finding}")
+    if findings:
+        print(f"\nrun_examples: {len(findings)} sign flip(s) between the MATLAB and Python "
+              f"examples. Fix the page, or mark it <!-- {TABS_DIFFER} --> if the two "
+              f"really do differ.")
+    return len(findings)
+
+
 # --------------------------------------------------------------------------
 # --update
 # --------------------------------------------------------------------------
@@ -898,7 +931,7 @@ def main(argv: list[str] | None = None) -> int:
         for result in collected:
             compare(result)
         print(f"run_examples: {sum(len(r.examples) for r in collected)} MATLAB example(s)")
-        failures = report(collected)
+        failures = report(collected) + report_sign_flips(collected, pages)
         if failures:
             print(f"run_examples: {failures} failing example(s).")
             return 1
@@ -955,18 +988,7 @@ def main(argv: list[str] | None = None) -> int:
 
     total = sum(len(r.examples) for r in results)
     print(f"run_examples: {total} example(s) in {len(pages)} page(s), {'+'.join(languages)}")
-    failures = report(results)
-
-    if len(languages) > 1:
-        disagreements = cross_check(results)
-        for finding in disagreements:
-            print(f"  TABS  {finding}")
-        if disagreements:
-            print()
-            print(f"run_examples: {len(disagreements)} sign flip(s) between the "
-                  f"MATLAB and Python tabs. Fix the page, or mark it "
-                  f"<!-- {TABS_DIFFER} --> if the two really do differ.")
-            failures += len(disagreements)
+    failures = report(results) + report_sign_flips(results, pages)
     if failures:
         print(f"\nrun_examples: {failures} failing example(s).")
         print("Fix the snippet, or re-generate the output blocks with:")
