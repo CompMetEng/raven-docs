@@ -23,7 +23,14 @@ extensions = [
     "sphinx.ext.intersphinx",
     "site_style",  # _ext/site_style.py: tab labels, long names and code lines
     "site_language",  # _ext/site_language.py: the examples in MATLAB and Python and the switch in the header
+    "redirects",  # _ext/redirects.py: the former address of a page that was merged into another page
 ]
+
+# Former page: the page that has its content now.
+redirects = {
+    "guide/cobrapy": "guide/executed-examples#cobrapy",
+    "protocol/reconstruction": "protocol/index",
+}
 
 # cobrapy's inventory, which scripts/autolink.py uses to link cobrapy names on
 # the guide pages to their entries in cobrapy's documentation.
@@ -99,7 +106,6 @@ language_pages = {
     "protocol/": "matlab",
     "tutorials/": "matlab",
     "guide/sampling-methods": "matlab",
-    "guide/cobrapy": "python",
 }
 # The page for both languages on the subject of a page for one language.
 language_guides = {
