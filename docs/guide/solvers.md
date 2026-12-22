@@ -211,7 +211,7 @@ An infeasible model is over-constrained, and no solution satisfies the constrain
 :class: warning
 
 - A solver is set and missing. In MATLAB, `setRavenSolver('gurobi')` stores the preference whether or not Gurobi is present, and the failure appears at the next solve. `checkRaven` tests the solver directly.
-- A large MILP runs on GLPK. This happens only when GLPK was selected, and RAVEN then warns with the identifier `RAVEN:glpkMILP`. One ftINIT extraction of Human-GEM took 2182 s with GLPK, which stopped at its time limits, and 92 s with Gurobi ([benchmark](../parameter-tuning/studies/init-solver-benchmark.md)). Select HiGHS or Gurobi.
+- A large MILP runs on GLPK. This happens only when GLPK was selected, and RAVEN then warns with the identifier `RAVEN:glpkMILP`. GLPK completed ftINIT on Human-GEM ([ftINIT with the free solvers](../parameter-tuning/studies/init-solver-benchmark.md)), and other large MILPs can stop at the time limit. Select HiGHS or Gurobi.
 - Solvers give slightly different results. Alternative optima allow two solvers to return different flux distributions with the same objective value. Fix one solver for any comparison.
 :::
 

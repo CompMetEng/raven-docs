@@ -53,7 +53,7 @@ The two implementations set the solver differently.
 | Free licence | Gurobi (academic) | Gurobi (academic) |
 | Open-source solver without a separate installation | HiGHS, downloaded by `checkRaven` | HiGHS, installed with raven-toolbox |
 
-[Choosing a solver](installation/index.md#choosing-a-solver) gives a recommendation by model size. In the measurements of the parameter-tuning studies, the ftINIT extraction of raven-toolbox returned different reaction sets for different solvers, seeds and thread counts. [Alternative optima of mixed-integer problems](raven3-vs-raven-toolbox/same-function-different-answer.md#alternative-optima-of-mixed-integer-problems) gives the conclusion for a port. The figures are in [ftINIT on different solvers](parameter-tuning/studies/init-solver-benchmark.md) and [ftINIT reproducibility with `resolve_ties` and `prove_abs_gap`](parameter-tuning/studies/ftinit-determinism.md).
+[Choosing a solver](installation/index.md#choosing-a-solver) gives a recommendation by model size. ftINIT returns different reaction sets for different solvers and seeds, in both toolboxes and by about the same number of reactions. [Alternative optima of mixed-integer problems](raven3-vs-raven-toolbox/same-function-different-answer.md#alternative-optima-of-mixed-integer-problems) gives the conclusion for a port. The figures are in [ftINIT with the free solvers](parameter-tuning/studies/init-solver-benchmark.md) and [Reproducibility of ftINIT](parameter-tuning/studies/ftinit-determinism.md).
 
 ## Features of one implementation
 

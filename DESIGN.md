@@ -222,7 +222,7 @@ Generated from source, organised so each function is shown for both languages.
 
 ### 4.7 Navigation, footer, links and citations
 
-- **Menu.** Four entries: Install and upgrade, Guide, Function reference, Defaults and evidence. Every page belongs to one of them or is reached from the footer. *Function reference* holds *Find a function*, the MATLAB and Python categories, *Differences in results between functions* and the YAML format. *Defaults and evidence* is the page `parameter-tuning/index`, with the table of defaults, the benchmarks and the studies.
+- **Menu.** Four entries: Install and upgrade, Guide, Function reference, Defaults and evidence. Every page belongs to one of them or is reached from the footer. *Function reference* holds *Find a function*, the MATLAB and Python categories, *Differences in results between functions* and the YAML format. *Defaults and evidence* is the page `parameter-tuning/index`, with the table of defaults and the studies.
 - **Guide index.** The purpose, the table of pages, and the section *About the examples* with the example data, the executed examples and the cobrapy badge.
 - **Footer.** Two lines on every page. The first has the pages that the menu does not hold: the release notes of both toolboxes, the source repositories, the citations and the maintenance pages. The second has the lab link (`https://www.kerkhovenlab.eu`) with its mark `docs/_static/lab-favicon.svg`, and a link to the sibling site (gecko-docs) with its icon. The pages reached from the footer only have `orphan: true`.
 - **Redirects.** `redirects` in `docs/conf.py` maps the address of each page that left the site to the page, and where possible the section, that has its content.

@@ -51,6 +51,9 @@ redirects = {
     "tutorials/tutorial3": "guide/deletions",
     "tutorials/tutorial4": "guide/quality-control#errors-hidden-by-cofactors",
     "tutorials/tutorial5": "guide/kegg",
+    "parameter-tuning/benchmarks": "parameter-tuning/index",
+    "parameter-tuning/studies/init-param-calibration": "parameter-tuning/studies/ftinit-expression-reference",
+    "parameter-tuning/studies/humangem-validation": "parameter-tuning/studies/ftinit-determinism",
 }
 
 # cobrapy's inventory, which scripts/autolink.py uses to link cobrapy names on

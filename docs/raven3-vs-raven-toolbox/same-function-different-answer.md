@@ -34,7 +34,7 @@ The RAVEN functions `canExchange`, `checkProduction` and `getAllSubGraphs` find 
 
 The extraction with ftINIT, the reference and MILP gap-filling algorithms, and the assignment of compartments (`assignCompartments` and `assign_compartments`) solve mixed-integer problems, which can have several optima with the same objective value. The LP of `fastLP` (Python `fill_gaps_fast_lp`) can also have several optima, so its result can differ between solvers. A solve that stops at its gap or time limit can also end at a different objective value. Two runs can therefore return different reaction sets, and no single exact result is expected.
 
-The ftINIT models of five cell lines from RAVEN and raven-toolbox had Jaccard indices of 0.964 to 0.988 ([study](../parameter-tuning/studies/humangem-validation.md)). Repeated builds in raven-toolbox differed by a few reactions ([study](../parameter-tuning/studies/ftinit-determinism.md)). Compare two models by the overlap of their reactions, and do not expect identical sets. The option `resolveTies` (Python `resolve_ties`) reduces the differences, and [Tuned parameter defaults](../tuned-parameters.md) describes it.
+The ftINIT models of five cell lines from RAVEN and raven-toolbox differed by a median of 127 reactions, which is the difference between two seeds within one toolbox ([Reproducibility of ftINIT](../parameter-tuning/studies/ftinit-determinism.md)). Compare two models by the overlap of their reactions, and do not expect identical sets. The option `resolveTies` (Python `resolve_ties`) reduced the differences between seeds in raven-toolbox and not in RAVEN.
 
 ## Elemental balance results
 
