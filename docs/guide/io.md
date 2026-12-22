@@ -271,7 +271,7 @@ The export sorts the identifiers of a copy of the model. Successive releases the
 :::{admonition} Troubleshooting
 :class: warning
 
-- The SBML writer rejects an identifier. SBML identifiers start with a letter or an underscore. Both toolboxes add a prefix to a whole field when one identifier in it does not, and `importModel` (Python `read_sbml_model`) removes the prefixes on reading.
+- The SBML writer rejects an identifier. SBML identifiers start with a letter or an underscore. `exportModel` in MATLAB adds a prefix to a whole field when one identifier in it does not. cobrapy always adds the prefixes `R_`, `M_` and `G_`. `importModel` (Python `read_sbml_model`) removes the prefixes on reading.
 - The model identifier differs between two copies of the same release. In Python, cobrapy decodes `__46__` in the identifiers of reactions, metabolites and genes and leaves the model identifier encoded, so yeast-GEM read from SBML reports `yeastGEM_v9__46__1__46__0`. The identifier is decoded with `re.sub(r"__(\d+)__", lambda m: chr(int(m.group(1))), model.id)`, or `model.name` is compared. Matching entities on annotations fails because some database identifiers are shared by metabolites with different names.
 - The Excel export fails with a missing module. The Python export needs `openpyxl`, which `raven-toolbox[excel]` installs.
 - A YAML round trip drops a field. RAVEN YAML holds the RAVEN model fields, and a field that a plugin added outside them is not guaranteed to survive. A text difference of the two files shows the loss.

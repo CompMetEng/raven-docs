@@ -8,7 +8,8 @@ Curation consists mostly of edits: a wrong stoichiometry, a superseded gene asso
 |---|---|---|
 | `changeRxns` | `change_reaction_equations` | replace the stoichiometry of a reaction |
 | `changeGrRules` | `change_gene_reaction_rules` | set or extend gene associations |
-| `standardizeGrRules` | `gpr_to_dnf` | normalise a gene rule |
+| `standardizeGrRules` | none | write the gene rules in one form |
+| `grRuleToDNF` | `gpr_to_dnf` | list the alternative complexes of a gene rule |
 | `setParam` | `Reaction.bounds` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | change bounds and objective |
 | `removeReactions` | `Model.remove_reactions` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | delete reactions |
 | `removeMets` | `remove_metabolites` | delete metabolites |
@@ -122,7 +123,7 @@ A gene that is not in the model is created. `replace=false` (Python `replace=Fal
 
 ## Normalising a gene rule
 
-Rules that mix `and` and `or` in nested brackets are difficult to compare and to score. Both toolboxes rewrite them in disjunctive normal form, a list of alternative complexes. Disjunctive normal form is a flat `or` of `and` groups, one group per alternative complex.
+Rules that mix `and` and `or` in nested brackets are difficult to compare and to score. Disjunctive normal form is a flat `or` of `and` groups, one group per alternative complex. `grRuleToDNF` (Python `gpr_to_dnf`) converts one rule to this form and returns the complexes as lists. In MATLAB, `standardizeGrRules` writes the rules of a whole model with the same brackets and operators, and reports the rules that are not in disjunctive normal form without converting them.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -158,7 +159,7 @@ already DNF: False
 [['YBR196C', 'YLR354C'], ['YBR196C', 'YGR192C']]
 ```
 
-`is_dnf` takes a rule string, and `gpr_to_dnf` takes the parsed `GPR` object of cobrapy and returns the complexes as lists.
+`is_dnf` takes a rule string, and `gpr_to_dnf` takes a rule string or the parsed `GPR` object of cobrapy.
 :::
 ::::
 
@@ -283,7 +284,7 @@ PGI rule: 'YLR354C'
 
 `removeGenes` (Python `remove_genes`) rewrites each affected rule without the removed gene. A reaction that has no catalyst left stays in the model with its rule dropped and its bounds set to `(0, 0)`. This is the default, `removeBlockedRxns=false` (Python `blocked_reactions="constrain"`), and in Python it is the bound state that `knock_out_model_genes` leaves. In Python, `blocked_reactions="keep"` keeps the bounds of the blocked reactions. `removeBlockedRxns=true` (Python `blocked_reactions="remove"`) deletes them, which turns a gene deletion into a reaction deletion. [Deletions and essentiality](deletions.md) covers when that is the question.
 
-When at least one requested gene is in the model, the genes that no remaining reaction uses are removed as well, including genes that were not requested. When no requested gene is in the model, no gene is removed. In MATLAB, `standardizeRules` is on by default and normalises the rewritten rules.
+When at least one requested gene is in the model, the genes that no remaining reaction used before the removal are removed as well, including genes that were not requested. When no requested gene is in the model, no gene is removed. In MATLAB, `standardizeRules` is on by default and normalises the rewritten rules.
 
 :::{admonition} Troubleshooting
 :class: warning

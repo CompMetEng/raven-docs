@@ -265,6 +265,7 @@ object_id
 
 # -- raven-toolbox keyword arguments named in the guide ---------------------
 good_reactions                 # random_sampling argument
+metabolite_name                # field of a component in the biomass configuration
 main_branch_flag               # export_for_git argument
 min_nr_fluxes                  # find_leak_metabolite argument
 overwrite_with_empty           # batch_curate_from_tsv argument

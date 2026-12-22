@@ -138,7 +138,7 @@ print(glucose.bounds, "->", f"{model.slim_optimize():.4f} /h")
 (-10.0, 1000.0) -> 0.8370 /h
 ```
 
-`reaction.bounds = (-10.0, 1000.0)` has the same effect for ordinary edits. `set_reaction_bounds` writes the underlying attributes directly, so it also accepts `lb > ub`, which the setter of cobrapy rejects as invalid. A condition uses this to force flux through a reaction with a sentinel bound.
+`reaction.bounds = (-10.0, 1000.0)` has the same effect for ordinary edits. `set_reaction_bounds` also accepts `lb > ub`, which the setter of cobrapy rejects as invalid. A condition uses this to force flux through a reaction with a sentinel bound.
 
 `slim_optimize` returns the objective value without building a `Solution`, which is cheaper in a loop over many bound settings.
 :::
@@ -359,7 +359,7 @@ The example keeps the same 14 of the 16 open uptakes in both languages. Water an
 :::{admonition} Troubleshooting
 :class: warning
 
-- The model is infeasible after setting a medium. An essential nutrient is closed. Reopen the components one at a time, or run `getMinimalMedium` (Python `minimal_medium`) on the working model and compare. When the model does not solve under its current bounds, `getMinimalMedium` in MATLAB raises `RAVEN:infeasible`, and `minimal_medium` in Python returns `None`.
+- The model is infeasible after setting a medium. An essential nutrient is closed. Reopen the components one at a time, or run `getMinimalMedium` (Python `minimal_medium`) on the working model and compare. When the model does not solve under its current bounds, `getMinimalMedium` in MATLAB raises `RAVEN:infeasible`, or returns an empty medium when `minGrowth` is given. `minimal_medium` in Python returns `None`.
 - The signs of two conventions are mixed. For an exchange written `metabolite <=>`, as in yeast-GEM, uptake is a negative flux, and `model.medium` of cobrapy takes positive numbers. Both are correct, and mixing them gives wrong bounds.
 - The model grows without a carbon source. A reaction usually produces carbon from nothing. [Quality control](quality-control.md) describes the diagnosis with `canExchange` (Python `gap_report`).
 - A result cannot be reproduced. A medium defined inside a script differs between users who edit the script. A condition file is data, and a text difference shows its changes.

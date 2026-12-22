@@ -102,14 +102,14 @@ A row whose name matches nothing in the model adds a new entity. The identifier 
 
 The prefixes are the arguments `metPrefix` (Python `met_id_prefix`) and `rxnPrefix` (Python `rxn_id_prefix`). The defaults are `M_` and `R_`, the BiGG convention. A model derived from yeast-GEM uses `s_` and `r_`, and other prefixes give a model with two identifier schemes.
 
-Adding a reaction needs both reaction tables. The row in the reactions table holds the bounds, the gene rule and the annotation. The rows in the coefficients table hold the stoichiometry, one row per metabolite, negative for substrates and positive for products, linked by `rxnIdx`. A metabolite named there that the model lacks is created, so the metabolite table is usually applied in the same pass.
+Adding a reaction needs both reaction tables. The row in the reactions table holds the bounds, the gene rule and the annotation. The rows in the coefficients table hold the stoichiometry, one row per metabolite, negative for substrates and positive for products, linked by `rxnIdx`. A metabolite named there must be in the model or in the metabolites table of the same call. Otherwise the function raises an error (`RAVEN:badInput`, Python `ValueError`) and does not change the model.
 
 :::{admonition} Blank cells
 :class: warning
 
 An empty cell is an instruction. By default, it overwrites the existing value of the model, so a table written to correct one charge erases the text annotations in every column that is present and blank in that row. `overwriteWithEmpty=false` (Python `overwrite_with_empty=False`) keeps the existing values.
 
-Some cells never overwrite: an empty `grRules` cell, and empty bounds. An empty charge or confidence score becomes 0 when another row has a value. A charge, confidence-score or annotation (MIRIAM) column without any value is not written. In Python, a text column that is present and blank in every row also clears the stored values.
+Some cells never overwrite: an empty `grRules` cell, and empty bounds. An empty charge or confidence score becomes 0 when another row has a value. A charge, confidence-score or annotation (MIRIAM) column without any value is not written. A text column that is present and blank in every row also clears the stored values.
 
 The table includes the columns that are curated, and every value that must survive is written in the file.
 :::

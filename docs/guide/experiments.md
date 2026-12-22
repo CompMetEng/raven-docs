@@ -348,7 +348,7 @@ A calibration changes a parameter of the model, repeats the simulation and the d
 | Data | struct with the fields `conds`, `Ptot`, `grRate`, `exchFluxes`, `exchMets`, `exchRxnIDs` | `FluxData` with the attributes `conds`, `p_tot`, `gr_rate`, `exch_fluxes`, `exch_mets`, `exch_rxn_ids` |
 | Condition by number | from 1 | from 0 |
 | Constraining a model | returns the constrained model | changes the model in place |
-| Biomass reaction | required argument, an error when it is not in the model | keyword, read as flux 0 in the result when it is not in the model |
+| Biomass reaction | required argument, an error when it is not in the model | keyword argument, an error when it is not in the model |
 | Carbon weights | `containers.Map` | dictionary |
 | Simulation result | struct array | list of `ConditionSimResult` |
 | Condition with the weight 0 | `sims(i).skipped` is true and its value in `detail` is `NaN` | `ConditionSimResult.skipped` is `True` and its value in `detail` is `NaN` |

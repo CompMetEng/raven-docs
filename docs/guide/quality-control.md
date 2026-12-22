@@ -8,7 +8,7 @@ A model that loads and solves can be wrong. Four checks come before a result is 
 |---|---|---|
 | `checkModelStruct` | `check_model` | structural problems |
 | `getElementalBalance` | `get_elemental_balance` | mass balance of each reaction |
-| `haveFlux` | `find_blocked_reactions` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | reactions that cannot carry flux under the current bounds |
+| `haveFlux` | `find_blocked_reactions` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | reactions that can (MATLAB) or cannot (Python) carry flux under the current bounds |
 | `canExchange` | `gap_report` | metabolites that the model can make or consume with its medium |
 | `findLeakMetabolite` | `find_leak_metabolite`, `gap_report` | mass produced from nothing |
 | `gapReport` | `gap_report` | one summary of the gaps |
@@ -337,7 +337,7 @@ Models differ (11 differences):
 
 - A model is judged by whether it solves. An unbalanced reaction can improve the solve. Check the balance first, and trust the growth rate afterwards.
 - Every unbalanced reaction is treated as an error. Exchange, demand, sink and biomass pseudoreactions are unbalanced by design.
-- The result is `unknown`. A metabolite without a formula, or a polymer formula that cobrapy cannot parse, makes the balance undecidable. Add the formula and repeat the check.
+- The result is undecidable (`-1` or `-2` in MATLAB, `unknown` in Python). A metabolite without a formula, or a formula that cannot be parsed, makes the balance undecidable. Add the formula and repeat the check.
 :::
 
 ## See also

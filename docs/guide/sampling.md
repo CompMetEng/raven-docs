@@ -26,9 +26,6 @@ model = readYAMLmodel('smallYeast.yml');
 model = setParam(model, 'ub', {'glcIN', 'o2IN'}, [1 1000]);
 model = setParam(model, 'obj', 'biomassOUT', 1);
 ```
-
-```text
-```
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -43,9 +40,6 @@ model = read_yaml_model("smallYeast.yml")
 model.reactions.get_by_id("glcIN").upper_bound = 1.0
 model.reactions.get_by_id("o2IN").upper_bound = 1000.0
 model.objective = "biomassOUT"
-```
-
-```text
 ```
 :::
 ::::
@@ -261,7 +255,7 @@ ethanol: free 0.73, growth >= 90% 0.03
 
 ## Reactions to sample over
 
-The method `randomObjective` (Python `random_objective`) needs reactions that carry flux outside loops, as objectives. Reactions that carry flux through a loop alone are unsuitable, and the two toolboxes screen them out differently. raven-toolbox runs a loopless FVA, the test that [Flux variability](fva.md) applied by hand. RAVEN runs a plain FVA (`getAllowedBounds`) and drops the reactions that reach 0.999 times the upper bound of the loop (1000 in this model), which is where loop flux ends up. Both keep the same 50 reactions here.
+The method `randomObjective` (Python `random_objective`) needs reactions that carry flux outside loops, as objectives. Reactions that carry flux through a loop alone are unsuitable, and the two toolboxes screen them out differently. raven-toolbox runs a loopless FVA, the test that [Flux variability](fva.md) applied by hand. RAVEN runs a plain FVA (`getAllowedBounds`) and drops the reactions that reach 0.999 times the largest upper bound or the smallest lower bound of the model (1000 and -1000 in this model), which is where loop flux ends up. Both keep the same 50 reactions here.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB

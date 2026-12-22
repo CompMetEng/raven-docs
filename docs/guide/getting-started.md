@@ -197,7 +197,7 @@ The model updates `Metabolite.reactions` when reactions are added or removed, so
 :::
 ::::
 
-The formula of a metabolite is required for a mass-balance check. A reaction that contains a metabolite without a formula cannot be decided, and it is a different case from an unbalanced reaction ([Mass balance of a reaction](#mass-balance-of-a-reaction)).
+The formula of a metabolite is required for a mass-balance check. In MATLAB, a reaction that contains a metabolite without a formula is undecidable, which is a different case from an unbalanced reaction. In Python, cobrapy counts such a metabolite as having no elements and reports the reaction as unbalanced ([Mass balance of a reaction](#mass-balance-of-a-reaction)).
 
 ## Inspecting a gene
 
