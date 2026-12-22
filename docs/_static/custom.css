@@ -294,6 +294,57 @@ html[data-theme] .bd-article .sd-shadow-sm { box-shadow: none !important; }
 .site-footer-link img { width: 20px; height: 20px; object-fit: contain; background-color: transparent !important; }
 html[data-theme="dark"] .site-footer-link img[src*="-icon"] { filter: brightness(0) invert(1); } /* the dark toolbox icon in white */
 
+/* ===== MATLAB and Python ================================================
+   One switch in the header. data-language on <html> says what is shown:
+   both, matlab or python (docs/_static/language-sync.js). */
+.language-switch { display: inline-flex; padding: 0; overflow: hidden; border: 1px solid #fff; border-radius: 3px; background: none; color: #fff; font: 600 .9375rem/1.3 var(--pst-font-family-base); cursor: pointer; }
+.language-switch > * { padding: .25rem .6rem; color: inherit; text-decoration: none; }
+.language-switch > * + * { border-left: 1px solid #fff; }
+.language-switch:hover > :not([aria-current]) { text-decoration: underline; }
+html[data-language="both"] button.language-switch > *,
+html[data-language="matlab"] button.language-switch > .matlab,
+html[data-language="python"] button.language-switch > .python,
+.language-switch > [aria-current] { background: #fff; color: var(--site-band); }
+html[data-language="both"] button.language-switch > * + * { border-left-color: var(--site-band); }
+.language-switch:focus-visible, .language-switch > a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.language-one { color: #fff; font: 600 .9375rem/1.3 var(--pst-font-family-base); white-space: nowrap; }
+/* Names in text: both, "name (Python name)", or the name in the chosen language. */
+html[data-language="matlab"] .paired-name:is(.bracket, .python),
+html[data-language="python"] .paired-name:is(.bracket, .matlab) { display: none; }
+/* Two examples, or one with the other as a closed line below it. */
+.example-pair { position: relative; margin: 1.1rem 0 1.5rem; }
+.bd-article details.language { margin: 0; }
+.bd-article details.language.only { margin-bottom: 1.1rem; }
+.bd-article details.language + details.language { margin-top: .8rem; }
+.bd-article details.language > summary { width: max-content; padding: .1rem 0; font: 400 .9375rem/1.5 var(--pst-font-family-base); color: var(--pst-color-link); cursor: pointer; }
+.bd-article details.language[open] > summary { color: var(--pst-color-text-base); font-weight: 600; }
+.bd-article details.language.chosen > summary { cursor: auto; list-style: none; }
+.bd-article details.language.chosen > summary::-webkit-details-marker { display: none; }
+details.language[open] > summary .when-closed, details.language:not([open]) > summary .when-open { display: none; }
+.bd-article details.language > div[class*="highlight-"] { margin-top: .15rem; }
+.bd-article .example-pair > details > div[class*="highlight-"]:last-child { margin-bottom: 0; }
+/* "Show only MATLAB Python" at an example, until a language is chosen. */
+.bd-article .language-only { position: absolute; z-index: 1; top: 0; right: 0; margin: 0; padding: .1rem 0; font: 400 .9375rem/1.5 var(--pst-font-family-base); color: var(--pst-color-text-muted); }
+.language-only button { margin-left: .3rem; }
+html:not([data-language="both"]) .language-only { display: none; }
+:is(.language-only, .language-note) button { padding: 0; border: 0; background: none; color: var(--pst-color-link); font: inherit; text-decoration: underline; text-underline-offset: .18em; }
+:is(.language-only, .language-note) button:focus-visible { outline: 3px solid var(--pst-color-primary); outline-offset: 2px; }
+.bd-article .language-note { margin: 0 0 1.2rem; font: 400 1rem/1.45 var(--pst-font-family-base); color: var(--pst-color-text-muted); }
+.bd-article .language-printed { display: none; }
+/* The sentence for the reader of the other language. */
+.bd-article .other-language { margin: 0 0 .6rem; padding: .5rem 1rem; background: var(--site-tint); font: 400 1rem/1.45 var(--pst-font-family-base); }
+.bd-article .other-language p { margin: 0; }
+html[data-language="matlab"] .other-language.matlab, html[data-language="python"] .other-language.python { display: none; }
+.bd-article .difference { max-width: var(--measure); margin: 1rem 0 1.4rem; padding: .1rem 0 .1rem 1rem; border-left: 3px solid var(--pst-color-border); font: 400 .9375rem/1.5 var(--pst-font-family-base); }
+.bd-article .difference p { margin: 0 0 .3rem; }
+/* The stored language before language-sync.js has run. */
+html[data-language="matlab"]:not(.language-ready) details.language.python > :not(summary),
+html[data-language="python"]:not(.language-ready) details.language.matlab > :not(summary) { display: none; }
+@media print {
+  .bd-article .language-printed { display: block; }
+  .language-only, .language-note:not(.language-printed), details.language:not([open]) { display: none; }
+}
+
 /* ===== Narrower windows ================================================ */
 @media (max-width: 1439px) {
   .bd-header .navbar-header-items__start { min-width: 0; margin-right: 1.2rem; }
@@ -310,8 +361,18 @@ html[data-theme="dark"] .site-footer-link img[src*="-icon"] { filter: brightness
   .bd-header .navbar-header-items__start { gap: .8rem; margin-right: .6rem; }
   .bd-header ul.navbar-nav > li.nav-item > .nav-link { margin-inline: .3rem; font-size: .9375rem; }
 }
-@media (min-width: 960px) and (max-width: 1079px) {
+@media (min-width: 960px) and (max-width: 1399px) {
   .bd-header .navbar-item:has(.repositories) { display: none; } /* no room beside the menu */
+}
+@media (min-width: 960px) and (max-width: 1079px) {
+  .language-switch, .language-one { font-size: .875rem; }
+  .language-switch > * { padding-inline: .35rem; }
+  .bd-header ul.navbar-nav > li.nav-item > .nav-link { margin-inline: .2rem; font-size: .875rem; }
+}
+/* The icon of the wordmark, without the word. */
+@media (max-width: 400px), (min-width: 960px) and (max-width: 1079px) {
+  .bd-header .navbar-brand { width: 1.1rem; overflow: hidden; }
+  .bd-header .navbar-brand img { max-width: none; object-fit: cover; object-position: left; }
 }
 @media (max-width: 959px) {
   .bd-container__inner, .bd-header .bd-header__inner, .bd-footer .bd-footer__inner { padding-inline: 1.1rem; }

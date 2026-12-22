@@ -182,7 +182,7 @@ The dimension is a property of the polytope. It is the number of degrees of free
 
 ## Sampling with CRHMC
 
-The method `crhmc` draws from the flux polytope with constrained Riemannian Hamiltonian Monte Carlo (CRHMC, [Kook et al. 2022](https://arxiv.org/abs/2202.01908)). The chain starts from an interior point of the polytope, so the method has no warmup points and no warmup LPs, and it needs neither rounding nor a nullspace basis. It is meant for large and enzyme-constrained models. On this model of 53 reactions it shows the call only. raven-toolbox has no `crhmc` method yet, because the Python port is in progress, and the Python tab has no code.
+The method `crhmc` draws from the flux polytope with constrained Riemannian Hamiltonian Monte Carlo (CRHMC, [Kook et al. 2022](https://arxiv.org/abs/2202.01908)). The chain starts from an interior point of the polytope, so the method has no warmup points and no warmup LPs, and it needs neither rounding nor a nullspace basis. It is meant for large and enzyme-constrained models. On this model of 53 reactions it shows the call only. raven-toolbox has no `crhmc` method yet, because the Python port is in progress, and the Python example has no code.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
