@@ -6,7 +6,7 @@ The gap-filling functions answer two different questions. `fillGaps` with the al
 |---|---|---|---|
 | Connect blocked reactions with few additions | `fillGaps`, algorithm `reference` | `connect_blocked_reactions` | few additions, nearly all reactions connected |
 | Connect as many blocked reactions as possible | `fillGaps`, algorithm `fastLP` | `fill_gaps_fast_lp` | all or nearly all reactions connected, two to three times as many additions as were lost |
-| Restore growth with few additions | `gapFillMILP` | `fill_gaps_milp` | few additions; growth has to be tested afterwards |
+| Restore growth with few additions | `gapFillMILP` | `fill_gaps_milp` | few additions; in MATLAB, growth has to be tested afterwards |
 
 ## Results
 
@@ -27,7 +27,7 @@ Reactions were removed from curated BiGG models, and each method filled the gaps
 | `gapFillMILP` / `fill_gaps_milp` | open | MATLAB | 32 | 0 | 64 | 0.1 | 94 | 100 |
 | `gapFillMILP` / `fill_gaps_milp` | open | Python | 32 | 0 | 58 | 0.1 | 95 | 94 |
 
-"Connected" is the fraction of the reactions that can be rescued and carry flux in the filled model. "Added per lost" is the number of added reactions divided by the number of removed ones, and "right" is the fraction of the added reactions that had been removed. Random reactions of the same number connected 2 %.
+"Connected" is the fraction of the reactions that can be rescued and carry flux in the filled model. "Added per lost" is the number of added reactions divided by the number of removed ones, and "right" is the fraction of the added reactions that had been removed. Random reactions of the same number connected 2 %. One of the eight models does not grow on its own medium, which leaves 56 of the 64 problems for the methods that restore growth.
 
 ## Blocked reactions on a growth medium
 

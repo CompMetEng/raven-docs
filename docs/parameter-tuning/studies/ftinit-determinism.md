@@ -15,7 +15,7 @@ Two builds of one cell line with different seeds differed by about 108 reactions
 The values are the median over five cell lines of the median difference between three seeds, with the range over the lines. The options are `resolveTies` and `proveAbsGap` in MATLAB and `resolve_ties` and `prove_abs_gap` in Python.
 
 - `resolveTies` selects the solution with the fewest reactions, and then the one with the lowest reaction identifiers. It lowered the difference in Python and not in MATLAB. The tie-break stops at a time limit in most builds, and the function then warns that the choice is not proven.
-- `proveAbsGap` solves each step until the score is proven to within the given gap. Together with `resolveTies` it lowered the difference further in Python, to between 0 and 74 reactions, and not in MATLAB. The cause of the difference between the languages is not known.
+- `proveAbsGap` solves each step until the score is proven to within the given gap. Together with `resolveTies` it lowered the difference further in Python, to between 0 and 74 reactions, and not in MATLAB. The cause of the difference between the languages was not tested; the settings that differ are listed below.
 
 Neither option makes a model more correct. The options select one of several solutions with the same support by the data.
 
@@ -23,12 +23,20 @@ Neither option makes a model more correct. The options select one of several sol
 
 A default build in MATLAB and one in Python of the same cell line differed by a median of 127 reactions, which is the difference between two seeds of one toolbox. With a threshold of 1 TPM, the difference was 114 to 153 reactions of about 7300.
 
-The defaults differ in one point that affects single builds: the first solve of a step uses the seed 1 in RAVEN and 1234 in raven-toolbox.
+Three settings differ and can affect single builds:
+
+- The first solve of a step uses the seed 1 in RAVEN and 1234 in raven-toolbox.
+- raven-toolbox uses one thread. RAVEN uses the default number of threads of Gurobi, and one thread in a parallel worker.
+- The feasibility tolerance is 1e-8 in RAVEN and 1e-9 in raven-toolbox.
+
+## Scaling of the stoichiometry
+
+`prepINITModel` (Python `prep_init_model`) scales the stoichiometry of the model by default. Without it (`skipScaling`, Python `scale=False`), ftINIT was infeasible for all five cell lines in raven-toolbox with `prove_abs_gap` 1 and the mean of the samples as the reference. An earlier build with the default gaps was feasible without scaling and took longer. RAVEN was not tested without scaling.
 
 ## Recommendations
 
 - Report the seed, the solver and the version with a model.
-- Conclusions about single reactions or genes need several builds with different seeds.
+- Conclusions about single reactions or genes need several builds with different seeds. In raven-toolbox, this is the option `seed` of `ftinit`. `ftINIT` of RAVEN has no option for the seed.
 - Use `resolveTies` and `proveAbsGap` in raven-toolbox when a build has to be repeated with the smallest difference.
 
 ## Limits
@@ -37,4 +45,4 @@ One template (Human-GEM 2.2.0), five cell lines and three seeds. Different versi
 
 ## Set-up
 
-The five cell lines of Hart et al. 2015 with the mean over the samples as the expression reference, series `1+1` and the essential tasks. RAVEN `afd962d` ran with Gurobi 12.0.3 and its default number of threads, and raven-toolbox `ccddaa5` with Gurobi 13.0.1 and one thread. With `proveAbsGap` 1 the time limit was 900 s per solve; in RAVEN, the limit was set in the steps from `getINITSteps`, because `proveAbsGap` uses the limit of the first run of a step, which is 5 s in the last step. The seeds were 1, 7 and 1234. The scripts are in [`scripts/parameter_tuning/init/`](https://github.com/CompMetEng/raven-docs/tree/develop/scripts/parameter_tuning/init).
+The five cell lines of Hart et al. 2015 with the mean over the samples as the expression reference, series `1+1` and the essential tasks. RAVEN `afd962d` ran with Gurobi 12.0.3 and its default number of threads, and raven-toolbox `ccddaa5` with Gurobi 13.0.1 and one thread. With `proveAbsGap` 1 the time limit was 900 s per solve; in RAVEN, the limit was set in the steps from `getINITSteps`, because `proveAbsGap` used the limit of the first run of a step in this version. The current version uses the longest limit of the step. The seeds were 1, 7 and 1234, set in a modified copy of RAVEN for MATLAB. The scripts are in [`scripts/parameter_tuning/init/`](https://github.com/CompMetEng/raven-docs/tree/develop/scripts/parameter_tuning/init).

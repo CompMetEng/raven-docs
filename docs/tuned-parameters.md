@@ -58,14 +58,14 @@ The tables list the numerical defaults of RAVEN (MATLAB) and raven-toolbox (Pyth
 | MATLAB | Python | Default | Basis |
 |---|---|---|---|
 | `transcrData.threshold` | `threshold` of `TranscrData` | 1 TPM | [Expression reference in ftINIT](parameter-tuning/studies/ftinit-expression-reference.md): the standard for ftINIT; RAVEN 2 used the mean over the samples |
-| not an option (-2) | `no_gene_score` | -2 | Changes about as many reactions as another seed |
+| `noGeneScore` of `scoreModel`, fixed in `ftINIT` | `no_gene_score` | -2 | -1 and -4 changed a median of 177 and 268 reactions, against 50 between seeds at the same settings ([study](parameter-tuning/studies/ftinit-expression-reference.md)) |
 | fixed in `scoreModel` | `factor`, `min_score`, `max_score` | 5, -5, 10 | Values of RAVEN without a published source |
-| `series` of `getINITSteps` | `series` | `1+1` | [Gustafsson et al. 2023](https://doi.org/10.1073/pnas.2217868120) |
+| `series` of `getINITSteps` | `series` | `1+1` | Joins the first two of the three steps of [Gustafsson et al. 2023](https://doi.org/10.1073/pnas.2217868120); `2+1` is the procedure of the paper |
 | `resolveTies` | `resolve_ties` | false | [Reproducibility of ftINIT](parameter-tuning/studies/ftinit-determinism.md) |
 | `proveAbsGap` | `prove_abs_gap` | none | [Reproducibility of ftINIT](parameter-tuning/studies/ftinit-determinism.md) |
 | fixed in `ftINIT` | `prod_weight` | 5 | Reward for each metabolite in the metabolomics data; without a measurement |
 | fixed in `ftINIT` | `force_on`, `big_m` | 0.1, 1000 | Minimum flux of an included reaction, and the largest bound |
-| `skipScaling` | `scale` | scaling on | ftINIT was infeasible without scaling for all five cell lines tested |
+| `skipScaling` | `scale` | scaling on | Without it, builds with a proven gap were infeasible in raven-toolbox ([study](parameter-tuning/studies/ftinit-determinism.md#scaling-of-the-stoichiometry)) |
 
 ## Flux sampling
 
@@ -83,13 +83,13 @@ The tables list the numerical defaults of RAVEN (MATLAB) and raven-toolbox (Pyth
 
 ## FSEOF
 
-`FSEOF`; in Python `fseof`. The values are those of [Choi et al. 2010](https://doi.org/10.1128/AEM.00115-10).
+`FSEOF`; in Python `fseof`. The method is that of [Choi et al. 2010](https://doi.org/10.1128/AEM.00115-10).
 
 | MATLAB | Python | Default | Basis |
 |---|---|---|---|
-| `iterations` | `n_steps` | 10 | On iJO1366, 5 and 20 steps changed the target set by 4 and 6 targets |
-| `coefficient` | `max_fraction` | 0.9 | On iJO1366, 0.5 and 0.99 changed the target set by 11 and 2 targets |
-| `corrThreshold` | `correlation_threshold` | 0.9 | On iJO1366, 0.7 added 12 targets and 0.95 removed 4 |
+| `iterations` | `n_steps` | 10 | Convention |
+| `coefficient` | `max_fraction` | 0.9 | Defines the targets; a choice of the user |
+| `corrThreshold` | `correlation_threshold` | 0.9 | Defines the targets; a choice of the user |
 
 ## Solver settings
 
@@ -102,7 +102,7 @@ The tables list the numerical defaults of RAVEN (MATLAB) and raven-toolbox (Pyth
 | MATLAB | Python | Default | Basis |
 |---|---|---|---|
 | `removeBlockedRxns` of `removeGenes` | `blocked_reactions` of `remove_genes` | false; `'constrain'` | Both keep a reaction that lost its genes, with bounds of 0 |
-| fixed in `simplifyModel` | `eps` of `constrain_reversible_reactions` | 1e-10 | Threshold for a direction without flux |
+| fixed in `simplifyModel` | `eps` of `constrain_reversible_reactions` | 1e-10; 1e-7 in Python | Threshold for a direction without flux |
 | not an option | `close_boundaries` of `check_tasks` | false | Task lists are written for open exchange reactions. `closeModel` closes them in RAVEN |
 
 ## References

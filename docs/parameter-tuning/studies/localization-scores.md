@@ -42,7 +42,9 @@ scores = load_compartments("yeast_compartment_integrated_full.tsv",
 
 ## Limits
 
-The integrated channel contains annotations of UniProt, so the reference is not independent of it. The difference between the two maps has the same direction in the prediction channel, which is independent of UniProt.
+The integrated channel contains annotations of UniProt, so the reference is not independent of it. The difference between the two maps has the same direction in the prediction channel. Whether that channel uses UniProt was not checked.
+
+The maps in the test also had "chloroplast" and "plastid", which `defaultCompartmentMap` has not. `defaultCompartmentMap` is written for yeast and fungal models, so another organism needs its own compartments in the map.
 
 ## Set-up
 

@@ -2,14 +2,16 @@
 
 Homology-based reconstruction copies a reaction from a template model when the genes of the reaction have homologues in the new organism. The filters `strictness`, `minIde`, `minLen` and `maxE` of `getModelFromHomology` (Python: `strictness`, `min_identity`, `min_align_len` and `max_evalue` of `get_model_from_homology`) decide which hits count.
 
-With the defaults, a draft from a distant template holds few of the metabolic genes of the organism. Mutual best hits with a lower identity find 60 % more correct reactions at about the same precision. For a template that is a close relative, the two settings give equal drafts.
+With the defaults, a draft from a distant template holds few of the metabolic genes of the organism. For the 84 pairs with a distant template, mutual best hits with a lower identity raised the reactions found from 0.138 to 0.255 of the curated model, and the reactions right fell from 0.511 to 0.495 of the draft. For a template that is a close relative, the two settings give equal drafts.
+
+Nine of the ten organisms are bacteria. For *Saccharomyces cerevisiae*, the only eukaryote, with bacterial templates, the reactions right fell from 0.587 to 0.475.
 
 ## Recommended settings
 
 | Template | `strictness` | `minIde` | `minLen` | `maxE` |
 |---|---|---|---|---|
-| Close relative (median identity of the best hits above 50 %) | 1 (default) | 40 (default) | 100 (default) | 1e-30 (default) |
-| Distant organism | 3 | 25 | 50 | 1e-10 |
+| Close relative (median identity of the best hits of 67 % or more) | 1 (default) | 40 (default) | 100 (default) | 1e-30 (default) |
+| Distant bacterium (42 % or less) | 3 | 25 | 50 | 1e-10 |
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -55,7 +57,7 @@ Each point of the figure is one identity cut-off, as the mean of the 90 pairs, w
 | 3, 25, 100, 1e-30 | 0.256 | 0.535 | 0.312 | 0.874 |
 | 3, 25, 50, 1e-10 | 0.292 | 0.521 | 0.372 | 0.856 |
 
-"Found" is the fraction of the reactions (or genes) of the curated model that the draft holds, and "right" is the fraction of the draft that the curated model holds. The F0.5 of the reactions, which weights precision twice as heavily as recall, rose by 0.085 with the last setting (95 % interval 0.075 to 0.096, resampled over the ten organisms). For the pairs with a median identity above 50 % the change was 0.002.
+"Found" is the fraction of the reactions (or genes) of the curated model that the draft holds, and "right" is the fraction of the draft that the curated model holds. The F0.5 of the reactions, which weights precision twice as heavily as recall, rose by 0.085 with the last setting (95 % interval 0.075 to 0.096, resampled over the ten organisms). For the six pairs with a median identity of 67 to 89 % the change was 0.002. No pair had a median identity between 42 and 67 %, so the point at which the better setting changes is not known.
 
 ## Comparison with enzyme and KEGG annotation
 

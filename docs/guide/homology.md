@@ -106,7 +106,7 @@ Both call the same BLAST+ executables with the same parameters, so the hit count
 
 In Python, `run_blast` and `run_diamond` use every CPU that the process can run on unless `threads` is given. In MATLAB, `getBlast` and `getDiamond` use the cores assigned to MATLAB (`feature('numcores')`), and only `runSuppOrth` has a `threads` option.
 
-`getDiamond` (Python `run_diamond`) searches with DIAMOND, which is faster than BLASTP on complete proteomes and finds fewer weak hits. With the same cut-offs, the drafts from the two programs were equally good ([Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md)). Both keep up to 500 hits per protein.
+`getDiamond` (Python `run_diamond`) searches with DIAMOND, which is faster than BLASTP on complete proteomes and finds fewer weak hits. With the same cut-offs, the gene pairs from the two programs agreed equally well with the reference annotation ([Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md)). Both keep up to 500 hits per protein.
 
 `makeFakeBlastStructure` (Python `make_ortholog_hits`) puts orthology assignments from another source (OrthoFinder, OMA or a published table) into the structure that the transfer step expects, and no search is run.
 

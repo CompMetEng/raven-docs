@@ -77,7 +77,7 @@ The function `conversion/ravenCobraWrapper.m` keeps its signature, `newModel = r
 | `dataDir` | A folder whose name ends in `euk90_kegg116` or `prok90_kegg116`, which RAVEN 2 downloaded when it was absent, or a folder with own KEGG or HMM files | For the homology method, which takes a FASTA file, the folder name must end in `kegg120_eukaryotes` or `kegg120_prokaryotes`. The annotation method ignores `dataDir` |
 | `nSequences`, `seqIdentity` (CD-HIT clustering controls) | Configurable | Removed; there is no local clustering step |
 | Default of `cutOff` | `10^-50` | `10^-30` |
-| Default of `minScoreRatioG` | `0.8` | `0.9` |
+| Default of `minScoreRatioG` | `0.8` | `1` |
 | Calling convention | Positional | Positional or name-value (`parseRAVENargs`). A call with more positional arguments than the function defines raises `parseRAVENargs:tooManyArgs` |
 
 The first call of `getModelFromKEGG` downloads the data, builds the global KEGG model and saves it as `src/reconstruction/kegg/keggModel.mat`. The external binaries and the KEGG data come from pinned `toolbox-assets` tags and are not bundled (see [Toolbox dependencies and installation](#toolbox-deps)).

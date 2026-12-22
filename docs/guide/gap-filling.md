@@ -8,8 +8,8 @@ A draft model has holes: reactions that cannot carry flux because an upstream st
 |---|---|---|
 | `gapReport` | `gap_report` | find the holes first |
 | `fillGaps` | `connect_blocked_reactions` | add template reactions so that blocked reactions can carry flux |
-| `gapFillFastLP` | `fill_gaps_fast_lp` | the linear programming (LP) formulation (fastGapFill) |
-| `gapFillMILP` | `fill_gaps_milp` | the mixed-integer linear programming (MILP) formulation, for the cases where the LP is not sufficient |
+| `gapFillFastLP` | `fill_gaps_fast_lp` | add template reactions so that blocked reactions can carry flux, with linear programming (LP, fastGapFill); more additions |
+| `gapFillMILP` | `fill_gaps_milp` | add the fewest template reactions so that the model grows, with a mixed-integer linear program (MILP) |
 | `gapFillTopological` | `analyse_topology` | connectivity without solving an LP |
 | `fitTasks` | `fill_tasks` | fill until a task passes ([Metabolic tasks](tasks.md)) |
 
@@ -182,12 +182,12 @@ print(f"{len(result.added_reactions)} reactions added")
 `gapFillFastLP` (Python `fill_gaps_fast_lp`) merges the whole template into the draft and renames every identifier that the draft already has. The MATLAB function lists the renamed identifiers in a warning. The merged model therefore holds a second copy of the reactions of the draft, with the suffix `_smallYeast` here. A flux through a reaction and through its copy have the same cost, so the LP has alternative optima and the solver selects one. `ADH1` is in every result, and an added reaction with the suffix is a copy of a reaction that the draft already has.
 
 :::{difference} The number of added reactions depends on the toolbox and the solver
-In this example, `gapFillFastLP` adds 5 reactions with GLPK, 8 with Gurobi and 15 with HiGHS. `fill_gaps_fast_lp` adds 2 reactions with GLPK, 14 with Gurobi and 15 with HiGHS.
+With another solver, this example adds more copies of draft reactions. `ADH1` is in every result.
 :::
 
 ## MILP formulation
 
-The MILP formulation applies when the LP formulation adds too much or when a set that is provably the smallest is wanted. At this size GLPK solves it in both toolboxes. On a genome-scale model it is much slower, and Gurobi is preferable.
+The MILP formulation answers another question: which template reactions does the model need to grow. It adds the smallest set and does not connect other blocked reactions ([Comparison of gap-filling methods](../parameter-tuning/studies/gap-filling-methods.md)). At this size GLPK solves it in both toolboxes. On a genome-scale model it is much slower, and Gurobi is preferable.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB

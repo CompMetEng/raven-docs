@@ -6,8 +6,8 @@ The defaults and settings of RAVEN (MATLAB) and raven-toolbox (Python) were test
 
 | Page | Result |
 |---|---|
-| [Homology cut-off calibration](studies/homology-cutoff-calibration.md) | With a distant template, mutual best hits with an identity of 25 % find more reactions than the default at the same precision |
-| [Sources of a draft model](studies/draft-sources.md) | KEGG and one close template together find the most metabolic genes |
+| [Homology cut-off calibration](studies/homology-cutoff-calibration.md) | With a distant bacterial template, mutual best hits with an identity of 25 % find more reactions than the default at a similar precision |
+| [Sources of a draft model](studies/draft-sources.md) | KEGG and one close template together find 84 % of the metabolic genes, and two more templates add 1 % |
 | [KEGG HMM cut-off calibration](studies/kegg-hmm-cutoff-calibration.md) | One KO per gene (`minScoreRatioG` 1.0, the default) gives better assignments than a ratio of 0.9 |
 | [Compartment labels of localisation scores](studies/localization-scores.md) | The label "cytoplasm" of COMPARTMENTS ties organelle genes with the cytosol |
 
@@ -46,8 +46,8 @@ The defaults and settings of RAVEN (MATLAB) and raven-toolbox (Python) were test
 |---|---|
 | `prodWeight` (`prod_weight`) | A test has to construct the detected metabolites, so its best value follows from the test |
 | Score limits and factor of ftINIT, isozyme and complex scoring | No available data distinguish the values |
-| Big-M values, minimum flux and coefficient limit of ftINIT | Fixed by the bounds of the model. Without the scaling of the stoichiometry, ftINIT was infeasible for all five cell lines tested |
-| `epsilon` of the LP gap-filling | It scales the solution and does not change the added reactions |
+| Big-M values, minimum flux and coefficient limit of ftINIT | Fixed by the bounds of the model ([scaling](studies/ftinit-determinism.md#scaling-of-the-stoichiometry)) |
+| `epsilon` of the LP gap-filling | It scales the solution, and it is the cut-off for a blocked reaction. The bounds are not widened in this method, so a working reaction with a flux below `epsilon` counts as blocked. The value was not varied |
 | Costs of candidate reactions in gap-filling | The right ratio depends on the evidence for each reaction |
 | Order of the metabolic tasks | An order does not transfer to another task list |
 | Transport cost and compartment penalty | They have different meanings in the four localisation functions |

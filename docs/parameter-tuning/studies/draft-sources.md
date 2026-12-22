@@ -2,7 +2,7 @@
 
 A draft can start from template models, from KEGG, or from both. The sources were compared on ten organisms with a curated BiGG model, with the default settings of raven-toolbox. The measure is the fraction of the metabolic genes of the curated model that the draft holds.
 
-KEGG and one close template together found the most genes. Several templates found more genes than one, and they need the option `preferredOrder` (Python `preferred_order`).
+KEGG and one close template together found 84 % of the genes, and KEGG with three templates 85 %. These two rows are the union of the genes of the drafts, not a combined model. Several templates found more genes than one, and they need the option `preferredOrder` (Python `preferred_order`).
 
 ```{image} ../../_static/parameter-tuning/draft-sources-light.svg
 :class: only-light

@@ -45,7 +45,7 @@ git clone --depth=1 https://github.com/SysBioChalmers/Human-GEM.git
 | `data/metabolicTasks/metabolicTasks_Essential.txt` | 57 tasks that the extracted model must pass |
 | `data/datasets/Hart2015_RNAseq.txt` | TPM for five cell lines: DLD1, GBM, HCT116, HELA, RPE1 |
 
-Both extractions are mixed-integer problems. Without Gurobi, both toolboxes use HiGHS by default. Both HiGHS and GLPK built models of Human-GEM that differed from the Gurobi model by about as many reactions as two Gurobi builds with different seeds ([ftINIT with the free solvers](../parameter-tuning/studies/init-solver-benchmark.md)).
+Both extractions are mixed-integer problems. Without Gurobi, both toolboxes use HiGHS by default. HiGHS and GLPK both built models of Human-GEM. The models differed from those of Gurobi by a median of 114 to 171 reactions, and two Gurobi builds with different seeds by 125 ([ftINIT with the free solvers](../parameter-tuning/studies/init-solver-benchmark.md)).
 
 The scheduled runs of a series have their own time limits. The limits are 120 s and 5000 s, plus a first run of 5 s in the last step of `1+1` and `2+1`, and 10000 s for `full`, which runs once.
 
@@ -53,7 +53,7 @@ Both toolboxes pass these limits to every solver. In Python, the argument `time_
 
 ## Template preparation
 
-The preparation finds the task-essential reactions, classifies every reaction into categories that do not depend on omics data, merges linear stretches, and rescales the stoichiometry to a narrower range of coefficients. Without the rescaling, the extraction was infeasible for all five cell lines tested ([Parameter tuning](../parameter-tuning/index.md)). The preparation depends on the template and the task list, so it is done once and reused for every sample.
+The preparation finds the task-essential reactions, classifies every reaction into categories that do not depend on omics data, merges linear stretches, and rescales the stoichiometry to a narrower range of coefficients. Without the rescaling, builds with a proven gap were infeasible in raven-toolbox ([Reproducibility of ftINIT](../parameter-tuning/studies/ftinit-determinism.md#scaling-of-the-stoichiometry)). The preparation depends on the template and the task list, so it is done once and reused for every sample.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -402,7 +402,7 @@ The result is compared with the template and with the other samples. [Quality co
 
 - The identifiers do not match. Human-GEM and `Hart2015_RNAseq.txt` both use ENSEMBL identifiers, so the workflow has no mapping step. Expression data with symbols or systematic names needs a mapping. A few genes are scored and checked against the floor before the preparation of 37 to 47 minutes starts.
 - The template is prepared again for every sample. The preparation depends on the template and the tasks. It is done once, saved and reused, which is possible because preparation and extraction are separate.
-- Gurobi is not available. Both extractions are mixed-integer problems, and the GLPK benchmark in [Setup](#setup) shows the cost.
+- Gurobi is not available. Both extractions are mixed-integer problems, and HiGHS is then the default solver ([ftINIT with the free solvers](../parameter-tuning/studies/init-solver-benchmark.md)).
 - The task list is missing. Without a task list there is nothing to repair against, and the extraction can remove capabilities that were never checked.
 :::
 

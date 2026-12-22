@@ -2,7 +2,7 @@
 
 The feasibility tolerance of the solver is the error that it accepts in each mass balance. RAVEN sets 1e-8. raven-toolbox sets 1e-9 for models that it reads from YAML and MAT files, and a model that cobrapy reads has the default of cobrapy, 1e-7.
 
-At 1e-8 and 1e-9, Gurobi, HiGHS and GLPK gave the same growth rates, flux ranges and gene deletions in five models. At 1e-7, some essential genes were called dispensable.
+At 1e-8 and 1e-9, Gurobi and HiGHS gave the same growth rates, flux ranges and gene deletions in five models, and GLPK in four of them. At 1e-7, some essential genes were called dispensable.
 
 | Tolerance | Used for | Wrong gene calls |
 |---|---|---|
@@ -13,7 +13,7 @@ At 1e-8 and 1e-9, Gurobi, HiGHS and GLPK gave the same growth rates, flux ranges
 
 The calls are the sum over five models and three solvers, with 150 gene deletions per model. A call is wrong when it differs from the call of Gurobi at 1e-9 at a growth ratio of 0.01.
 
-The wrong calls concern trace components of the biomass. Without *HEM13* or *HEM15*, yeast makes no haem. The biomass reaction needs so little haem that the accepted error covers the demand, and the model grows.
+The wrong calls concern three genes in yeast-GEM and ecYeastGEM and trace components of the biomass. Without *HEM13* or *HEM15*, yeast makes no haem. The biomass reaction needs so little haem that the accepted error covers the demand, and the model grows.
 
 ## Setting in Python
 

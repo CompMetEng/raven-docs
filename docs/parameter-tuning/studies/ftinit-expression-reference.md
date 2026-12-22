@@ -38,7 +38,7 @@ The mean over the samples is the approach of the original tINIT, and `getINITMod
 
 The figure has the number of reactions that differ from the model of the same cell line with the mean as the reference, as the median and the range over five cell lines, on a logarithmic axis. The first and the last row give the scale: two builds with different seeds, and two cell lines.
 
-- A threshold changed 1950 to 3056 reactions, about as many as another cell line. A model had 5189 reactions with the mean of the samples and 7254 with 1 TPM.
+- A threshold changed 1950 to 3056 reactions, about as many as another cell line. A model had 5585 reactions with the mean of the samples and 7283 with 1 TPM, as the mean of the five lines.
 - Removing two or three of the five samples from the table changed 610 to 1969 reactions of a model with the mean. With a threshold, the other samples have no effect.
 - The score of reactions without genes (`noGeneScore`), the step series `2+1` and noise of 5 % on the expression changed between 79 and 372 reactions.
 

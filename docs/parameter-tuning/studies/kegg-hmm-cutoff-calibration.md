@@ -46,7 +46,7 @@ With a ratio of 0.9 and an E-value of 1e-30, 44 % of the assigned pairs were not
 
 ## E-value cut-off
 
-A stricter cut-off raised the fraction of right reactions and lowered the fraction found, without an optimum that holds for all measures. In the comparison with ten curated models at a ratio of 0.9, the genes found fell from 75 % at 1e-30 to 70 % at 1e-50 and 63 % at 1e-70, and the right genes rose from 64 to 68 and 72 %.
+A stricter cut-off raised the fraction of right reactions and lowered the fraction found, The F0.5, which weights precision twice as heavily as recall, was higher at 1e-50 and 1e-70 than at 1e-30. The default of 1e-30 is kept for a draft that finds more reactions and is curated afterwards; no measurement selects it. In the comparison with ten curated models at a ratio of 0.9, the genes found fell from 75 % at 1e-30 to 70 % at 1e-50 and 63 % at 1e-70, and the right genes rose from 64 to 68 and 72 %.
 
 ## Score ratio within a KO
 

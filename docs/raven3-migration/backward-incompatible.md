@@ -46,7 +46,8 @@ The same call on the same model gives a different output. Positions count all ar
 | `getModelFromHomology`, `strictness=3` | The best hit is the hit with the highest bitscore. RAVEN 2 selected the hit with the lowest E-value. No parameter selects the criterion (see [Reconstruction: KEGG and homology pipelines](#kegg-reconstruction)) |
 | `getModelFromHomology`, `minLen` | The default is `100`. In RAVEN 2 it was `200` |
 | `getKEGGModelForOrganism`, `cutOff` | The default is `10^-30`. In RAVEN 2 it was `10^-50` |
-| `getKEGGModelForOrganism`, `minScoreRatioG` | The default is `0.9`. In RAVEN 2 it was `0.8` |
+| `getKEGGModelForOrganism`, `minScoreRatioG` | The default is `1`, so a gene keeps its best KO. In RAVEN 2 it was `0.8` |
+| `ftINIT` and `scoreModel`, expression reference | Without `threshold`, genes are compared with 1 TPM. RAVEN 2 used the mean of each gene over all samples, which `transcrData.threshold = mean(transcrData.levels,2,'omitnan')` sets ([study](../parameter-tuning/studies/ftinit-expression-reference.md)). `getINITModel` uses the mean |
 | `sortModel`, `sortReversible` | The default is `false`, so reversible reactions keep their direction. In RAVEN 2 it was `true`. Use `sortModel(model, 'sortReversible', true)` for the RAVEN 2 result |
 | `optimizeProb`, feasibility tolerance | The default is `1e-8`. In RAVEN 2 it was `1e-9` |
 | Selection of reactions or metabolites in `addExchangeRxns`, `addTransport`, `copyToComps`, `setExchangeBounds`, `constructEquations`, `convertToIrrev`, `haveFlux`, `getAllowedBounds`, `canExchange`, `getElementalBalance` and `getMinNrFluxes` | An empty cell array or an empty mask selects nothing. `[]` or no argument selects all. In RAVEN 2, every empty value selected all |
@@ -97,6 +98,7 @@ A call with `'best'` at position 7, 8 or 9 raises `RAVEN:badInput`, and a `hpaLe
 With `dataPrecedence` set to `'gene'`, RAVEN 3 scores each gene from its HPA data and otherwise from the array data. RAVEN 2 ignored the array data of a reaction when one of its genes had HPA data, which is `'reaction'` in RAVEN 3. A gene that is absent from the data receives `NaN` in `geneScores`, and RAVEN 2 returned `-Inf`. The function `getINITModel` converts `NaN` back to `-Inf` and passes `'max'` for `isozymeScoring` and for `complexScoring`, and `'reaction'` for `dataPrecedence`. These settings give the default reaction scores of the RAVEN 2 `hpa/scoreModel`:
 
 ```matlab
+arrayData.threshold = mean(arrayData.levels, 2, 'omitnan');   % the default is 1 TPM
 rxnScores = scoreModel(model, hpaData, arrayData, tissue, celltype, ...
     'complexScoring', 'max', 'dataPrecedence', 'reaction');
 ```
