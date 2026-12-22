@@ -16,7 +16,7 @@ The conversion was written for yeast-GEM, whose published model is a SLIME model
 | `chainFractions` | `composition.chain_fractions` | molar fraction of each chain in a condition |
 | `readLipidConfig`, `writeLipidConfig` | `read_config`, `write_config` | read and write the `lipids:` section of a `config.yml` and its tables |
 | `readLipidProfile` | `read_profile`, `write_profile` | read the names that `unslimer` looks for in a SLIME model; Python also writes them |
-| no equivalent | `validate_config` | check a lipid config against a pooled model |
+| `checkLipidConfig` | `validate_config` | check a lipid config against a pooled model |
 
 ## The two formulations
 
@@ -264,7 +264,7 @@ The change also raises the lipid content, here by 0.013 g/gDW, so the biomass su
 
 ## Using it for another model
 
-The conversion from a pooled model to a SLIME model needs a lipid config of the model. For a model that already has a SLIME layer, `unslimer` derives the config. To write a config by hand, start from the files that `unslimer` writes for yeast-GEM and replace their content. `validate_config` (Python) checks a config against a pooled model before the conversion.
+The conversion from a pooled model to a SLIME model needs a lipid config of the model. For a model that already has a SLIME layer, `unslimer` derives the config. To write a config by hand, start from the files that `unslimer` writes for yeast-GEM and replace their content. `checkLipidConfig` (Python `validate_config`) lists the ids of a config that do not fit a pooled model. It does not check the pools, the chain metabolites and the SLIME pseudoreactions; `slimer` stops at a problem with one of these.
 
 :::{admonition} Troubleshooting
 :class: warning

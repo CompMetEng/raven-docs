@@ -87,6 +87,7 @@ aliases:
   gapFillFastCore: fill_gaps_fast_lp
   replaceMets: replace_metabolite
   # Lipids
+  checkLipidConfig: validate_config
   readLipidConfig: read_config
   writeLipidConfig: write_config
   readLipidProfile: read_profile
