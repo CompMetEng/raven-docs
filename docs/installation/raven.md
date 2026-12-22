@@ -90,7 +90,7 @@ A successful run of the development version prints output of this form. The samp
 *** checkRaven complete ***
 ```
 
-`checkRaven(false, 'full')` downloads every binary for the platform, and `checkRaven(false, 'none')` neither downloads nor tests binaries. `checkRaven` never stops with an error because of a binary. A binary that cannot be downloaded or does not work gives a warning that names three remedies, which [If a check fails](index.md#if-a-check-fails) lists.
+`checkRaven(false, 'full')` downloads every binary for the platform, and `checkRaven(false, 'none')` neither downloads nor tests binaries; a function that needs a missing one downloads it later ([Fetching before first use](data-and-binaries.md#fetching-before-first-use)). `checkRaven` never stops with an error because of a binary. A binary that cannot be downloaded or does not work gives a warning that names three remedies, which [If a check fails](index.md#if-a-check-fails) lists.
 
 MATLAB can report that it could not save the path, which is common on shared or managed installations without write access to the `pathdef.m` of MATLAB. In that case, add the line `addpath(genpath('<RAVEN folder>'))` to the file `startup.m` in the folder that the MATLAB command `userpath` prints. MATLAB runs this file at every start, and the shared path file stays unchanged. In the development version, the function `addRavenToUserPath` writes the RAVEN folders to this file and keeps its other lines. It does not work in the release 3.0.0b3.
 
@@ -128,7 +128,7 @@ MATLAB can report that it could not save the path, which is common on shared or 
 setRavenSolver('gurobi');
 ```
 
-The choice is a MATLAB preference, which every RAVEN folder of the MATLAB installation shares and which later sessions use. `setRavenSolver('gurobi', 'persist', false)` selects the solver for the current session only and leaves the stored preference unchanged. When the interface of the stored solver is not on the MATLAB path, the first solve stops with a message that names `checkRaven` and `setRavenSolver`.
+The choice is a MATLAB preference, which every RAVEN folder of the MATLAB installation shares and which later sessions use. `setRavenSolver('gurobi', 'persist', false)` selects the solver for the current session only and leaves the stored preference unchanged. When the interface of a stored HiGHS, GLPK or SCIP is not on the MATLAB path, the first solve downloads it. For a stored Gurobi, the first solve stops with a message that names `checkRaven` and `setRavenSolver`.
 
 ### Gurobi
 
