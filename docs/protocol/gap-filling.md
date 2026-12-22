@@ -47,8 +47,6 @@ model = setParam(model, 'lb', 'r_4041', 0);
 model = deleteUnusedGenes(model);
 ```
 
-The `solveLP` call verifies that the model grows after gap-filling.
-
 ## Semi-automatic gap analysis
 
 RAVEN has functions that find gaps:
@@ -58,6 +56,6 @@ RAVEN has functions that find gaps:
 - `getAllSubGraphs` finds disconnected subnetworks.
 - `haveFlux` finds the reactions that can or cannot carry flux.
 
-A biomass macromolecule that is absent from `canExchange(model, 'produce')` indicates a gap.
+The function `canExchange` returns a logical vector. List the metabolites that cannot be produced with `model.metNames(~canExchange(model, 'produce'))`. A biomass macromolecule in this list indicates a gap.
 
 The next page is [Saving to GitHub and simulating](simulation.md).

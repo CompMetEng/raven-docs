@@ -4,35 +4,7 @@ RAVEN 3 sorts its functions into folders by function area. It removes 65 functio
 
 ## Repository reorganisation
 
-The code of RAVEN 3 is in `src/`. RAVEN 2 kept its functions in the top-level folders `core/`, `external/`, `INIT/`, `hpa/`, `io/`, `legacy/`, `pathway/`, `plotting/`, `solver/`, `struct_conversion/`, `installation/` and `utils/`, and its bundled third-party code in `software/`. Other top-level folders moved as well: the third-party code of `software/` is in `src/external/`, `tutorial/` is `tutorials/`, `doc/` is `docs/`, and `testing/` is `tests/function_tests/`.
-
-| RAVEN 3 folder (under `src/`) | Contents | RAVEN 2 source |
-|---|---|---|
-| `INIT/` | `ftINIT`, `INIT/tINIT/` with `getINITModel` and `runINIT` (the legacy tINIT method), and the parsing of HPA and expression data and the scoring of genes (`parseHPA`, `parseHPArna`, `scoreModel`) | `INIT/`, `hpa/` |
-| `analysis/` | Analyses based on flux balance analysis (FBA): flux variability analysis (FVA), sampling, FSEOF, OptKnock, robustness, production envelope, flux comparison and flux tracing | `core/` |
-| `annotation/` | MIRIAM editing, SBO term assignment, I/O of ΔG tables | `struct_conversion/` (and new functions) |
-| `biomass/` | Fitting and scaling of the biomass composition, growth-associated maintenance (GAM) | `core/` (and new functions) |
-| `comparison/` | Comparison of several models, structured model diffing | `core/` (and new functions) |
-| `conditions/` | Applying a growth or media condition from data to a model | New folder |
-| `conversion/` | RAVEN⇄COBRA conversion, identifier prefixing, field ordering | `struct_conversion/` |
-| `curation/` | Gene and model curation driven by a genome annotation | New folder |
-| `experiments/` | Reading of measured fluxes and growth rates, and simulation of the measured conditions | New folder |
-| `external/` | The third-party code `m2html`, and the target folder `src/external/<tool>` for the downloaded solver interfaces, libSBML, polytope sampler, BLAST+, DIAMOND and HMMER (see [Toolbox dependencies and installation](#toolbox-deps)) | `software/` |
-| `gapfilling/` | `fillGaps` and its algorithms, task fitting, checks for leak metabolites and exchange | `core/`, `INIT/` (and new functions) |
-| `installation/` | Path setup, download of binaries and data on demand | `installation/`, `core/` (`findRAVENroot`), `external/` (`updateDocumentation`) |
-| `io/` | Model import and export (SBML, YAML, Excel), FASTA I/O | `io/` (and new functions) |
-| `lipids/` | Conversion between pooled and SLIME lipid models | New folder |
-| `localization/` | Prediction and scoring of subcellular localisation, compartment assignment | `external/`, `core/` (`predictLocalization`) (and new functions) |
-| `manipulation/` | Structural edits: adding, removing and changing reactions, metabolites and genes; merging, sorting and simplifying | `core/`, `io/` (`closeModel`, `sortIdentifiers`), `INIT/` (`removeLowScoreGenes`, `reverseRxns`) |
-| `queries/` | Lookups that do not change the model: indexes, exchange and transport reactions, construction of stoichiometry, model checking | `core/` (and new functions) |
-| `reconstruction/` | Draft reconstruction from KEGG and from homology | `external/`, `core/` (`getModelFromHomology`, `guessComposition`) |
-| `solver/` | LP and MILP solving | `solver/`, `core/` (`getMinNrFluxes`) (and new functions) |
-| `tasks/` | Parsing and checking of metabolic task lists | `core/` |
-| `utils/` | General helpers, among them the argument parsing and the registry | `utils/`, `core/` (`convertCharArray`, `printOrange`) |
-| `deprecated/` | Wrappers for merged and renamed functions | New folder |
-| `tests/function_tests/` (repository root, outside `src/`) | Class-based `matlab.unittest` suite. All classes derive from `RavenTestCase`, except that `tBinaries` and `tParseRAVENargs` derive from `matlab.unittest.TestCase` | `testing/` (function-based tests built with `functiontests`) |
-
-The files `checkRaven.m` and `checkInstallation.m` (a wrapper) are in the repository root.
+The code of RAVEN 3 is in `src/`. The [API reference](../api/index.md) lists the functions by category.
 
 Some code has no successor folder: the subfolder `external/metacyc/` with the MetaCyc function `external/combineMetaCycKEGGModels.m`, `pathway/` and `plotting/` (visualisation), `legacy/` (CellDesigner import and other pre-2.0 code), and the Excel-POI helpers of `io/` together with the Apache POI libraries in `software/apache-poi`.
 
@@ -93,15 +65,23 @@ The folder `deprecated/` holds `makeSomething`, `consumeSomething`, `canProduce`
 
 ### Gene scoring with `scoreModel`
 
-RAVEN 2 has `INIT/scoreComplexModel.m` and `hpa/scoreModel.m`. RAVEN 3 has one `scoreModel`, which the legacy method tINIT and its replacement ftINIT call with different settings. A call written for `hpa/scoreModel.m` differs in these points (checked against 2.11.3):
+RAVEN 2 has `INIT/scoreComplexModel.m` and `hpa/scoreModel.m`. RAVEN 3 has one `scoreModel`, which the legacy method tINIT and its replacement ftINIT call with different settings. A call written for `hpa/scoreModel.m` differs as follows (checked against 2.11).
 
-- RAVEN 2 scored a reaction by the best or the average score over all its genes (`multipleGeneScoring`, values `'best'` and `'average'`). RAVEN 3 applies `isozymeScoring` (default `'max'`) to the `or` parts and `complexScoring` (default `'min'`) to the `and` parts of the rule. A reaction with an `and` rule therefore gets a different default score.
-- Positions count all arguments of the call. The 7th to 9th arguments of a RAVEN 2 call (`multipleGeneScoring`, `multipleCellScoring`, `hpaLevelScores`) are read as `isozymeScoring`, `complexScoring` and `multipleCellScoring`. `hpaLevelScores` is the 10th argument.
-- `multipleCellScoring` accepts `'max'` and `'average'`. RAVEN 2 accepted `'best'` and `'average'`.
-- `dataPrecedence` is an argument of RAVEN 3 with the default `'gene'`, which scores each gene from its HPA data and otherwise from the array data. RAVEN 2 ignored the array data of a reaction when one of its genes had HPA data, which is `'reaction'` in RAVEN 3.
-- A gene that is absent from the data receives `NaN` in `geneScores`, and RAVEN 2 returned `-Inf`. `getINITModel` converts `NaN` back to `-Inf`.
+RAVEN 2 scored a reaction by the best or the average score over all its genes. RAVEN 3 applies `isozymeScoring` (default `'max'`) to the `or` parts and `complexScoring` (default `'min'`) to the `and` parts of the rule, so a reaction with an `and` rule gets a different default score.
 
-[Backward-incompatible changes](#backward-incompatible-changes) lists these differences as table rows. The function `getINITModel` passes `'max'` for `isozymeScoring` and for `complexScoring`, and `'reaction'` for `dataPrecedence`. These settings give the default reaction scores of the RAVEN 2 `hpa/scoreModel`:
+Positions count all arguments of the call, required ones included. In `scoreModel(model, hpaData, arrayData, tissue, celltype, ...)` the model is position 1 and `celltype` is position 5.
+
+| Position | RAVEN 2 | RAVEN 3 |
+|---|---|---|
+| 7 | `multipleGeneScoring` (`'best'` or `'average'`, default `'best'`) | `isozymeScoring` (`'min'`, `'max'`, `'median'` or `'average'`, default `'max'`) |
+| 8 | `multipleCellScoring` (`'best'` or `'average'`, default `'best'`) | `complexScoring` (same values, default `'min'`) |
+| 9 | `hpaLevelScores` | `multipleCellScoring` (`'max'` or `'average'`, default `'max'`) |
+| 10 | none | `hpaLevelScores` |
+| 11 | none | `dataPrecedence` (`'gene'` or `'reaction'`, default `'gene'`) |
+
+A call with `'best'` at position 7, 8 or 9 raises `RAVEN:badInput`, and a `hpaLevelScores` structure at position 9 raises an error. The value `'average'` at position 7 is read as `isozymeScoring`, which does not apply to `and` rules. The value `'average'` at position 8, which RAVEN 2 read as `multipleCellScoring`, is read as `complexScoring` without an error. The average then runs over the genes of an `and` rule, and RAVEN 2 averaged over the cell types.
+
+With `dataPrecedence` set to `'gene'`, RAVEN 3 scores each gene from its HPA data and otherwise from the array data. RAVEN 2 ignored the array data of a reaction when one of its genes had HPA data, which is `'reaction'` in RAVEN 3. A gene that is absent from the data receives `NaN` in `geneScores`, and RAVEN 2 returned `-Inf`. The function `getINITModel` converts `NaN` back to `-Inf` and passes `'max'` for `isozymeScoring` and for `complexScoring`, and `'reaction'` for `dataPrecedence`. These settings give the default reaction scores of the RAVEN 2 `hpa/scoreModel`:
 
 ```matlab
 rxnScores = scoreModel(model, hpaData, arrayData, tissue, celltype, ...
@@ -109,7 +89,3 @@ rxnScores = scoreModel(model, hpaData, arrayData, tissue, celltype, ...
 ```
 
 The scores can still differ for a gene that was measured in some cell types of the tissue and not in others. RAVEN 2 counted a missing cell type as 0, and RAVEN 3 leaves it out. For the RAVEN 2 value `'average'` of `multipleGeneScoring`, set both `isozymeScoring` and `complexScoring` to `'average'` in this call. The result equals that of RAVEN 2 for rules that contain only `and` or only `or`.
-
-### Legacy tINIT functions
-
-The method ftINIT replaces the legacy method tINIT. The functions `getINITModel` and `runINIT` (in `INIT/tINIT/`) implement tINIT, are marked legacy and are not scheduled for removal. `utils/legacyMethodNotice.m` issues a `RAVEN:legacyMethod` warning once, which can be silenced, and points to `ftINIT`. The method `ftINIT` is meant for new work, and `getINITModel` and `runINIT` reproduce models that were built with them.
