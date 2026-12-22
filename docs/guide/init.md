@@ -8,12 +8,15 @@ The workflow uses Human-GEM and the RNA-seq data that Human-GEM provides, in bot
 
 ftINIT is the recommended method and replaces the legacy method tINIT. The workflow uses ftINIT.
 
-tINIT (`getINITModel`) reproduces a model that was built with it. It is supported and remains in RAVEN. It issues the notice `RAVEN:legacyMethod` once per session, which states that the method is not intended for new work, and `warning('off','RAVEN:legacyMethod')` silences the notice.
+tINIT (`getINITModel`) reproduces a model that was built with it. It is supported and remains in RAVEN.
+
+tINIT issues the notice `RAVEN:legacyMethod` once per session, which states that the method is not intended for new work, and `warning('off','RAVEN:legacyMethod')` silences the notice.
 
 tINIT exists in MATLAB. RAVEN includes it for the models that were built with it. raven-toolbox has no such installed base and includes ftINIT, so a tINIT model is reproduced in MATLAB.
 
 ## Relation between tINIT and ftINIT
 
+::::{matlab} In Python, the extraction method is ftINIT, with `prep_init_model` and `ftinit`.
 The two methods are separate implementations that share no algorithm code. In the table, the entries for reaction scoring and task gap-filling differ because the two entry points call shared functions with different settings. Two implementations do not exist for these steps.
 
 | Aspect | tINIT | ftINIT |
@@ -27,12 +30,13 @@ The two methods are separate implementations that share no algorithm code. In th
 The methods share general RAVEN functions that are not specific to either. `checkTasks` and `getEssentialRxns` determine which tasks are feasible and which reactions they need. Below these are `parseTaskList`, `simplifyModel`, the solver layer, and the functions for model manipulation and input and output.
 
 `scoreModel` is one function for both methods. `getINITModel` calls it with a single operator for `and` and `or` in a gene rule and with `dataPrecedence` `'reaction'`, the settings that the original tINIT algorithm needs, and afterwards converts the score of an unmeasured gene from `NaN` to `-Inf`. `ftINIT` calls it with the general defaults. Task gap-filling is one `fitTasks` loop for both. `getINITModel` uses the default `gapFillMode` (`'merge'`, backed by `fillGaps`). `ftINIT` passes `'preMerged'`, backed by `ftINITFillGaps`, because its reference model already contains the reactions of the sample and needs no merge per task. The MILP formulation is therefore the one place where gap-filling differs: `fillGaps` merges per task, and `ftINITFillGaps` expects a model that is merged already. The difference does not lie between `getINITModel` and `ftINIT` as such.
+::::
 
 ## Reference run
 
 The outputs in this workflow come from one run made by hand. The [Executed examples](executed-examples.md) workflow runs the other guide pages again whenever a guide page, the example data, the runner, the workflow or a submodule changes, and once a week. It does not run the outputs here, because preparing Human-GEM took 47 minutes in MATLAB and 37 minutes in Python, and the MATLAB run produced an artefact of 174 MB, which a documentation build should not attempt. The numbers come from one run (Human-GEM `main` at commit `6812be2a`, RAVEN commit `2d0630e3`, raven-toolbox commit `94f39407`, Gurobi (MATLAB links the 13.0.1 module library; Python most likely loads the library of gurobipy 13.0.3), four cores, 2026-10-30) and are quoted with their wall-clock times for planning. The printed output of the scoring, extraction and task-check blocks comes from a second run with the same Human-GEM commit, RAVEN commit `9b51f83`, raven-toolbox commit `ff4c3ad` and Gurobi 13.0.1 (2026-11-24).
 
-The [Human-GEM guide](https://sysbiochalmers.github.io/Human-GEM-guide/gem_extraction/) presents the same MATLAB workflow, including the comparison of the extracted models. It is maintained together with the model.
+The [Human-GEM guide](https://sysbiochalmers.github.io/Human-GEM-guide/gem_extraction/) presents the same workflow in MATLAB, including the comparison of the extracted models. It is maintained together with the model.
 
 ## Functions
 
@@ -67,13 +71,17 @@ git clone --depth=1 https://github.com/SysBioChalmers/Human-GEM.git
 | `data/metabolicTasks/metabolicTasks_Essential.txt` | 57 tasks that the extracted model must pass |
 | `data/datasets/Hart2015_RNAseq.txt` | TPM for five cell lines: DLD1, GBM, HCT116, HELA, RPE1 |
 
-Both extractions are mixed-integer problems. On Human-GEM, GLPK completed a benchmark extraction in 2182 s with a time-limited result (Jaccard 0.892 against Gurobi), so Gurobi should be set up first ([Solvers and configuration](solvers.md)). That benchmark ([ftINIT on different solvers](../parameter-tuning/studies/init-solver-benchmark.md)) used Human-GEM `38567ab8` (cleaned), prepared without a task list and with scaled stoichiometry, series `1+1` and `time_limit=900`. The input differs from the `6812be2a` template with task preparation used here.
+Both extractions are mixed-integer problems. On Human-GEM, GLPK completed a benchmark extraction with raven-toolbox in 2182 s with a time-limited result (Jaccard 0.892 against Gurobi), so Gurobi should be set up first ([Solvers and configuration](solvers.md)). That benchmark ([ftINIT on different solvers](../parameter-tuning/studies/init-solver-benchmark.md)) used Human-GEM `38567ab8` (cleaned), prepared without a task list and with scaled stoichiometry, series `1+1` and `time_limit=900`. The input differs from the `6812be2a` template with task preparation used here.
 
-In raven-toolbox without `time_limit`, the scheduled runs of a series keep their own limits, for GLPK as for Gurobi. The limits are 120 s and 5000 s, plus a first run of 5 s in the last step of `1+1` and `2+1`, and 10000 s for `full`, which runs once. With `setRavenSolver('glpk')`, RAVEN does not pass the `TimeLimit` of the schedule to GLPK, and `optimizeProb` sets a limit of 1000 s on every GLPK MILP.
+The scheduled runs of a series have their own time limits. The limits are 120 s and 5000 s, plus a first run of 5 s in the last step of `1+1` and `2+1`, and 10000 s for `full`, which runs once.
+
+In MATLAB, with `setRavenSolver('glpk')`, RAVEN does not pass the `TimeLimit` of the schedule to GLPK, and `optimizeProb` sets a limit of 1000 s on every GLPK MILP.
+
+In Python, without `time_limit`, the scheduled runs keep these limits, for GLPK as for Gurobi.
 
 ## Template preparation
 
-The preparation finds the task-essential reactions, classifies every reaction into categories that do not depend on omics data, merges linear stretches, and rescales the stoichiometry to a narrower range of coefficients. The rescaling is not needed for feasibility at the default `big_m`. In the single runs of [ftINIT parameter calibration and input robustness](../parameter-tuning/studies/init-param-calibration.md), it shortened the run (83 s against 157 s). The preparation depends on the template and the task list, so it is done once and reused for every sample.
+The preparation finds the task-essential reactions, classifies every reaction into categories that do not depend on omics data, merges linear stretches, and rescales the stoichiometry to a narrower range of coefficients. In raven-toolbox, the rescaling is not needed for feasibility at the default `big_m`. In the single runs of [ftINIT parameter calibration and input robustness](../parameter-tuning/studies/init-param-calibration.md), it shortened the run (83 s against 157 s). The preparation depends on the template and the task list, so it is done once and reused for every sample.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -138,13 +146,17 @@ load 11s
 prep_init_model 2216s
 ```
 
-Reading Human-GEM from the Systems Biology Markup Language (SBML) file alone takes about 11 seconds, and the preparation takes 37 minutes in Python and 47 minutes in MATLAB. The two preparations were separate jobs on the same node type with four cores each. The MATLAB run used the default of `prepINITModel` for `runParallel`, which is serial, and the Python run used `processes = 1`, so the two times compare the complete runs. Two settings affect the run:
+Reading Human-GEM from the Systems Biology Markup Language (SBML) file alone takes about 11 seconds. Three settings affect the run:
 
 - `prep_init_model` takes the argument `processes`, which defaults to 1, and its `simplify_model` passes follow `cobra.Configuration().processes`, which starts worker processes by default. The Python run above used `processes = 1`. Where worker processes are not permitted (a locked-down Windows machine, some continuous integration (CI) runners), the default fails with `PermissionError: [WinError 5] Access is denied`, and `processes = 1` removes the parallelism and allows the run to finish.
 - `essential_cache_path` caches the slow search for task-essential reactions, so a second preparation of the same template skips it.
 - `solve_time_limit` (seconds, default none) limits each solve of that search. The `time_limit` of the ftINIT steps does not cover it. On GLPK each knock-out solve of Human-GEM takes several seconds and the growth tasks of its task list need over 100 solves each, so the search ran for about 2 hours there; Gurobi is much faster. With `verbose=True`, a progress line appears every 25 knock-out solves. A solve that reaches the limit does not count its reaction as essential, and one warning per task gives how many were cut off.
 :::
 ::::
+
+:::{difference} Preparation takes 47 minutes in MATLAB and 37 minutes in Python
+The two preparations were separate jobs on the same node type with four cores each. The MATLAB run used the default of `prepINITModel` for `runParallel`, which is serial, and the Python run used `processes = 1`, so the two times compare the complete runs.
+:::
 
 :::{admonition} Spontaneous reactions
 :class: note
@@ -198,10 +210,13 @@ rxn_scores = score_reactions_from_genes(model, gene_scores)
 18687 genes x 5 samples
 ```
 
-The two steps are separate in Python. `gene_scores_from_expression` applies the rule of RAVEN (5·ln(level / reference), clamped to [−5, 10]), and `score_reactions_from_genes` maps the result through the gene rules. Any other source of gene scores (HPA through `hpa_gene_scores`, proteomics or a curated list) can therefore feed the second step.
+Scoring has two steps. `gene_scores_from_expression` scores the genes, and `score_reactions_from_genes` maps the result through the gene rules. Any other source of gene scores (HPA through `hpa_gene_scores`, proteomics or a curated list) can therefore feed the second step.
+:::
+::::
 
-The clamp explains why two samples that differ widely can give nearly the same model:
+The score of a gene is 5·ln(level / reference), clamped to [−5, 10]. The reference level is the argument `threshold` (Python `reference`). A gene at its reference scores zero, which is neither in nor out. The clamp explains why two samples that differ widely can give nearly the same model.
 
+::::{python} The example shows the clamp on three genes.
 <!-- run-examples: skip -->
 
 ```python
@@ -212,8 +227,7 @@ print(gene_scores_from_expression({"a": 12.0, "b": 0.5, "c": 3.0}, reference=3.0
 {'a': 6.931471805599453, 'b': -5.0, 'c': 0.0}
 ```
 
-`b` computes to −8.96 and is returned at the floor. A gene at its reference scores zero, which is neither in nor out.
-:::
+`b` computes to −8.96 and is returned at the floor.
 ::::
 
 ### Scores from the Human Protein Atlas
@@ -261,19 +275,18 @@ levels: ['High', 'Low', 'Medium', 'Not detected']
 ```
 
 `parse_hpa` returns an `HPAData` that wraps a pandas DataFrame in `.df`, with one row per gene, tissue and cell type and the columns `gene_id`, `gene_name`, `tissue`, `celltype`, `level` and `reliability`. Ordinary grouping and filtering apply before anything becomes a score. `tissues()` and `celltypes()` return the corresponding lists.
-
-The parallel arrays and the sparse index matrix of MATLAB answer the question for the level of gene i in combination j directly, and the DataFrame answers which rows belong to a tissue. Neither holds information that the other lacks.
 :::
 ::::
+
+:::{difference} MATLAB returns parallel arrays and Python returns a table
+The parallel arrays and the sparse index matrix of MATLAB answer the question for the level of gene i in combination j directly, and the DataFrame answers which rows belong to a tissue. Neither holds information that the other lacks.
+:::
 
 ### Levels to numbers
 
 HPA reports a category, so a level becomes a number before it is used in scoring.
 
-::::{tab-set}
-:::{tab-item} 🐍 Python
-:sync: python
-
+::::{python} In MATLAB, `scoreModel` takes `hpaData` and applies the mapping internally.
 ```python
 from raven_toolbox.init import HPA_LEVEL_SCORES, hpa_gene_scores
 
@@ -293,22 +306,18 @@ for gene, score in sorted(scores.items()):
   ENSG00000159399  -8.0
 ```
 
-The mapping is available as `HPA_LEVEL_SCORES`, and `level_scores=` replaces it. Both vocabularies are covered, `High`, `Medium`, `Low` and `Not detected` for expression and `Strong`, `Moderate`, `Weak` and `Negative` for antibody staining, and the corresponding terms score the same.
-
-MATLAB has no separate step: `scoreModel` takes `hpaData` and applies the mapping internally.
-:::
+The mapping is available as `HPA_LEVEL_SCORES`.
 ::::
 
-A negative score is a statement. `Not detected` scores -8, which pushes a reaction towards exclusion. A gene that is absent from the tissue is omitted from the result, and the reaction scorer then uses its `no_gene_score`. The two cases give different models.
+Both vocabularies are covered, `High`, `Medium`, `Low` and `Not detected` for expression and `Strong`, `Moderate`, `Weak` and `Negative` for antibody staining, and the corresponding terms score the same (20, 15, 10 and -8). `hpaLevelScores` (Python `level_scores=`) replaces the mapping.
+
+A negative score is a statement. `Not detected` scores -8, which pushes a reaction towards exclusion. A gene that is absent from the tissue gets no score (`NaN` in MATLAB, omitted from the result in Python), and the reaction scorer then uses its `noGeneScore` (Python `no_gene_score`). The two cases give different models.
 
 ### One gene in several cell types
 
 A tissue has several cell types, and a gene can be measured differently in each. `PKM` in the excerpt is `High` in hepatocytes and `Low` in bile duct cells.
 
-::::{tab-set}
-:::{tab-item} 🐍 Python
-:sync: python
-
+::::{python} In MATLAB, `scoreModel` combines the cell types as set by `multipleCellScoring`.
 ```python
 best = hpa_gene_scores(hpa, tissue="liver", multiple_celltype="best")
 average = hpa_gene_scores(hpa, tissue="liver", multiple_celltype="average")
@@ -319,12 +328,11 @@ print(f"PKM  best {best['ENSG00000067225']:+.1f}, "
 ```text
 PKM  best +20.0, average +15.0
 ```
-
-`"best"` takes the maximum and is the default, as in RAVEN. `"average"` takes the mean. The maximum describes the capacity of the tissue, and the mean describes its activity across cells. `celltype=` selects one cell type, and the choice then does not arise.
-:::
 ::::
 
-`parseHPArna` and `parse_hpa_rna` read the RNA-seq file, whose header is `Gene`, `Gene name`, `Tissue` followed by the TPM columns. These values are quantities, so `rna_gene_scores` applies the logarithmic rule of `gene_scores_from_expression`. Both sources end as a mapping from genes to scores, which `score_reactions_from_genes` applies to the gene rules.
+`'max'` (Python `"best"`) takes the maximum (+20.0 for `PKM`) and is the default. `'average'` (Python `"average"`) takes the mean (+15.0). The maximum describes the capacity of the tissue, and the mean describes its activity across cells. `celltype` (Python `celltype=`) selects one cell type, and the choice then does not arise.
+
+`parseHPArna` (Python `parse_hpa_rna`) reads the RNA-seq file, whose header is `Gene`, `Gene name`, `Tissue` followed by the TPM columns. These values are quantities, so `scoreModel` (Python `rna_gene_scores`) applies the logarithmic rule of the expression data. Both sources end as a mapping from genes to scores, which `scoreModel` (Python `score_reactions_from_genes`) applies to the gene rules.
 
 ## Extraction for one sample
 
@@ -477,7 +485,7 @@ The result is compared with the template and with the other samples. [Quality co
 
 - The identifiers do not match. Human-GEM and `Hart2015_RNAseq.txt` both use ENSEMBL identifiers, so the workflow has no mapping step. Expression data with symbols or systematic names needs a mapping. A few genes are scored and checked against the floor before the preparation of 37 to 47 minutes starts.
 - The template is prepared again for every sample. The preparation depends on the template and the tasks. It is done once, saved and reused, which is possible because preparation and extraction are separate.
-- Gurobi is not available. Both extractions are mixed-integer problems. On Human-GEM, GLPK completed a benchmark extraction in 2182 s with a time-limited result (Jaccard 0.892 against Gurobi; Human-GEM `38567ab8` prepared without a task list and with scaled stoichiometry, series `1+1`, `time_limit=900`, a different input from the one in this workflow).
+- Gurobi is not available. Both extractions are mixed-integer problems. On Human-GEM, GLPK completed a benchmark extraction with raven-toolbox in 2182 s with a time-limited result (Jaccard 0.892 against Gurobi; Human-GEM `38567ab8` prepared without a task list and with scaled stoichiometry, series `1+1`, `time_limit=900`, a different input from the one in this workflow).
 - The task list is missing. Without a task list there is nothing to repair against, and the extraction can remove capabilities that were never checked.
 :::
 
