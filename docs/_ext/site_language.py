@@ -7,8 +7,10 @@
   exists in one language. The sentence is for the reader of the other language.
 * ``:::{difference} SUMMARY`` explains a difference between the languages. It is
   always visible.
-* "`name` (Python `name`)" on a guide or installation page is shown as one name
-  after a language is chosen.
+* "`name` (Python `name`)" and "`name` / `name`" on a guide or installation page
+  are shown as one name after a language is chosen.
+* A longer note "(Python: ...)" or "(MATLAB: ...)" on these pages is hidden after
+  the other language is chosen. A note that names both languages stays.
 
 docs/_static/language-sync.js changes the language, and
 docs/_templates/language-switch.html is the switch.
@@ -118,7 +120,7 @@ class ExamplePairs(SphinxPostTransform):
 
 
 class NamePairs(SphinxPostTransform):
-    """Mark "`name` (Python `name`)", so that one of the names can be shown."""
+    """Mark the two names of a pair and the notes for one language, so that one of the names can be shown."""
 
     default_priority = 199
     formats = ("html",)
@@ -129,9 +131,81 @@ class NamePairs(SphinxPostTransform):
             return True
         return isinstance(node, (nodes.reference, nodes.inline)) and len(node.children) == 1 and NamePairs.is_name(node[0])
 
+    @staticmethod
+    def is_pair(matlab, python):
+        """Whether "`matlab` / `python`" is one name in two languages, and not two names of one language."""
+        if not (matlab != matlab.lower() and re.fullmatch(r"[a-z]\w*|[A-Z]+", matlab) and re.fullmatch(r"\w+", python)):
+            return False
+        return "_" in python or python[0].isupper() or matlab.lower() == python
+
     def run(self, **kwargs):
         if not self.env.docname.startswith(ONE_NAME):
             return
+        self.brackets()
+        self.slashes()
+        for parent in list(self.document.findall(nodes.TextElement)):
+            if not isinstance(parent, (nodes.literal, nodes.FixedTextElement)):
+                self.notes(parent)
+
+    def slashes(self):
+        for between in list(self.document.findall(nodes.Text)):
+            if between.astext() != " / " or between.parent is None:
+                continue
+            parent = between.parent
+            at = next(i for i, node in enumerate(parent.children) if node is between)
+            if not 0 < at < len(parent) - 1:
+                continue
+            matlab, python = parent[at - 1], parent[at + 1]
+            if not (self.is_name(matlab) and self.is_name(python) and self.is_pair(matlab.astext(), python.astext())):
+                continue
+            parent[at - 1 : at + 2] = [
+                nodes.inline("", "", matlab, classes=["paired-name", "matlab"]),
+                nodes.inline("", " / ", classes=["paired-name", "bracket"]),
+                nodes.inline("", "", python, classes=["paired-name", "python"]),
+            ]
+
+    @staticmethod
+    def notes(parent):
+        at = 0
+        while at < len(parent):
+            start = re.search(r" \((?:(Python)(?:: | ?$)|(MATLAB): )", parent[at]) if isinstance(parent[at], nodes.Text) else None
+            if not start:
+                at += 1
+                continue
+            language = (start[1] or start[2]).lower()
+            other = NAMES["python" if language == "matlab" else "matlab"]
+            text, inside, depth = parent[at].astext(), [], 0
+            before, rest, end = text[: start.start()], text[start.start() :], at
+            while True:
+                closing = None
+                for match in re.finditer(r"[()]", rest):
+                    depth += 1 if match[0] == "(" else -1
+                    if depth == 0:
+                        closing = match.end()
+                        break
+                if closing is not None:
+                    inside.append(nodes.Text(rest[:closing]))
+                    break
+                inside.append(nodes.Text(rest))
+                end += 1
+                while end < len(parent) and not isinstance(parent[end], nodes.Text):
+                    inside.append(parent[end])
+                    end += 1
+                if end >= len(parent):
+                    break
+                rest = parent[end].astext()
+            if closing is None or other in "".join(node.astext() for node in inside):
+                at += 1
+                continue
+            new = [nodes.Text(before)] if before else []
+            new.append(nodes.inline("", "", *inside, classes=["aside-note", language]))
+            position = at + len(new)
+            if rest[closing:]:
+                new.append(nodes.Text(rest[closing:]))
+            parent[at : end + 1] = new
+            at = position
+
+    def brackets(self):
         for between in list(self.document.findall(nodes.Text)):
             if between.astext() not in (" (Python ", " (Python: ") or between.parent is None:
                 continue

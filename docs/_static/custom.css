@@ -308,7 +308,10 @@ html[data-language="python"] button.language-switch > .python,
 html[data-language="both"] button.language-switch > * + * { border-left-color: var(--site-band); }
 .language-switch:focus-visible, .language-switch > a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .language-one { color: #fff; font: 600 .9375rem/1.3 var(--pst-font-family-base); white-space: nowrap; }
-/* Names in text: both, "name (Python name)", or the name in the chosen language. */
+/* Names in text: both, "name (Python name)" or "name / name", or the name in the chosen language.
+   A note for one language in brackets is hidden for the other. */
+html[data-language="matlab"] .aside-note.python,
+html[data-language="python"] .aside-note.matlab,
 html[data-language="matlab"] .paired-name:is(.bracket, .python),
 html[data-language="python"] .paired-name:is(.bracket, .matlab) { display: none; }
 /* Two examples, or one with the other as a closed line below it. */
