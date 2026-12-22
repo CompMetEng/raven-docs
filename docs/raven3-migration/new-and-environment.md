@@ -32,7 +32,7 @@ The table lists the main additions. The functions `randomSampling`, `parseScores
 
 | Area | Functions | Capability |
 |---|---|---|
-| Flux sampling (`analysis/`) | `sampleACHR`, `sampleCHRR`, `sampleCRHMC`, `sampleMaxVolEllipse`, `sampleChebyshevCenter`, `sampleWarmupPoints` | ACHR (hit-and-run), CHRR (hit-and-run with rounding) and CRHMC (constrained Riemannian Hamiltonian Monte Carlo), three Markov chain Monte Carlo (MCMC) samplers |
+| Flux sampling (`analysis/`) | `sampleACHR`, `sampleCHRR`, `sampleCRHMC`, `sampleMaxVolEllipse`, `sampleChebyshevCenter`, `sampleWarmupPoints` | ACHR (hit-and-run), CHRR (hit-and-run with rounding) and CRHMC (constrained Riemannian Hamiltonian Monte Carlo), three Markov chain Monte Carlo (MCMC) samplers. `randomSampling` runs them with its argument `method` |
 | Flux sampling (`analysis/`) | `randomSampling` (changed) | Dispatcher with the option `'method'`: `'crhmc'` (default), `'achr'`, `'chrr'` and `'randomObjective'` (the RAVEN 2 method) |
 | Flux analysis and quality control (QC) | `compareFluxes` | Compares flux vectors |
 | Flux analysis and QC | `getMinimalMedium` | Searches a minimal medium with a MILP |

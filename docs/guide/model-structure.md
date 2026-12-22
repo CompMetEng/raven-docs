@@ -11,7 +11,6 @@ A model is a struct of parallel arrays in MATLAB and a graph of objects in Pytho
 | `getIndexes` | `DictList.get_by_id` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | find a reaction, metabolite or gene by identifier |
 | `getIndexes` (`'metcomps'`) | `parse_name_comp`, then a filter on name and compartment | resolve a `name[comp]` token |
 | no equivalent | `subsystem_to_str` | one subsystem string from any stored form |
-| `addIdentifierPrefix`, `removeIdentifierPrefix` | handled on read and write {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | SBML identifier prefixes |
 | `ravenCobraWrapper` | not needed | convert between RAVEN and COBRA structs |
 
 ## The correspondence

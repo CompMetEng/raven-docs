@@ -11,11 +11,14 @@
 # is not defined in the package, fails the build -- so this file cannot rot
 # quietly the way the old hand-written tables did.
 #
-# Four kinds of entry:
+# Five kinds of entry:
 #   aliases    -- a genuine counterpart under a different name
 #   cobrapy    -- no raven-toolbox function because cobrapy already covers it
 #   not_ported -- deliberately absent from Python, with the reason
 #   notes      -- how the result of a paired function differs, shown in its row
+#   called_through -- a function of either language that another one runs, as a
+#                     method or as a step, written "name: caller (option)"; it is
+#                     not in the tables of functions of the guide
 
 aliases:
   # Manipulation
@@ -131,6 +134,43 @@ notes:
   standardizeGrRules: >-
     `standardizeGrRules` writes the rules of a model with the same brackets and
     operators and does not convert them to disjunctive normal form.
+
+called_through:
+  # Sampling
+  sampleACHR: randomSampling ('method', 'achr')
+  sampleCHRR: randomSampling ('method', 'chrr')
+  sampleCRHMC: randomSampling ('method', 'crhmc')
+  sampleWarmupPoints: randomSampling ('method', 'achr')
+  sampleChebyshevCenter: randomSampling ('method', 'chrr')
+  sampleMaxVolEllipse: randomSampling ('method', 'chrr')
+  selectCRHMCDraws: randomSampling ('method', 'crhmc')
+  sample_crhmc: random_sampling (method="crhmc")
+  select_crhmc_draws: random_sampling (method="crhmc")
+  max_volume_ellipsoid: random_sampling (method="chrr")
+
+  # ftINIT
+  ftINITInternalAlg: ftINIT
+  groupRxnScores: ftINIT
+  removeLowScoreGenes: ftINIT ('removeGenes', true)
+  mergeLinear: prepINITModel
+  rescaleModelForINIT: prepINITModel
+  ftINITFillGaps: fitTasks
+  run_ftinit: ftinit
+  group_rxn_scores: ftinit
+  remove_low_score_genes: ftinit (remove_genes=True)
+  score_for_init: ftinit
+  classify_reactions: prep_init_model
+  merge_linear: prep_init_model
+  rescale_for_init: prep_init_model
+
+  # Other steps
+  addIdentifierPrefix: exportModel
+  removeIdentifierPrefix: importModel
+  gapFillFastCore: gapFillFastLP
+  getPhylDist: getKEGGModelForOrganism
+  buildGlobalGPR: getModelFromKEGG
+  buildGlobalKEGGModel: getModelFromKEGG
+  splitProbForConditioning: optimizeProb
 
 not_ported:
   getINITModel: >-

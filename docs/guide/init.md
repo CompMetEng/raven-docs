@@ -20,10 +20,10 @@ The outputs that use Human-GEM come from runs made by hand in October and Novemb
 | `parseTaskList` | `parse_task_list` | the tasks that the extracted model must satisfy |
 | `getINITSteps` | `get_init_steps` | the step definitions (`1+0`, `1+1`, …) |
 | `ftINIT` | `ftinit` | the staged extraction |
-| `scoreModel` | `score_for_init`, `score_reactions_from_genes` | expression data, HPA data or gene scores to reaction scores |
+| step of `ftINIT` (`scoreModel`) | `score_reactions_from_genes` | reaction scores, from expression or HPA data (MATLAB) or from gene scores (Python) |
 | no equivalent | `gene_scores_from_expression` | expression to gene scores |
-| `runINIT`, `getINITModel` | no equivalent | the legacy tINIT method, for reproducing models built with it |
-| `removeLowScoreGenes` | `remove_low_score_genes` | remove negative-scoring genes from gene-protein-reaction rules (GPRs) |
+| `getINITModel` | no equivalent | the legacy tINIT method, for reproducing models built with it |
+| `ftINIT` (`removeGenes`) | `ftinit` (`remove_genes`) | remove negative-scoring genes from the gene-protein-reaction rules (GPRs) of the result |
 | `parseHPA`, `parseHPArna` | `parse_hpa`, `parse_hpa_rna` | read Human Protein Atlas (HPA) files |
 | no equivalent | `hpa_gene_scores`, `rna_gene_scores` | HPA levels or transcripts per million (TPM) to gene scores |
 | `checkTasks` | `check_tasks` | confirm that the result performs the tasks |

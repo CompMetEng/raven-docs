@@ -141,6 +141,10 @@ Conventions:
   reference (`scripts/autolink.py` adds the links at build time: every name in
   the table and the first mention per section in the prose); setup; two to five numbered steps, each with an example in both languages and
   its real output; "Troubleshooting"; "See also".
+- **The Functions table lists the functions that a reader calls.** A function that another function runs,
+  as one of its methods or as a step, is left out, and the row of the function to call names the option.
+  `sampleCHRR` is one of the methods of `randomSampling`, and `ftINIT` runs `removeLowScoreGenes`. A function that the examples of the
+  page call directly stays in the table, for example `gapFillMILP`, which `fillGaps` can also run.
 - **cobrapy is marked, three ways** (the section *About the examples* of the guide index explains the badge): a badge in the function table linking to
   cobrapy's docs, an explicit import in the snippet
   (`from cobra.io import read_sbml_model`), and a line of prose wherever the
@@ -213,7 +217,7 @@ Generated from source, organised so each function is shown for both languages.
 - **MATLAB**: functions organised **by subfolder** (RAVEN's modular
   categories: `reconstruction`, `manipulation`, `analysis`, …).
 
-- **Entry of a function.** Below the summary are up to three lines: the counterpart in the other language (with the difference in the result, or the reason why there is none), the guide pages, and the source file at the commit from which the page is generated. The guide pages are those whose table *Functions* names the function. A function that no such table names gets at most four pages that use it. The lines are the same in every state of the switch, because an entry has no state for both languages.
+- **Entry of a function.** Below the summary are up to four lines: the function to call, for a function that another one runs (`called_through` in `scripts/curated_pairs.yml`; the build fails when such a function is in a table of functions of the guide), the counterpart in the other language (with the difference in the result, or the reason why there is none), the guide pages, and the source file at the commit from which the page is generated. The guide pages are those whose table *Functions* names the function. A function that no such table names gets at most four pages that use it. The lines are the same in every state of the switch, because an entry has no state for both languages. The names under "See also" are links to the functions of the same toolbox.
 - **Find a function.** `docs/find-a-function.md` is generated with the entries and replaces the page "MATLAB vs Python". It has four tables: functions in both languages, in MATLAB only, in Python only, and the names of RAVEN 2 that changed. A field above them filters all four; without JavaScript the page shows the full tables. The pairs that do not follow from the names, the cobrapy counterparts and the reasons for functions without a counterpart are in `scripts/curated_pairs.yml`, and the names of RAVEN 2 are in `scripts/former_names.yml`. The build stops when a name in these files does not match the source.
 
 ### 4.7 Navigation, footer, links and citations

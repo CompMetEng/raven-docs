@@ -13,7 +13,6 @@ The documentation build does not run these examples. A KEGG reconstruction downl
 | `getKEGGModelForOrganism` | `get_kegg_model_for_organism_from_artefacts` | draft from the KEGG annotation of an organism |
 | `getKEGGModelForOrganism` (with `fastaFile`) | `get_kegg_model_from_sequences_with_artefacts` | draft from an HMM search of the query proteins |
 | `getModelFromKEGG` | `build_reference_model` | the KEGG reference model; MATLAB loads it with its genes and caches it, and Python builds it without genes from the parsed files of a KEGG release |
-| `getPhylDist` | `phyl_dist` | phylogenetic distance between KEGG organisms; MATLAB uses it to select the genes of one domain |
 
 ## Organisms in KEGG
 
