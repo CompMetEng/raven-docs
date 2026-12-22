@@ -178,7 +178,7 @@ The two solution objects contain the same information under different names.
 | `sol.msg` | `solution.status` | message of the solver |
 | `sol.sPrice`, `sol.rCost` | `solution.shadow_prices`, `solution.reduced_costs` | dual values |
 
-`sol.stat` takes four values: `1` for solved to optimality, `0` for feasible without a proof of optimality, `-1` when no feasible solution was found, and `-2` for solved with a failure of the flux minimisation (`minFlux`) afterwards. Only `1` means that the fluxes answer the question.
+In MATLAB, `sol.stat` takes four values: `1` for solved to optimality, `0` for feasible without a proof of optimality, `-1` when no feasible solution was found, and `-2` for solved with a failure of the flux minimisation (`minFlux`) afterwards. Only `1` means that the fluxes answer the question.
 
 RAVEN returns `sPrice` and `rCost` only when `minFlux` is 0, because the second optimisation replaces the problem that the duals describe.
 

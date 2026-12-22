@@ -138,7 +138,7 @@ print(f"{len(result.added_reactions)} added: "
 :::
 ::::
 
-Both toolboxes return the reaction that was removed, and this identity is the result to report. `fillGaps` (Python `connect_blocked_reactions`) solves a MILP. It also returns the newly connected reactions and the reactions that it does not connect. For these two lists, a reaction counts as blocked when its flux cannot exceed 1, and the limit of `haveFlux` is 1e-6. With the glucose uptake of 1 in this example, both lists therefore contain reactions that carry a smaller flux in the draft. In Python, `threshold=1e-6` gives `ethOUT` as newly connected and `ethIN` as not connected, which are the two reactions that the check of the holes finds.
+Both toolboxes return the reaction that was removed, and this identity is the result to report. `fillGaps` (Python `connect_blocked_reactions`) solves a MILP. It also returns the newly connected reactions and the reactions that it does not connect. For these two lists, a reaction counts as blocked when its flux cannot exceed 1, and the limit in the check of the holes is 1e-6. With the glucose uptake of 1 in this example, both lists therefore contain reactions that carry a smaller flux in the draft. In Python, `threshold=1e-6` gives `ethOUT` as newly connected and `ethIN` as not connected, which are the two reactions that the check of the holes finds.
 
 In MATLAB, the numbers of these reactions from `fillGaps` are not stable. Two CI runs on identical input reported 11 and 9 newly connected reactions. Several reactions of the draft have a maximum flux of exactly 1, which is the limit itself.
 
