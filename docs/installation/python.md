@@ -61,7 +61,7 @@ The import package is `raven_toolbox` with an underscore, and the PyPI distribut
 Python has no counterpart of `checkRaven`. No command tests the solver, the binaries or the downloads in advance, and a missing tool shows when a function first needs it. Two commands give partial information:
 
 ```bash
-raven-toolbox-binaries --list    # prints the platform and the sets of tools that have a bundle
+raven-toolbox-binaries --list    # prints the platform and the tools of each set
 python -c "import highspy"       # fails when the HiGHS solver is not installed
 ```
 
@@ -93,11 +93,14 @@ python -c "import highspy"       # fails when the HiGHS solver is not installed
 [Choosing a solver](index.md#choosing-a-solver) holds the rules for the choice and the default. raven-toolbox uses the solver interface of cobrapy, which solves through optlang, so any installed solver that optlang supports can be named. The solver of the models that are created afterwards is set with:
 
 ```python
+import raven_toolbox
 import cobra
 cobra.Configuration().solver = "gurobi"
 ```
 
-The environment variable `RAVEN_PYTHON_SOLVER` names the solver that raven-toolbox uses in place of the default, for example `RAVEN_PYTHON_SOLVER=highs`. A model that exists already keeps its solver. The MILP functions take a `backend` argument.
+Import `raven_toolbox` before the solver is set. The import makes `"highs"` available to cobrapy and sets the default solver, which replaces a choice that was made earlier.
+
+The environment variable `RAVEN_PYTHON_SOLVER` names the solver that raven-toolbox uses in place of the default, for example `RAVEN_PYTHON_SOLVER=highs`. A model that exists already keeps its solver. `ftinit` and `run_ftinit` take a `backend` argument (`"gurobi"`, `"highs"` or `"glpk"`). The gap-filling functions use the solver of the model.
 
 ---
 
