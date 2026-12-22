@@ -54,7 +54,7 @@ growth: 0.1222 /h
 
 ## Range of every reaction
 
-Without further constraints, the analysis determines how far each flux can move anywhere in the feasible space, and the objective is free.
+Without further constraints, the analysis determines how far each flux can move anywhere in the feasible space, and the objective is free. The analysis solves two linear programmes (LPs) per reaction, one that minimises and one that maximises.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -71,7 +71,7 @@ fprintf('%d reactions, %d fixed, widest span %.1f\n', ...
 53 reactions, 1 fixed, widest span 1000.0
 ```
 
-`getAllowedBounds` solves two linear programmes (LPs) per reaction, one that minimises and one that maximises, and runs them in parallel. The first call in a session therefore opens a parallel pool and reports the number of workers. `'runParallel', false` keeps the calculation in one process, which is quicker for a model of this size and the sole option without the Parallel Computing Toolbox.
+`getAllowedBounds` runs the LPs in parallel. The first call in a session therefore opens a parallel pool and reports the number of workers. `'runParallel', false` keeps the calculation in one process, which is quicker for a model of this size and the sole option without the Parallel Computing Toolbox.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -89,13 +89,17 @@ print(f"{len(span)} reactions, {(span < 1e-9).sum()} fixed, "
 53 reactions, 1 fixed, widest span 1000.0
 ```
 
-`fraction_of_optimum=0.0` gives the question that `getAllowedBounds` answers. The default of cobrapy is 1.0, which asks a different question ([Range at the optimum](#range-at-the-optimum)).
+`fraction_of_optimum=0.0` leaves the objective free.
 :::
 ::::
 
+:::{difference} By default, MATLAB leaves the objective free and Python holds it at its optimum
+`getAllowedBounds` uses the bounds of the model and no objective. The default of `fraction_of_optimum` in cobrapy is 1.0, which asks a different question ([Range at the optimum](#range-at-the-optimum)).
+:::
+
 ## Range at the optimum
 
-With the growth at its maximum, the analysis determines which fluxes can move. It also determines how many fluxes are free again when growth has to reach 90 % of the maximum.
+With the growth at its maximum, the analysis determines which fluxes can move. It also determines how many fluxes are free again when growth has to reach 90 % of the maximum. The limit is a floor, so it allows any growth from 90 % of the optimum up to the optimum.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -115,7 +119,7 @@ growth >= 100% of optimum: 51 reactions fixed
 growth >= 90% of optimum: 1 reactions fixed
 ```
 
-RAVEN has no `fraction_of_optimum` argument. The objective reaction is constrained first, and the bounds are requested afterwards. A lower bound is a floor, so `0.9 * sol.f` allows any growth from 90 % of the optimum up to the optimum.
+`getAllowedBounds` has no argument for the fraction of the optimum. The objective reaction is constrained first, with `0.9 * sol.f` as its lower bound for 90 %, and the bounds are requested afterwards.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -166,7 +170,7 @@ widest: FRDS2 (1000.0) and SDH (1000.0)
 with FRDS2 shut: growth 0.1222 /h, widest span 4.0
 ```
 
-RAVEN has no loopless FVA. The check is to close one reaction of a suspected cycle and to see whether anything downstream moves. Growth does not change, so the 1000 units of flux do no work.
+The check is to close one reaction of a suspected cycle and to see whether anything downstream moves.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -187,16 +191,22 @@ print(f"inflated by loops: {sorted(plain_span[(plain_span - loop_span) > 1.0].in
 widest span: plain 1000.0, loopless 4.0
 inflated by loops: ['FRDS2', 'SDH']
 ```
+
+The `loopless` argument names the algorithm that forbids the cycle. `"fastSNP"` adds loopless constraints to the model and gives optimal bounds. `"cycleFreeFlux"` removes loops from each solution, which is faster and does not guarantee the tightest bounds. `loopless=True` works and means `"cycleFreeFlux"`, and it is deprecated, so the algorithm is named. `find_good_reactions` applies the same idea to select the reactions for sampling and keeps a reaction when its loopless range is not trivial.
 :::
 ::::
 
-The two methods give the same number. Closing one arm of the cycle and adding loopless constraints each reduce the widest range in the model from 1000 to 4. `FRDS2` and `SDH` catalyse the same interconversion in opposite directions. Together they form a cycle that carries any flux while it consumes and produces nothing. The pair therefore reaches the default bound of 1000, and the largest range of the model follows from the stoichiometry and does not describe the organism.
+:::{difference} MATLAB closes one arm of the cycle and Python adds loopless constraints
+RAVEN has no loopless FVA. The two methods give the same number: each reduces the widest range in the model from 1000 to 4.
+:::
 
-The `loopless` argument names the algorithm that forbids the cycle. `"fastSNP"` adds loopless constraints to the model and gives optimal bounds. `"cycleFreeFlux"` removes loops from each solution, which is faster and does not guarantee the tightest bounds. `loopless=True` works and means `"cycleFreeFlux"`, and it is deprecated, so the algorithm is named. `find_good_reactions` applies the same idea to select the reactions for sampling and keeps a reaction when its loopless range is not trivial.
+`FRDS2` and `SDH` catalyse the same interconversion in opposite directions. Together they form a cycle that carries any flux while it consumes and produces nothing. The pair therefore reaches the default bound of 1000, and the largest range of the model follows from the stoichiometry and does not describe the organism. Growth does not change when `FRDS2` is closed, so the 1000 units of flux do no work.
 
 ## Representative solution
 
-A single flux distribution is needed for a figure or for a comparison of two conditions. It is taken from parsimonious FBA (pFBA). The pFBA solution carries no loop flux and is less arbitrary than the first vertex that is found, and it need not be unique: when two pathways cost the same total flux, pFBA can return either. A single flux is reported together with its range.
+A single flux distribution is needed for a figure or for a comparison of two conditions. It is taken from parsimonious FBA (pFBA), which minimises the total absolute flux subject to the objective. The pFBA solution carries no loop flux, because a cycle adds flux and a parsimonious solution has no reason to carry one. It is less arbitrary than the first vertex that is found, and it need not be unique: when two pathways cost the same total flux, pFBA can return either. A single flux is reported together with its range.
+
+A plain FBA solution can carry loop flux. [Loops in flux ranges](#loops-in-flux-ranges) showed that the cycle exists in this model, so the solver can return a vertex with 1000 units around `FRDS2` and `SDH`.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -212,7 +222,7 @@ fprintf('growth: %.4f /h, total flux: %.1f\n', solPars.x(idx), sum(abs(solPars.x
 growth: 0.1222 /h, total flux: 20.9
 ```
 
-`minFlux` minimises the total absolute flux subject to the objective, which is parsimonious FBA. It is also the closest option in RAVEN to excluding loops, because a cycle adds flux and a parsimonious solution has no reason to carry one.
+`minFlux` selects parsimonious FBA. It is also the closest option in RAVEN to excluding loops.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -231,18 +241,18 @@ loopless  20.9
 pFBA      20.9
 ```
 
-All three methods agree here, because this optimum carries no loop flux, although [Loops in flux ranges](#loops-in-flux-ranges) showed that the cycle exists. This was not guaranteed: the solver could have returned a vertex with 1000 units around `FRDS2` and `SDH`, which `loopless_solution` prevents.
+All three methods agree here, because the optimum that the solver returned carries no loop flux. This was not guaranteed for the plain solution, and `loopless_solution` prevents loop flux.
 :::
 ::::
 
 :::{admonition} Troubleshooting
 :class: warning
 
-- `fraction_of_optimum` is not set. cobrapy defaults to `1.0` and returns the ranges at the optimum, and `getAllowedBounds` answers for the whole feasible space. The same call in the two toolboxes asks different questions unless the call states which one is meant.
+- `fraction_of_optimum` is not set in Python. cobrapy defaults to `1.0` and returns the ranges at the optimum, and `getAllowedBounds` answers for the whole feasible space. The same call in the two toolboxes asks different questions unless the call states which one is meant.
 - A flux with a wide range is reported. When the range at the optimum is wide, the number in a results table is one of many equally good solutions.
 - A loop is mistaken for capacity. Wide ranges on internal cycles follow from the stoichiometry and do not describe the organism ([Loops in flux ranges](#loops-in-flux-ranges)).
-- Loopless FVA is a mixed-integer linear programme (MILP). `loopless="fastSNP"` adds binary variables, so it is much slower than plain FVA and needs a good solver for anything larger than a small model.
-- FVA on a genome-scale model needs two LPs per reaction. cobrapy parallelises it, so `processes` matters. Where spawning processes is blocked, set `Configuration().processes = 1`, and the run takes longer.
+- Loopless FVA is a mixed-integer linear programme (MILP). In Python, `loopless="fastSNP"` adds binary variables, so it is much slower than plain FVA and needs a good solver for anything larger than a small model.
+- FVA on a genome-scale model needs two LPs per reaction. Both toolboxes parallelise it (`runParallel` in MATLAB, `processes` in Python). Where spawning processes is blocked in Python, set `Configuration().processes = 1`, and the run takes longer.
 :::
 
 ## See also

@@ -24,6 +24,7 @@ get_by_id
 summary
 Configuration
 read_sbml_model
+remove_reactions
 add_boundary
 write_sbml_model
 flux_variability_analysis
@@ -61,6 +62,7 @@ prove_abs_gap                 # ftinit argument, named in ftinit-determinism.md
 reference_reactions           # ftinit/fill_tasks argument, named in ftinit-determinism.md
 
 # -- RAVEN model struct fields and function arguments -----------------------
+removeUnusedGenes              # removeReactions argument
 allowExcretion                # findLeakMetabolite argument
 allowNewGenes                 # addRxns argument
 arrayData                     # the expression struct ftINIT and scoreModel take
@@ -262,6 +264,10 @@ cross_reference
 object_id
 
 # -- raven-toolbox keyword arguments named in the guide ---------------------
+good_reactions                 # random_sampling argument
+main_branch_flag               # export_for_git argument
+min_nr_fluxes                  # find_leak_metabolite argument
+overwrite_with_empty           # batch_curate_from_tsv argument
 allow_new_mets                # add_reactions_from_equations argument
 allow_new_genes               # add_reactions_from_equations argument
 delete_no_flux                # simplify_model argument
@@ -543,3 +549,10 @@ fixedWidthTol                 # argument of sampleCHRR
 mveConverged                  # field of the info output of sampleCHRR
 solverThreshold               # sampleCRHMC argument
 ipmDistanceTol                # presolve option of the PolytopeSampler code
+makeAnaerobic                 # argument of simulateConditions
+make_anaerobic                # argument of simulate_conditions
+changeProteinBiomass          # argument of simulateConditions
+change_protein_biomass        # argument of simulate_conditions
+delete_dead_end               # argument of simplify_model
+delete_duplicates             # argument of simplify_model
+delete_zero_interval          # argument of simplify_model

@@ -1,0 +1,13 @@
+{# The language of the page. A page with examples in both languages has one button; an API page links to the page of the other language. #}
+{%- set names = [("matlab", "MATLAB"), ("python", "Python")] %}
+{%- if language_switch.kind == "examples" %}
+<button type="button" class="language-switch pst-js-only">
+  {%- for id, name in names %}<span class="{{ id }}">{{ name }}</span>{% endfor -%}
+</button>
+{%- elif language_switch.kind == "pages" %}
+<nav class="language-switch" aria-label="Language of the page" data-functions="{{ language_switch.functions | tojson | forceescape }}">
+  {%- for id, name in names %}<a class="{{ id }}" href="{{ language_switch.pages[id] }}"{% if id == language_switch.language %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor -%}
+</nav>
+{%- elif language_switch.kind == "one" %}
+<span class="language-one"{% if language_switch.guide %} data-guide="{{ language_switch.guide }}" data-title="{{ language_switch.title }}"{% endif %}>{{ dict(names)[language_switch.language] }} only</span>
+{%- endif %}

@@ -1,8 +1,8 @@
 # Download data and binaries
 
-Neither toolbox includes the large files that it needs. The solver interfaces, libSBML, the polytope sampler, the KEGG reference data, the libraries of profile hidden Markov models (HMMs) and the executables of BLAST+, DIAMOND and HMMER are fetched from a shared, checksummed release and stored locally. The sections below describe what is fetched, where it is kept and how each step is overridden.
+Neither RAVEN (MATLAB) nor raven-toolbox (Python) includes the large files that it needs: they are fetched from a shared, checksummed release and stored locally. Both fetch the KEGG reference data, the libraries of profile hidden Markov models (HMMs) and the executables of BLAST+, DIAMOND and HMMER. RAVEN also fetches the solver interfaces, libSBML and the polytope sampler. The solvers and the SBML support of raven-toolbox are Python packages. The sections below describe what is fetched, where it is kept and how each step is overridden.
 
-Both toolboxes read from the same [`toolbox-assets`](https://github.com/CompMetEng/toolbox-assets) repository, so RAVEN and raven-toolbox download the same files.
+Both toolboxes read from the same [`toolbox-assets`](https://github.com/CompMetEng/toolbox-assets) repository, so the KEGG data and the versions of BLAST+, DIAMOND and HMMER are the same.
 
 ## Downloaded artefacts
 
@@ -23,11 +23,11 @@ In MATLAB, three sets exist:
 | Full | The minimal set, the GLPK and SCIP interfaces, the OpenMP build of the polytope sampler (Linux), BLAST+, DIAMOND, HMMER and the KEGG data, for the platform of MATLAB | `checkRaven(false, 'full')`, or `downloadRavenBinaries('full')` |
 | Full package | Everything above for every platform, in one ZIP file | `RAVEN-<version>-full.zip` of a release |
 
-An item that has no build for the platform is left out of the full set without an error. In raven-toolbox nothing is downloaded until a function needs it.
+An item that has no build for the platform is left out of the full set without an error. In Python, nothing is downloaded until a function needs it.
 
 ## Cache locations
 
-raven-toolbox caches under `$XDG_CACHE_HOME`, or under `~/.cache` when that variable is not set, with the same rule on every platform:
+In Python, raven-toolbox caches under `$XDG_CACHE_HOME`, or under `~/.cache` when that variable is not set, with the same rule on every platform:
 
 ::::{tab-set}
 :::{tab-item} Linux
@@ -61,7 +61,9 @@ In MATLAB the files are stored in `src/external/<item>` of the RAVEN installatio
 
 ## Tool resolution
 
-raven-toolbox resolves an executable in a fixed order and reaches the network at the download step:
+In MATLAB, RAVEN runs the copies of BLAST+, DIAMOND and HMMER in its own folders and downloads a missing one. It does not search the `PATH`.
+
+In Python, raven-toolbox resolves an executable in a fixed order and reaches the network at the download step:
 
 ```text
 explicit binary= argument
@@ -71,11 +73,11 @@ explicit binary= argument
   → an error naming the conda package and the manual alternative
 ```
 
-An existing installation therefore takes precedence, and the bundled copy is used on a machine without one. The environment variable of a tool is `RAVEN_PYTHON_` followed by the tool name: `RAVEN_PYTHON_BLASTP`, `RAVEN_PYTHON_MAKEBLASTDB`, `RAVEN_PYTHON_DIAMOND`, `RAVEN_PYTHON_HMMSEARCH`, `RAVEN_PYTHON_HMMBUILD`, `RAVEN_PYTHON_HMMPRESS`, `RAVEN_PYTHON_HMMSCAN`, `RAVEN_PYTHON_MAFFT` and `RAVEN_PYTHON_CDHIT`.
+In Python, an existing installation therefore takes precedence, and the bundled copy is used on a machine without one. The environment variable of a tool is `RAVEN_PYTHON_` followed by the tool name: `RAVEN_PYTHON_BLASTP`, `RAVEN_PYTHON_MAKEBLASTDB`, `RAVEN_PYTHON_DIAMOND`, `RAVEN_PYTHON_HMMSEARCH`, `RAVEN_PYTHON_HMMBUILD`, `RAVEN_PYTHON_HMMPRESS`, `RAVEN_PYTHON_HMMSCAN`, `RAVEN_PYTHON_MAFFT` and `RAVEN_PYTHON_CDHIT`.
 
 ## Fetching before first use
 
-A download on first use takes place inside the first run. Both toolboxes can fetch the files before that run.
+A download on first use takes place inside the first run. Both toolboxes can fetch the files before that run. Every download is checked against the checksum that the manifest of toolbox-assets lists for it.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -89,7 +91,7 @@ downloadRavenBinaries('full')       % full set
 downloadRavenBinaries({'blast+', 'diamond'})
 ```
 
-`downloadRavenBinaries` takes `'default'`, `'full'` or a list of `'highs'`, `'glpk'`, `'scip'`, `'libsbml'`, `'polytope'`, `'polytope-openmp'`, `'kegg'`, `'blast+'`, `'diamond'` and `'hmmer'`. It skips files that are present, checks every download against the checksum in the manifest of toolbox-assets, and returns one entry per item with the folder and the reason when an item failed. It gives a warning and no error for a failed item, and a name-value argument turns the failure into an error. `checkRaven` reports each step and tests what it downloaded. When a download fails, `checkRaven` gives a warning with three remedies: run `downloadRavenBinaries` and read the reason, download the asset for the platform from the [toolbox-assets releases](https://github.com/CompMetEng/toolbox-assets/releases) into `src/external/<item>`, or use the full package of a release.
+`downloadRavenBinaries` takes `'default'`, `'full'` or a list of `'highs'`, `'glpk'`, `'scip'`, `'libsbml'`, `'polytope'`, `'polytope-openmp'`, `'kegg'`, `'blast+'`, `'diamond'` and `'hmmer'`. It skips files that are present and returns one entry per item with the folder and the reason when an item failed. It gives a warning and no error for a failed item, and a name-value argument turns the failure into an error. `checkRaven` reports each step and tests what it downloaded. When a download fails, `checkRaven` gives a warning with three remedies: run `downloadRavenBinaries` and read the reason, download the asset for the platform from the [toolbox-assets releases](https://github.com/CompMetEng/toolbox-assets/releases) into `src/external/<item>`, or use the full package of a release.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -102,9 +104,13 @@ raven-toolbox-binaries --set build      # hmmbuild, mafft, cd-hit
 
 The `runtime` set covers an ordinary reconstruction. The `build` set serves to rebuild the KEGG HMM libraries, which end users do not do.
 
-The command skips anything that is on the `PATH` already, verifies every download against its checksum and reports tools without a bundle for the platform without failing.
+The command skips anything that is on the `PATH` already and reports tools without a bundle for the platform without failing.
 :::
 ::::
+
+:::{difference} The MATLAB command also fetches the KEGG data and the Python command does not
+`downloadRavenBinaries('full')` fetches the solver interfaces, libSBML, the polytope sampler, the KEGG data and the command-line tools. `raven-toolbox-binaries` fetches the command-line tools, and raven-toolbox fetches the KEGG data on first use.
+:::
 
 ## Working offline
 
@@ -119,7 +125,7 @@ The command skips anything that is on the `PATH` already, verifies every downloa
 
 ### Python
 
-`RAVEN_PYTHON_AUTOFETCH` set to `0`, `false`, `no` or `off` stops raven-toolbox from reaching the network. Resolution then stops at the `PATH` and raises an error that names the missing tool, without downloading it. The explicit command `raven-toolbox-binaries` fetches when it is run. An air-gapped setup fetches once on a connected machine, copies the cache and sets the variable.
+`RAVEN_PYTHON_AUTOFETCH` set to `0`, `false`, `no` or `off` stops raven-toolbox from downloading executables. Resolution then stops at the `PATH` and raises an error that names the missing tool, without downloading it. The explicit command `raven-toolbox-binaries` fetches when it is run. The variable has no effect on the KEGG data, which a function downloads when the cache lacks them. An air-gapped setup fetches once on a connected machine, copies the cache and sets the variable.
 
 On compute nodes, the order is: on a connected login node, set `XDG_CACHE_HOME` to a folder that the nodes can read and run `raven-toolbox-binaries --set runtime`; in the job, set the same `XDG_CACHE_HOME` and `RAVEN_PYTHON_AUTOFETCH=0`. KEGG data is fetched on first use into the same cache, and no command that fetches it ahead was verified. Installing the package and its dependencies without network access is not covered here.
 
@@ -127,7 +133,7 @@ For data artefacts, an explicit directory replaces the cache. `get_kegg_model_fo
 
 ## Platform support
 
-Every tool is invoked as a subprocess, so the availability of a native build for the platform determines the support. The bundles in `toolbox-assets` are built for Linux on x86-64, macOS on Apple silicon (arm64) and Windows on x86-64. macOS on Intel (x86-64) has bundles of BLAST+, DIAMOND and HMMER; the BLAST+ build needs macOS 14 or later, and the DIAMOND and HMMER builds macOS 13.4 or later. Linux on arm64 has no bundle. The table applies to Linux, macOS on Apple silicon and Windows.
+Every tool is invoked as a subprocess, so the availability of a native build for the platform determines the support. The bundles in `toolbox-assets` are built for Linux on x86-64, macOS on Apple silicon (arm64) and Windows on x86-64. macOS on Intel (x86-64) has bundles of BLAST+, DIAMOND and HMMER; the BLAST+ build needs macOS 14 or later, and the DIAMOND and HMMER builds macOS 13.4 or later. Linux on arm64 has no bundle. The table applies to Linux, macOS on Apple silicon and Windows. `hmmbuild`, MAFFT and CD-HIT build HMM libraries, which raven-toolbox does and RAVEN does not.
 
 | Tool | Linux | macOS | Windows |
 |---|---|---|---|
@@ -145,11 +151,11 @@ On Windows, homology reconstruction and the KEGG query path run natively, becaus
 
 | Problem | Possible reason | Solution |
 |---|---|---|
-| A machine without network | The first reconstruction needs to download files, which fails without a network. | Fetch on a connected machine, copy `~/.cache/raven_toolbox` and set `RAVEN_PYTHON_AUTOFETCH=0`. |
-| An unexpected version of a tool | The `PATH` takes precedence over the pinned bundle, so a conda environment with an old BLAST+ supplies it without a message. | Point the `RAVEN_PYTHON_*` variable at the intended binary. |
-| A read-only or unusual home directory | The cache follows `XDG_CACHE_HOME`. | Set `XDG_CACHE_HOME` to a writable location on a shared or containerised machine. |
+| A machine without network | The first reconstruction needs to download files, which fails without a network. | Fetch on a connected machine and copy the files. In MATLAB, run `checkRaven(false, 'full')` and copy the RAVEN folder. In Python, copy `~/.cache/raven_toolbox` and set `RAVEN_PYTHON_AUTOFETCH=0`. |
+| An unexpected version of a tool in Python | The `PATH` takes precedence over the pinned bundle, so a conda environment with an old BLAST+ supplies it without a message. | Point the `RAVEN_PYTHON_*` variable at the intended binary. |
+| A read-only or unusual home directory in Python | The cache follows `XDG_CACHE_HOME`. | Set `XDG_CACHE_HOME` to a writable location on a shared or containerised machine. |
 | Building HMM libraries on Windows | MAFFT and CD-HIT have no Windows builds. | Use WSL2 with Python and the binaries both inside it. |
-| Disk space | The HMM libraries are the largest item, and the first KEGG model build needs a few hundred MB of working space beyond the download. | |
+| Disk space | The HMM libraries are the largest item, and the first KEGG model build needs a few hundred MB of working space beyond the download. | Free the space, or move the files: `RAVEN/binaryDir` in MATLAB and `XDG_CACHE_HOME` in Python set the folder ([Cache locations](#cache-locations)). |
 :::
 
 ## See also

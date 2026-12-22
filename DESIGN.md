@@ -32,7 +32,8 @@ published on Read the Docs.
 ## 2. Guiding principles
 
 - **Dual-language parity.** MATLAB and Python are presented side by side
-  throughout: paired API entries, and code blocks with MATLAB/Python tabs.
+  throughout: paired API entries, and examples in both languages with one switch
+  in the header.
 - **Single source of truth.** API documentation is extracted directly from the
   function help in each toolbox's source, so it never
   drifts from the code. The source repos are tracked as **git submodules**.
@@ -137,8 +138,8 @@ readers. `docs/protocol/index.md` is the landing page and says which is which.
 
 Short, task-focused pages modelled on the cobrapy documentation: **one job per
 page**, three to eight functions, numbered so they can be referred to. Both
-languages live on **one page** in linked MATLAB/Python tabs; the prose is
-identical, and side by side a reader sees where raven-toolbox has no counterpart
+languages are on **one page**, and the switch in the header shows both or one of
+them; the prose is identical, and side by side a reader sees where raven-toolbox has no counterpart
 because cobrapy already covers it. Two parallel trees would double the
 maintenance and drift.
 
@@ -155,14 +156,14 @@ Conventions:
 - **Page anatomy.** Title and one-paragraph statement of the task; a
   "Functions" table (MATLAB | Python | note) linking into the API
   reference (`scripts/autolink.py` adds the links at build time: every name in
-  the table and the first mention per section in the prose); setup; two to five numbered steps, each with a tabbed code block and
+  the table and the first mention per section in the prose); setup; two to five numbered steps, each with an example in both languages and
   its real output; "Troubleshooting"; "See also".
 - **cobrapy is marked, three ways** (the page `docs/guide/cobrapy.md` explains the badge; the guide index does not): a badge in the function table linking to
   cobrapy's docs, an explicit import in the snippet
   (`from cobra.io import read_sbml_model`), and a line of prose wherever the
-  MATLAB tab would make a cobrapy call look like RAVEN's. A reader who thinks
+  MATLAB example would make a cobrapy call look like RAVEN's. A reader who thinks
   `get_by_id` is raven-toolbox's searches the wrong reference.
-- **Never fake a pairing.** Where nothing equivalent exists, the tab says so.
+- **Never fake a pairing.** Where nothing equivalent exists, the example says so.
   `scripts/check_names.py` lists names that resolve to neither toolbox.
 - **Differences are the content.** Where the two toolboxes genuinely disagree,
   `getExchangeRxns` counting 273 exchanges where `model.exchanges` counts 270,
@@ -244,8 +245,10 @@ Generated from source, organised so each function is shown for both languages.
 
 ## 5. Conventions
 
-- **Code tabs.** `sphinx-design` tabs labelled "MATLAB" / "Python", **linked**
-  through `:sync:`, defaulting to **MATLAB**.
+- **Examples in two languages.** In the source, a pair of examples is a `sphinx-design` tab set with the labels "MATLAB" and "Python", MATLAB first. `docs/_ext/site_language.py` builds it as two named blocks. Tab sets with other labels, such as the install tabs, stay tabs and follow the language.
+- **Text for one language.** A fact that holds for one language stays in the shared text and names the language ("In MATLAB, ..."). `:::{difference} SUMMARY` explains a difference that needs more than a sentence. `:::{matlab} SENTENCE` and `:::{python} SENTENCE` hold a part of a page that exists in one language; the sentence tells the reader of the other language what to use.
+- **Names in two languages.** In text, the Python name follows the MATLAB name as "`name` (Python `name`)", in which only the name of the chosen language is shown after a choice. In a table cell or another bracket the form is `name` / `name`, which is shown as one name in the same way. A list of names has one bracket with the same number of names, "`a`, `b` and `c` (Python `a`, `b` and `c`)". A longer note is written as "(Python: ...)" or "(MATLAB: ...)" and is hidden when the other language is chosen, so the sentence is complete without it.
+- **Pages for one language.** `language_pages` in `docs/conf.py` lists them, and `language_guides` names the page for both languages on the same subject. Their header shows the name of the language in place of the switch. On the API pages and the installation pages of one toolbox, the switch links to the page of the other language.
 - **cobrapy indicator.** Functions that resolve to cobrapy (not RAVEN) are
   marked with a consistent icon/badge and link out to the cobrapy docs.
 - **Naming.** MATLAB `camelCase` ↔ Python `snake_case`; the two are paired by
@@ -278,7 +281,7 @@ into the relevant section above.)*
 - Function help reformatted to NumPy-style docstrings (renders as tables).
 - API reference is cobrapy-style, generated from source, paired by name.
 - **Tutorial 6 is excluded**; legacy tutorials are 1–5 (RAVEN 1 paper).
-- **Code tabs default to MATLAB and are persistent/linked** across the site.
+- **Both languages are shown until the reader chooses one**, and the choice holds across the site.
 - **MATLAB↔Python mapping table:** auto-generated pairs + hand-curated cobrapy
   alternatives.
 - **Always pull all remotes (superproject + submodules) before starting work.**
@@ -288,7 +291,7 @@ into the relevant section above.)*
   entry on the docs-site standard below). Logo: the **RAVEN raven silhouette only** (no wordmark),
   white on the navy header/hero; navy version as favicon.
 - **User guide:** a cobrapy-style set of short task pages, both languages on one
-  page in linked tabs, replacing the earlier plan of protocol-only content. 13
+  page, replacing the earlier plan of protocol-only content. 13
   pages written; the numbering is stable and pages are appended, not renumbered.
 - **Examples are executed in CI, in both languages**, and the two tabs are
   compared to each other. GLPK is the documented default; Gurobi-only examples
@@ -313,9 +316,9 @@ into the relevant section above.)*
   navigation: the data page under *Start* of the guide, the INIT solver
   benchmark under the ftINIT studies and the sampling study under a new *Flux
   sampling* group.
-- **Remembered code tab language:** the language of the code tabs (MATLAB or Python) is remembered in `localStorage` by `docs/_static/language-sync.js`, so it applies to every tab on a page, to the next pages, to new browser tabs and to later visits, and the install tabs follow it. sphinx-design alone keeps the choice in `sessionStorage` for one browser tab.
 - **Broken links and code owner:** `.github/workflows/link-issue.yml` checks the external links every Wednesday and keeps one open issue labelled `broken-links` with the broken ones; it closes the issue when none is broken. `.github/CODEOWNERS` names `@edkerk` as the owner of the repository, who is asked to review every pull request.
 - **Rules for every session:** `CLAUDE.md` holds the baseline rules of the `craft` plugin, `.claude/settings.json` enables the `craft` and `docs-site` plugins and turns on the hooks in `.githooks`, and `.github/workflows/repo-hygiene.yml` runs `.github/scripts/repo_hygiene.py` on every pull request. They refuse a tool author, trailer, mention, branch name or pull request footer.
 - **Lipid conversion page:** `docs/guide/lipids.md` documents `slimer`, `unslimer` and the lipid config as a task page with code tabs. It explains the pooled (restrictive) and SLIME (permissive) formulations of the SLIMEr paper and the yeast-GEM issue about them (SysBioChalmers/yeast-GEM#289), says that the conversion is written for yeast-GEM and works for other models that have a lipid config, and runs on yeast-GEM with the profile `docs/data/lipid-profile.yml`.
 - **Landing page, navigation and footer.** The home page has the sections of §4.1 and no paper, citation, licence or source code text; `references.md` holds the papers, the citation paragraph and the licence. Installation is at the root of the sidebar, the navbar label is "Migration", the guide index follows the order of §4.7, and the footer holds the lab link and the sibling site. Links to gecko-docs go through its intersphinx inventory, which a missing site does not turn into a build failure. The Troubleshooting form (admonition) and the "Purpose" column of the function tables are kept.
 - **Site style (2026-12-22).** The text is set in STIX Two Text; menus, tables and the function entries are set in Source Sans 3, and code in Inconsolata. The fonts are stored in `docs/_static/fonts`. The header is `#14335E` in light mode and `#132A4A` in dark mode with white text. Links and the current entry are `#1A4888` (dark mode `#7FB2EC`), and strings in code have the colour of the other site. All other text is black or grey, and warnings have an amber line and a triangle. A linked function name is a link in the code font; code without a link has no colour and no box. Tables have three rules and columns that follow their content. A long line of code continues on the next line with an arrow in the margin, and a printed table scrolls. An output block that follows a code block has the label "Output". The banner is one line. The header has the search field, the colour mode and the two repositories by name. Between 960 and 1079 px of window width it leaves out the repositories, because the menu takes the room. The footer shows the icon of the other site in white in dark mode. `custom.css` is the same in raven-docs and gecko-docs except for the block of project colours and the workflow diagrams, which gecko-docs adds, and `docs/_ext/site_style.py` is the same in both.
+- **Switch between MATLAB and Python (2026-12-22).** The header has one button with the names MATLAB and Python. Both names are highlighted when the page shows both languages, and a click changes from both to MATLAB, to Python and to both again. Both are shown until the reader chooses. After a choice, the example in the other language is one closed line below the shown example, and a name written as "`name` (Python `name`)" is shown as one name. `docs/_static/language-sync.js` stores the choice in `localStorage` under `docs-language`, so it holds on the next pages, in other browser tabs and on later visits; `?lang=matlab`, `?lang=python` or `?lang=both` in an address shows a page in that language and does not change the stored choice. This replaces the tabs at each example.

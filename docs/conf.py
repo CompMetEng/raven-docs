@@ -22,6 +22,7 @@ extensions = [
     "sphinx_copybutton",
     "sphinx.ext.intersphinx",
     "site_style",  # _ext/site_style.py: tab labels, long names and code lines
+    "site_language",  # _ext/site_language.py: the examples in MATLAB and Python and the switch in the header
 ]
 
 # cobrapy's inventory, which scripts/autolink.py uses to link cobrapy names on
@@ -80,7 +81,7 @@ html_static_path = ["_static"]
 # site-footer.html is the footer of every page.
 templates_path = ["_templates"]
 html_css_files = ["custom.css"]
-# Remembers the language of the code tabs across pages, browser tabs and visits.
+# language-sync.js changes and remembers the language of the examples.
 html_js_files = [
     "language-sync.js",
     # Page-view statistics of GoatCounter, which sets no cookies.
@@ -93,7 +94,31 @@ html_js_files = [
 # reader can act on the way an edit-on-GitHub link would.
 html_show_sourcelink = False
 
+# The pages for one language, by the start of their name; they have no switch.
+language_pages = {
+    "protocol/": "matlab",
+    "tutorials/": "matlab",
+    "guide/sampling-methods": "matlab",
+    "guide/cobrapy": "python",
+}
+# The page for both languages on the subject of a page for one language.
+language_guides = {
+    "protocol/homology": "guide/homology",
+    "protocol/gap-filling": "guide/gap-filling",
+    "protocol/biomass": "guide/biomass",
+    "guide/sampling-methods": "guide/sampling",
+}
+# The switch links these pages to each other. The API pages are paired by function.
+language_partners = {
+    "installation/raven": "installation/python",
+    "installation/python": "installation/raven",
+    "api/matlab/index": "api/python/index",
+    "api/python/index": "api/matlab/index",
+}
+
 html_theme_options = {
+    # language-switch.html is the switch between MATLAB and Python.
+    "navbar_start": ["navbar-logo", "language-switch"],
     "show_nav_level": 1,
     "navigation_depth": 4,
     # Only the active path expands; everything else stays collapsed until

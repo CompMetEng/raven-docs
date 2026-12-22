@@ -91,14 +91,14 @@ merged: 106 rxns, 52 mets, 61 genes
 
 The number of reactions doubles and the number of metabolites does not. The two models describe the same 52 metabolites, which the merged model shares, and every reaction of both sources is copied.
 
-The asymmetry follows from the matching rules. Metabolites are matched by name and compartment (`metaboliteName[comp]`) and genes by name, so anything that the two models call by the same name becomes one entity. Reactions are matched on nothing, and the warning reports this. An identifier that exists in both models receives the identifier of the source model as a suffix (`HXK` and `HXK_second`), which keeps the identifiers unique, and the two reactions are not reconciled. Python renames in the same way and gives no warning.
+The asymmetry follows from the matching rules. Metabolites are matched by name and compartment (`metaboliteName[comp]`) and genes by name, so anything that the two models call by the same name becomes one entity. Reactions are matched on nothing, which MATLAB reports in a warning. An identifier that exists in both models receives the identifier of the source model as a suffix (`HXK` and `HXK_second`), which keeps the identifiers unique, and the two reactions are not reconciled. Python renames in the same way and gives no warning.
 
-`mergeModels` takes `metParam`, which selects what metabolites are matched on. The value `"metNames"` is the default and is used in the example, and `"mets"` matches on identifier. Matching on identifier suits two models from the same database, where the identifiers have the same meaning and the names may differ.
+The option `metParam` (Python `match_by`) selects what metabolites are matched on. The value `"metNames"` (Python `"name"`) is the default and is used in the example, and `"mets"` (Python `"id"`) matches on identifier. Matching on identifier suits two models from the same database, where the identifiers have the same meaning and the names may differ.
 
 :::{admonition} Name-based merging
 :class: warning
 
-Two models built from different databases usually share almost no metabolite names either. The merge then gives a model with two disconnected halves in one struct. Merging assumes consistent naming, and the naming should be checked before the merge.
+Two models built from different databases usually share almost no metabolite names either. The merge then gives a model with two disconnected halves. Merging assumes consistent naming, and the naming should be checked before the merge.
 :::
 
 ## Contraction and simplification
@@ -134,7 +134,7 @@ after contracting: 53 rxns
 :::
 ::::
 
-`simplifyModel` removes nothing unless the flags say what to remove, as every flag is off by default except `deleteUnconstrained`. `deleteMinMax` is the expensive flag used in the example. It minimises and maximises each reaction to find out whether the reaction can carry flux. `deleteInaccessible` drops dead ends structurally, `deleteZeroInterval` drops reactions that are fixed at zero, and `deleteDuplicates` does what `contractModel` does. `reservedRxns` protects reactions from `deleteZeroInterval`, `deleteInaccessible` and `deleteMinMax`. In Python, the same choices are `delete_no_flux` and its related arguments. `open_exchanges` determines whether the test runs on the medium as it is or with the boundary opened first.
+`simplifyModel` (Python `simplify_model`) removes nothing unless the flags say what to remove. Every removal flag is off by default, except `deleteUnconstrained` in MATLAB. `deleteMinMax` (Python `delete_no_flux`) is the expensive flag used in the example. It minimises and maximises each reaction to find out whether the reaction can carry flux. `deleteInaccessible` (Python `delete_dead_end`) drops dead ends structurally, `deleteZeroInterval` (Python `delete_zero_interval`) drops reactions that are fixed at zero, and `deleteDuplicates` (Python `delete_duplicates`) does what `contractModel` (Python `contract_model`) does. `reservedRxns` (Python `reserved`) protects reactions from these flags, except from the removal of duplicates. In Python, `open_exchanges` determines whether the test runs on the medium as it is or with the boundary opened first.
 
 :::{admonition} Functions that change the model in place
 :class: warning
@@ -147,7 +147,7 @@ Every RAVEN function here returns a new model struct and leaves its input unchan
 | `simplify_model` | changes the model in place and returns `None` |
 | `merge_models`, `merge_compartments` | return a new model |
 
-`model = simplify_model(model)` is correct in MATLAB and sets `model` to `None` in Python. The model should be copied first when the original is needed.
+`model = simplifyModel(model)` is correct in MATLAB, and `model = simplify_model(model)` sets `model` to `None` in Python. In Python, the model should be copied first when the original is needed.
 :::
 
 ## Dropping what cannot carry flux

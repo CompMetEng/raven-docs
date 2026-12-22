@@ -20,7 +20,7 @@ There are four tables. Each is optional, except that the two reaction tables are
 | reactions | `rxnIdx`, `rxnNames`, `grRules`, `lb`, `ub`, `rev`, `subSystems`, `eccodes`, `rxnNotes`, `rxnReferences`, `rxnConfidenceScores`, then MIRIAM |
 | reaction coefficients | `rxnIdx`, `rxnNames`, `metNames`, `comps`, `coefficient`, one row per reaction and metabolite |
 
-Columns are found by their header, so the order does not matter and the optional columns can be omitted. Both toolboxes read a `grRules` cell with the grammar of `parseGrRule`, so `G1&G2` is one gene identifier and `G1 & G2` is two genes joined by `and`. Entities are matched by name: metabolites by `metaboliteName[comp]`, genes by gene name, and reactions by the stoichiometry of their reactants and products. A row that matches nothing adds a new entity, and a row that matches an existing entity overwrites it. `rxnIdx` links the two reaction tables and is local to the files, without meaning in the model.
+Columns are found by their header, so the order does not matter and the optional columns can be omitted. Both toolboxes read a `grRules` cell with the grammar of `parseGrRule` (Python `parse_gr_rule`), so `G1&G2` is one gene identifier and `G1 & G2` is two genes joined by `and`. Entities are matched by name: metabolites by `metaboliteName[comp]`, genes by gene name, and reactions by the stoichiometry of their reactants and products. A row that matches nothing adds a new entity, and a row that matches an existing entity overwrites it. `rxnIdx` links the two reaction tables and is local to the files, without meaning in the model.
 
 ## Setup
 
@@ -88,28 +88,30 @@ updated: ['MAL_m', 'AKG_m', 'P2G_c', 'P3G_c']
 (S)-malate charge -2, note: charge assigned at pH 7.3
 ```
 
-`batch_curate_from_tsv` edits the model in place and returns a `CurationResult` that lists the added and the updated entities per entity type. It warns when a row overwrites an existing entity and names the identifiers, so an addition and a replacement can be told apart without inspecting the model.
+`batch_curate_from_tsv` edits the model in place and returns a `CurationResult` that lists the added and the updated entities per entity type.
 
 `batch_curate` takes the same four tables as DataFrames, for a pipeline that builds the tables and does not read them from disk.
 :::
 ::::
 
+`curateModelFromTables` (Python `batch_curate_from_tsv`) warns when a row overwrites an existing entity, so an addition and a replacement can be told apart without inspecting the model.
+
 ## Adding entities and overwriting values
 
 A row whose name matches nothing in the model adds a new entity. The identifier is generated. Both toolboxes find the largest zero-padded number that has the prefix and continue from it, so the new identifiers continue the scheme of the model.
 
-The prefixes are arguments: `metPrefix` and `rxnPrefix` in MATLAB, `met_id_prefix` and `rxn_id_prefix` in Python. The defaults are `M_` and `R_`, the BiGG convention. A model derived from yeast-GEM uses `s_` and `r_`, and other prefixes give a model with two identifier schemes.
+The prefixes are the arguments `metPrefix` (Python `met_id_prefix`) and `rxnPrefix` (Python `rxn_id_prefix`). The defaults are `M_` and `R_`, the BiGG convention. A model derived from yeast-GEM uses `s_` and `r_`, and other prefixes give a model with two identifier schemes.
 
 Adding a reaction needs both reaction tables. The row in the reactions table holds the bounds, the gene rule and the annotation. The rows in the coefficients table hold the stoichiometry, one row per metabolite, negative for substrates and positive for products, linked by `rxnIdx`. A metabolite named there that the model lacks is created, so the metabolite table is usually applied in the same pass.
 
 :::{admonition} Blank cells
 :class: warning
 
-An empty cell is an instruction. By default, it overwrites the existing value of the model, so a table written to correct one charge erases the text annotations in every column that is present and blank in that row. `overwriteWithEmpty` set to false, or `overwrite_with_empty=False` in Python, keeps the existing values.
+An empty cell is an instruction. By default, it overwrites the existing value of the model, so a table written to correct one charge erases the text annotations in every column that is present and blank in that row. `overwriteWithEmpty=false` (Python `overwrite_with_empty=False`) keeps the existing values.
 
 Some cells never overwrite: an empty `grRules` cell, and empty bounds. An empty charge or confidence score becomes 0 when another row has a value. A charge, confidence-score or annotation (MIRIAM) column without any value is not written. In Python, a text column that is present and blank in every row also clears the stored values.
 
-The table includes the columns that are curated, and every value that must survive is written in the file. A blank cell keeps the existing value when `overwriteWithEmpty` is false.
+The table includes the columns that are curated, and every value that must survive is written in the file.
 :::
 
 :::{admonition} Troubleshooting

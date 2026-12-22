@@ -33,11 +33,7 @@ The full script reads three template files (`lipidTemplates.txt`, `lipidTranspor
 
 ## Scaling the acyl chains
 
-After gap-filling, the provided levels of acyl chains and lipid classes turn out to be incompatible, and one of the two must be scaled for a functional model. The protocol assumes that the lipid-class measurements are technically more reliable. Scale the acyl-chain data:
-
-```matlab
-model = scaleLipids(model, 'tails');
-```
+The provided levels of acyl chains and lipid classes turn out to be incompatible, and one of the two must be scaled for a functional model. The protocol assumes that the lipid-class measurements are technically more reliable and scales the acyl-chain data with `scaleLipids(model, 'tails')`. The scaling needs a model that grows, so the protocol runs it after gap-filling, in [Running `fillGaps`](gap-filling.md#running-fillgaps).
 
 After the scaling, the model has the lipid reactions that support a flux towards lipid biosynthesis.
 

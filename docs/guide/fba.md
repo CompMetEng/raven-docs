@@ -48,7 +48,7 @@ The objective is `model.c`, a vector with one entry per reaction, and `model.c =
 | `-1` | no feasible solution exists |
 | `-2` | solved, and the second optimisation requested by `minFlux` failed |
 
-The fluxes are provisional for every value other than `1`, so `stat` should be checked before `x` is read. A solve with `minFlux` at its default also returns `sol.sPrice` and `sol.rCost`, the shadow prices and the reduced costs from the dual of the linear program.
+The fluxes are provisional for every value other than `1`. A solve with `minFlux` at its default also returns `sol.sPrice` and `sol.rCost`, the shadow prices and the reduced costs from the dual of the linear program.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -75,6 +75,8 @@ growth:    0.0809 /h
 The objective is printed as a difference of two terms, because cobrapy gives every reaction a forward and a reverse variable, both non-negative, and reports the net flux as forward minus reverse. The suffix of the reverse variable is a hash and differs between models. The expression is split, and the reaction is not. `r_2111` remains one reaction, and `solution.fluxes['r_2111']` is its net flux.
 :::
 ::::
+
+The status of the solve, `sol.stat` (Python `solution.status`), should be checked before the fluxes are read.
 
 ## Changing the objective
 
@@ -156,7 +158,7 @@ growth on 10 mmol glucose: 0.8370 /h
 :::
 ::::
 
-The upper bound of `1000` on the same reaction is the convention of the model for an unbounded flux, and it allows glucose secretion, which the model has no reason to use. A bound is one half of a pair, and the half that faces the direction of interest limits the result. [Growth media and conditions](media.md) sets all bounds of a medium at once and covers the opposite sign convention of `model.medium`.
+The upper bound of `1000` on the same reaction is the convention of the model for an unbounded flux, and it allows glucose secretion, which the model has no reason to use. A bound is one half of a pair, and the half that faces the direction of interest limits the result. [Growth media and conditions](media.md) sets all bounds of a medium at once and covers the opposite sign convention of `model.medium` in cobrapy.
 
 ## Temporary changes
 
@@ -201,9 +203,11 @@ back to aerobic: 0.0809 /h
 
 Without `with`, the bound change would remain, and every later result of the examples would be an anaerobic result. The block undoes the edits that cobrapy records: bounds, the objective, added or removed reactions and metabolites, stoichiometry changed with `add_metabolites`, gene rules and gene knockouts. Plain attribute edits are not recorded and remain after the block. These are names, formulas, charges, `subsystem`, the model identifier and the contents of `annotation` and `notes`. They are made on `model.copy()`.
 
-The anaerobic growth rate is zero. A closed oxygen exchange does not make yeast-GEM grow by fermentation. Growth also needs the uptake of sterols and fatty acids and a different biomass composition, which a condition provides ([Growth media and conditions](media.md)). The minus sign on that zero is solver noise. A value is compared with a tolerance around `0`.
+The minus sign on the zero in the output is solver noise.
 :::
 ::::
+
+The anaerobic growth rate is zero. A closed oxygen exchange does not make yeast-GEM grow by fermentation. Growth also needs the uptake of sterols and fatty acids and a different biomass composition, which a condition provides ([Growth media and conditions](media.md)). A value from a solver is compared with a tolerance around `0`.
 
 ## Inspecting the fluxes
 
@@ -296,20 +300,20 @@ growth:     0.0809 /h
 total flux: 100.6
 ```
 
-`pfba` corresponds to `minFlux` set to `1`. `fraction_of_optimum` relaxes the objective before the flux is minimised, so `0.95` gives the smallest total flux at 95 % of the optimum.
-
-The growth rate does not change, and the total flux is the smallest that achieves it. The number of active reactions varies between solves, because pFBA fixes the total flux and leaves open which reactions carry it. A test on that number fails intermittently.
+`pfba` minimises the sum of absolute fluxes. `fraction_of_optimum` relaxes the objective before the flux is minimised, so `0.95` gives the smallest total flux at 95 % of the optimum.
 :::
 ::::
+
+The growth rate does not change, and the total flux is the smallest that achieves it. The number of active reactions varies between solves, because pFBA fixes the total flux and leaves open which reactions carry it. A test on that number fails intermittently.
 
 :::{admonition} Troubleshooting
 :class: warning
 
-- The status is `infeasible`. A constraint is too tight, most often a closed uptake or a bound with the wrong sign. [Growth media and conditions](media.md) covers the media.
+- The status is `-1` (Python `infeasible`). A constraint is too tight, most often a closed uptake or a bound with the wrong sign. [Growth media and conditions](media.md) covers the media.
 - The solve succeeds and growth is zero. The model is feasible and its optimum is zero, because a nutrient is missing or a gap blocks the biomass pseudoreaction.
 - The same model gives different flux distributions. Alternative optima exist. pFBA selects one, and flux variability analysis (FVA) compares ranges of fluxes.
 - `sol.f` is read as a negated objective. RAVEN minimises `-c'x` internally and negates the result before returning it, so `sol.f` is the growth rate itself.
-- The coefficients of a model span many orders of magnitude. Badly scaled stoichiometry makes the optimum differ between solvers. `params.maxRatio` of `solveLP` splits every reaction whose coefficients span a larger ratio through auxiliary metabolites before solving, and the feasible region does not change.
+- The coefficients of a model span many orders of magnitude. Badly scaled stoichiometry makes the optimum differ between solvers. In MATLAB, `params.maxRatio` of `solveLP` splits every reaction whose coefficients span a larger ratio through auxiliary metabolites before solving, and the feasible region does not change.
 :::
 
 ## See also

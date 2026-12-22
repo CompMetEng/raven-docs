@@ -16,7 +16,7 @@ model = setParam(model, 'lb', 'r_1808', -10);    % allow glycerol uptake
 
 ## Preparing the template models
 
-Gaps are resolved with enzymatic and transport reactions. New exchange reactions are excluded because they could introduce other carbon sources. All exchange reactions are therefore removed from the copies of the templates that are the reaction source, and the script also removes the biomass pseudoreactions. Reactions that both templates share are also dropped, to reduce the MILP search space:
+Gaps are resolved with enzymatic and transport reactions. New exchange reactions are excluded because they could introduce other carbon sources. All exchange reactions are therefore removed from the copies of the templates that are the reaction source, and the full script also removes the biomass pseudoreactions, which the code below leaves out. Reactions that both templates share are also dropped, to reduce the MILP search space:
 
 ```matlab
 modelSce2  = removeReactions(modelSce,  getExchangeRxns(modelSce, 'both'), true, true, true);

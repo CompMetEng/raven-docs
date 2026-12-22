@@ -65,7 +65,7 @@ fprintf('%d issue(s)\n', numel(issues));
 2 issue(s)
 ```
 
-The two findings are a missing objective, reported as `invalid_id` because a model without an objective cannot be written as FBC version 2 SBML, and a `cross_reference` finding: one InChI string matches two metabolite names. The second finding follows from the corrupted formula of `F6P_c`, which [Comparison with a trusted model](#comparison-with-a-trusted-model) finds by comparison, and which appears in the annotations.
+The missing objective is reported as `invalid_id`, because a model without an objective cannot be written as FBC version 2 SBML. The other finding has the category `cross_reference`.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -86,6 +86,10 @@ for issue in issues[:5]:
 :::
 ::::
 
+:::{difference} MATLAB reports 2 issues and Python reports 1
+Both report the missing objective. MATLAB also reports that one InChI string matches two metabolite names. This finding follows from the corrupted formula of `F6P_c`, which [Comparison with a trusted model](#comparison-with-a-trusted-model) finds by comparison, and which appears in the annotations.
+:::
+
 ## Reaction balance
 
 An unbalanced reaction can create matter. A reaction that creates ATP or a redox carrier inflates every prediction of the model.
@@ -105,6 +109,8 @@ fprintf('balanced %d, unbalanced %d, undecidable %d\n', ...
 ```text
 balanced 28, unbalanced 24, undecidable 2
 ```
+
+`getElementalBalance` returns a struct and prints nothing by default. `printUnbalanced` and `printUnparsable` add warnings for the two failure kinds separately, which separates a wrong reaction from an undecidable one.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -150,18 +156,14 @@ for balance in balances:
   FADHX: {'H': -8.799999999999994, 'O': -4.4}
   ATPX: {'H': 2.0, 'O': 1.0}
 ```
-
-Exchange reactions are unbalanced by design, because they are where mass enters and leaves. They are filtered out before the number is judged.
-
-`getElementalBalance` returns a struct and prints nothing by default. `printUnbalanced` and `printUnparsable` add warnings for the two failure kinds separately, which separates a wrong reaction from an undecidable one. `rxns` restricts the check to a subset.
 :::
 ::::
 
+Exchange reactions are unbalanced by design, because they are where mass enters and leaves, so the number is judged without them. The argument `rxns` (Python `reactions`) restricts the check to a subset.
+
 ## Reactions that cannot carry flux
 
-A reaction that cannot carry flux under the current bounds is a gap, an error, or a reaction that waits for a medium that is not open. Both functions test the bounds as they are and do not explore other media. This is the cheapest of the checks.
-
-`haveFlux` counts a reaction as active when its flux exceeds `cutOff`, which is `1e-6` by default and keeps solver noise from counting as flux. It tests the reactions in shuffled order, and `seed` makes the order reproducible.
+A reaction that cannot carry flux under the current bounds is a gap, an error, or a reaction that waits for a medium that is not open. The test uses the bounds as they are and does not explore other media. This is the cheapest of the checks.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -175,6 +177,8 @@ fprintf('%d of %d reactions can carry flux\n', sum(canCarry), numel(model.rxns))
 ```text
 2 of 54 reactions can carry flux
 ```
+
+`haveFlux` counts a reaction as active when its flux exceeds `cutOff`, which is `1e-6` by default and keeps solver noise from counting as flux. It tests the reactions in shuffled order, and `seed` makes the order reproducible.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -195,11 +199,17 @@ blocked: ['ACO', 'ACS', 'ADH1', 'ADH2', 'ALD6']
 :::
 ::::
 
+:::{difference} MATLAB returns the active reactions and Python returns the blocked reactions
+`haveFlux` returns a logical vector that is true for each reaction that can carry flux. `find_blocked_reactions` returns the identifiers of the reactions that cannot carry flux. The two results are complementary: in the example, 2 reactions are active and 52 are blocked in both languages.
+:::
+
 `smallYeastBad` has glucose and oxygen uptake open. The same test on `smallYeast` with that medium finds 52 of 53 reactions active, and the 52 blocked reactions here are blocked by the errors that the other checks find. The two reactions that carry flux, `SDH` and `FRDS2`, are the reverse of each other and form a cycle ([Loops in flux ranges](fva.md#loops-in-flux-ranges)).
 
 ## Mass from nothing
 
 A correct model with every uptake closed produces nothing. When it makes a metabolite, a reaction is unbalanced or a loop creates mass. This is the most damaging class of error, because such a model grows without a carbon source.
+
+The closed model has its sinks and demands closed together with its exchange reactions, because an open sink is an input. A model that is infeasible when closed, for instance because of a forced maintenance flux, cannot show a leak. The feasibility of the closed model should be checked before the leak test.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -225,7 +235,7 @@ closed model feasible: 1
 one leak: F6P_c
 ```
 
-`getExchangeRxns` returns every reaction with metabolites on one side, so the sinks and demands are closed together with the exchange reactions. A model that is infeasible when closed, for instance because of a forced maintenance flux, cannot show a leak. The feasibility of the closed model should be checked before the leak test. `canExchange` counts the leaks. `findLeakMetabolite` finds one leak with the smallest total flux, and `minNrFluxes` minimises the number of reactions instead. The leak is a starting point. Both take the direction as the second argument, and `'consume'` asks the reverse question: which metabolites the model can take up without limit.
+`getExchangeRxns` returns every reaction with metabolites on one side, which includes the sinks and demands. `canExchange` counts the leaks. `canExchange` and `findLeakMetabolite` take the direction as the second argument.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -250,18 +260,26 @@ closed model: optimal
 one leak: ['F6P_c', 'GP_c', 'PYR_c']
 ```
 
-`gap_report` closes every boundary reaction, adds an output reaction for every metabolite, and lists in `can_produce_without_input` the metabolites whose output can carry flux, as `canExchange` does. When the model is infeasible with its own bounds or with the closed boundary, the function stops with an error that names the reactions with a forced flux. ATP maintenance should be set to zero before the call. `gapReport` behaves the same way.
+`gap_report` closes every boundary reaction, adds an output reaction for every metabolite, and lists in `can_produce_without_input` the metabolites whose output can carry flux.
 
-`find_leak_metabolite` is the port of `findLeakMetabolite` and closes nothing, so it receives the closed copy. It returns a list, and more than one identifier means that the metabolites can be exchanged together. A manual closure closes `model.boundary`. `model.exchanges` omits sinks and demands, because cobrapy does not count them as exchanges, and an open sink is an input.
-
-`analyse_topology` answers the connectivity part of the question without solving a linear program, and it requires a `templates` argument. Without `seeds`, the seeds are the metabolites of every reaction that has substrates alone and a negative lower bound or products alone and a positive upper bound. Without `targets`, the targets are the metabolites of the first objective reaction. A model without an objective reaction and without `targets` raises `ValueError`.
+`find_leak_metabolite` takes the direction as the second argument. The field `metabolites` of its result is a list, and more than one identifier means that the metabolites can be exchanged together. A manual closure closes `model.boundary`. `model.exchanges` omits sinks and demands, because cobrapy does not count them as exchanges.
 :::
 ::::
+
+:::{difference} MATLAB reports the leak `F6P_c` and Python reports three metabolites
+`findLeakMetabolite` returns a single metabolite when one suffices, because it closes the output reactions of all other metabolites before the last solve. `find_leak_metabolite` closes only those of the other metabolites in its first solution, so its result can hold more metabolites.
+:::
+
+`findLeakMetabolite` (Python `find_leak_metabolite`) finds one leak with the smallest total flux, and `minNrFluxes` (Python `min_nr_fluxes`) minimises the number of reactions instead. The leak is a starting point. The function closes nothing, so it receives the closed copy. The direction `'consume'` asks the reverse question: which metabolites the model can take up without limit.
+
+`gapReport` (Python `gap_report`) closes the boundary reactions itself. When the model is infeasible with its own bounds or with the closed boundary, the function stops with an error that names the reactions with a forced flux. ATP maintenance should be set to zero before the call.
+
+`gapFillTopological` (Python `analyse_topology`) answers the connectivity part of the question without solving a linear program, and it requires a template model. Without `seeds`, the seeds are the metabolites of every reaction that has substrates alone and a negative lower bound or products alone and a positive upper bound. Without `targets`, the targets are the metabolites of the first objective reaction. A model without an objective reaction and without `targets` raises `RAVEN:badInput` (Python `ValueError`).
 
 :::{admonition} Outlets for by-products in leak tests
 :class: note
 
-The leak-test functions assume that every metabolite can be excreted during the test. `canExchange` and `gap_report` add an output reaction for each metabolite that they check, and `findLeakMetabolite` and `find_leak_metabolite` take `allowExcretion` (`allow_excretion` in Python), which is true by default. A hand-written loop adds the outlets explicitly. Testing one demand reaction at a time without outlets for the by-products reports zero leaks in this model where 33 are present, because the stoichiometry of a leaking reaction blocks it.
+The leak-test functions assume that every metabolite can be excreted during the test. `canExchange` (Python `gap_report`) adds an output reaction for each metabolite that it checks, and `findLeakMetabolite` (Python `find_leak_metabolite`) takes `allowExcretion` (Python `allow_excretion`), which is true by default. A hand-written loop adds the outlets explicitly. Testing one demand reaction at a time without outlets for the by-products reports zero leaks in this model where 33 are present, because the stoichiometry of a leaking reaction blocks it.
 :::
 
 ## Comparison with a trusted model
@@ -312,7 +330,7 @@ Models differ (11 differences):
 :::
 ::::
 
-`diffModels` compares two models entry by entry. It reports the reactions that are unique to each model and the shared reactions that differ in stoichiometry, bounds, objective coefficient, gene rule or metabolite properties. [Comparing models](comparing.md) uses the same function, and here it compares a model with its last good version.
+`diffModels` (Python `diff_models`) compares two models entry by entry. It reports the reactions that are unique to each model and the shared reactions that differ in stoichiometry, bounds, objective coefficient, gene rule or metabolite properties. [Comparing models](comparing.md) uses the same function, and here it compares a model with its last good version.
 
 :::{admonition} Troubleshooting
 :class: warning

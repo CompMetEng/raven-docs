@@ -94,10 +94,10 @@ print(len(model.metabolites), "metabolites")
 ```text
 7 metabolites
 ```
-
-A metabolite is given a formula and a compartment when it is added. [Quality control](quality-control.md) checks both, and adding them later means revisiting every reaction written in between.
 :::
 ::::
+
+A metabolite is given a formula and a compartment when it is added. [Quality control](quality-control.md) checks both, and adding them later means revisiting every reaction written in between.
 
 ## Adding a reaction
 
@@ -130,7 +130,7 @@ bounds: [0 Inf], genes: YFR053C
 
 `eqnType` specifies how the equation is written. The value `1` or `"id"` matches the metabolites against `model.mets`. The value `2` or `"name"` matches against `model.metNames` and uses `compartment` for the location. The value `3` or `"name[comp]"` reads the compartment from the token.
 
-`allowNewGenes` is required because `YFR053C` is not in the model. `allowNewGenes` and `allowNewMets` default to `false`, so `addRxns` raises an error for an unknown identifier unless the option is set, and a mistyped identifier does not create a new entity. `allowNewMets` also accepts a string, which becomes the prefix of the generated identifiers. Metabolites added with `addMets` first have more annotation than `addRxns` can infer.
+`allowNewGenes` is required because `YFR053C` is not in the model. `allowNewMets` also accepts a string, which becomes the prefix of the generated identifiers. Metabolites added with `addMets` first have more annotation than `addRxns` can infer.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -157,11 +157,21 @@ m2 + m5 --> m6 + m7
 bounds: (0.0, 1000.0) genes: YFR053C
 ```
 
-The arrow sets the bounds, so an irreversible reaction needs no `bounds` key, and `bounds` overrides the arrow. `<=>` is reversible, and `-->`, `->` and `=>` are irreversible.
+A dictionary can also have the key `bounds`, which holds the bounds of the reaction. `<=>` is reversible, and `-->`, `->` and `=>` are irreversible.
 
-`allow_new_genes` and `allow_new_mets` default to `True`, the opposite of the MATLAB defaults. A gene named in the rule is created without a separate step and without a message, which makes the `addGenesRaven` call of MATLAB unnecessary, and a typo creates a new gene without an error. Both should be set to `False` once the metabolites and genes of the model are defined.
+A gene named in the rule is created without a separate step and without a message. `allow_new_genes` and `allow_new_mets` should be set to `False` once the metabolites and genes of the model are defined.
 :::
 ::::
+
+The arrow sets the bounds, so an irreversible reaction needs no bounds, and bounds that are given override the arrow.
+
+:::{difference} The default upper bound is `Inf` in MATLAB and 1000 in Python
+RAVEN takes the default from `model.annotation.defaultUB` when the model has this field, and uses `Inf` otherwise. The Python function takes the default upper bound of cobrapy, which is 1000.
+:::
+
+:::{difference} An unknown gene or metabolite raises an error in MATLAB and is created in Python
+In MATLAB, `allowNewGenes` and `allowNewMets` default to `false`. `addRxns` raises an error for an unknown identifier unless the option is set, and a mistyped identifier does not create a new entity. In Python, `allow_new_genes` and `allow_new_mets` default to `True`, and a typo creates a new gene or metabolite without an error.
+:::
 
 ## Adding exchanges
 
@@ -237,9 +247,9 @@ HEX1 flux: 1000.00
 :::{admonition} Troubleshooting
 :class: warning
 
-- A typo creates a metabolite. The defaults differ: `add_reactions_from_equations` creates unknown metabolites and genes, and `addRxns` raises a `RAVEN:badInput` error unless `allowNewMets` and `allowNewGenes` are set. `m7` and `M7` therefore become two metabolites in Python and an error in MATLAB. `allow_new_mets=False` and `allow_new_genes=False` are set once everything is defined.
+- A typo creates a metabolite. The defaults differ: in Python, `add_reactions_from_equations` creates unknown metabolites and genes, and in MATLAB, `addRxns` raises a `RAVEN:badInput` error unless `allowNewMets` and `allowNewGenes` are set. `m7` and `M7` therefore become two metabolites in Python and an error in MATLAB. In Python, `allow_new_mets=False` and `allow_new_genes=False` are set once everything is defined.
 - The model has no exchange reactions. Nothing is taken up or secreted, so growth is zero and no error explains it.
-- The model has no external compartment. `add_boundary` cannot determine one, and `addExchangeRxns` of RAVEN adds exchange reactions for internal metabolites without a warning, which opens the model to the uptake and secretion of intermediates.
+- The model has no external compartment. In Python, `add_boundary` cannot determine one and raises an error. In MATLAB, `addExchangeRxns` adds exchange reactions for internal metabolites without a warning, which opens the model to the uptake and secretion of intermediates.
 :::
 
 ## See also
