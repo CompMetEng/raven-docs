@@ -171,7 +171,15 @@ Of the 16 template reactions that the draft lacks, 14 have no gene in the templa
 
 ## Hit cut-offs
 
-Three cut-offs select the accepted hits, and tightening any of them reduces the size of the draft. The values below come from the [Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md), which compared drafts with ten curated models. For a template that is not a close relative, the page recommends `strictness` 3 with an identity of 25 %.
+Three cut-offs select the accepted hits, and tightening any of them reduces the size of the draft. The values below come from the [Homology cut-off calibration](../parameter-tuning/studies/homology-cutoff-calibration.md), which compared drafts with curated models of bacteria and eukaryotes. The recommended settings depend on the template:
+
+| Template | `strictness` | `minIde` / `min_identity` | `minLen` / `min_align_len` | `maxE` / `max_evalue` |
+|---|---|---|---|---|
+| Close relative | 1 (default) | 40 (default) | 100 (default) | 1e-30 (default) |
+| Distant bacterium (median identity of the best hits of 42 % or less) | 3 | 25 | 50 | 1e-10 |
+| Distant eukaryote | 1 (default) | 40 (default) | 100 (default) | 1e-30 (default) |
+
+In 84 pairs of organisms with a distant template, nine of the ten organisms bacteria, the settings for a distant bacterium raised the reactions found from 14 to 26 % of the curated model, and the reactions right fell from 51 to 50 % of the draft. For distant eukaryotes, no setting was clearly better than the defaults, and a draft held 7 % of the curated reactions on average. For such a template, compare the draft with one [from KEGG](kegg.md). No pair of the calibration had a median identity between 42 and 67 %, so the best setting for such a template is not known.
 
 `minIde` / `min_identity` (`40`) is the minimum percentage of identical residues across the alignment. It is the cut-off with the largest effect. With a distant template, most homologues have an identity below 40 %.
 
