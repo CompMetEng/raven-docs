@@ -1,6 +1,6 @@
 # Comparison of gap-filling methods
 
-The gap-filling functions answer two different questions. `fillGaps` with the algorithm `reference` or `fastLP` (Python: `connect_blocked_reactions` and `fill_gaps_fast_lp`) adds reactions so that blocked reactions can carry flux. `gapFillMILP` (Python: `fill_gaps_milp`) adds reactions so that the model grows.
+The gap-filling functions answer two different questions. `fillGaps` and `gapFillFastLP` (Python `connect_blocked_reactions` and `fill_gaps_fast_lp`) add reactions so that blocked reactions can carry flux. `gapFillMILP` (Python `fill_gaps_milp`) adds reactions so that the model grows.
 
 | Aim | MATLAB | Python | Result in the comparison |
 |---|---|---|---|
@@ -14,14 +14,14 @@ Reactions were removed from curated BiGG models, and each method filled the gaps
 
 | Method (MATLAB / Python) | Medium | Toolbox | Problems | Without a solution | Connected (%) | Added per lost | Right (%) | Models that grow (%) |
 |---|---|---|---|---|---|---|---|---|
-| `reference` / `connect_blocked_reactions` | of the model | MATLAB | 64 | 0 | 97 | 1.0 | 57 | 100 |
-| `reference` / `connect_blocked_reactions` | of the model | Python | 64 | 0 | 97 | 1.0 | 58 | 100 |
-| `reference` / `connect_blocked_reactions` | open | MATLAB | 32 | 0 | 94 | 0.6 | 78 | 100 |
-| `reference` / `connect_blocked_reactions` | open | Python | 32 | 0 | 94 | 0.6 | 79 | 100 |
-| `fastLP` / `fill_gaps_fast_lp` | of the model | MATLAB | 64 | 0 | 99 | 2.4 | 34 | 98 |
-| `fastLP` / `fill_gaps_fast_lp` | of the model | Python | 64 | 0 | 100 | 2.5 | 33 | 100 |
-| `fastLP` / `fill_gaps_fast_lp` | open | MATLAB | 32 | 0 | 100 | 2.2 | 37 | 100 |
-| `fastLP` / `fill_gaps_fast_lp` | open | Python | 32 | 0 | 100 | 2.2 | 37 | 100 |
+| `fillGaps` / `connect_blocked_reactions` | of the model | MATLAB | 64 | 0 | 97 | 1.0 | 57 | 100 |
+| `fillGaps` / `connect_blocked_reactions` | of the model | Python | 64 | 0 | 97 | 1.0 | 58 | 100 |
+| `fillGaps` / `connect_blocked_reactions` | open | MATLAB | 32 | 0 | 94 | 0.6 | 78 | 100 |
+| `fillGaps` / `connect_blocked_reactions` | open | Python | 32 | 0 | 94 | 0.6 | 79 | 100 |
+| `gapFillFastLP` / `fill_gaps_fast_lp` | of the model | MATLAB | 64 | 0 | 99 | 2.4 | 34 | 98 |
+| `gapFillFastLP` / `fill_gaps_fast_lp` | of the model | Python | 64 | 0 | 100 | 2.5 | 33 | 100 |
+| `gapFillFastLP` / `fill_gaps_fast_lp` | open | MATLAB | 32 | 0 | 100 | 2.2 | 37 | 100 |
+| `gapFillFastLP` / `fill_gaps_fast_lp` | open | Python | 32 | 0 | 100 | 2.2 | 37 | 100 |
 | `gapFillMILP` / `fill_gaps_milp` | of the model | MATLAB | 56 | 0 | 73 | 0.3 | 92 | 84 |
 | `gapFillMILP` / `fill_gaps_milp` | of the model | Python | 56 | 0 | 67 | 0.3 | 94 | 66 |
 | `gapFillMILP` / `fill_gaps_milp` | open | MATLAB | 32 | 0 | 64 | 0.1 | 94 | 100 |

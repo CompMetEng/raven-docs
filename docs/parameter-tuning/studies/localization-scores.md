@@ -1,6 +1,6 @@
 # Compartment labels of localisation scores
 
-`parseScores` (Python: the loaders in `raven_toolbox.localization.scores`) translate the compartment names of a predictor or database into the compartments of a model. `defaultCompartmentMap` (Python: `DEFAULT_COMPARTMENT_MAP`) translates both "cytoplasm" and "cytosol" to `c`.
+`parseScores` (Python: the loaders `load_compartments`, `load_deeploc`, `load_mulocdeep` and `load_uniprot`) translates the compartment names of a predictor or database into the compartments of a model. `defaultCompartmentMap` (Python `DEFAULT_COMPARTMENT_MAP`) translates both "cytoplasm" and "cytosol" to `c`.
 
 For scores from the integrated channel of the [COMPARTMENTS](https://compartments.jensenlab.org/) database, this map gives many genes two best compartments. The database scores "cytoplasm" for every protein inside the cell and outside the nucleus, so a mitochondrial protein has the highest score for both. A map without "cytoplasm" removes most of these ties. `defaultCompartmentMap('compartments')` (Python: `COMPARTMENTS_COMPARTMENT_MAP`) is this map.
 

@@ -1,65 +1,136 @@
-# Parameter tuning
+# Defaults and evidence
 
-The defaults and settings of RAVEN (MATLAB) and raven-toolbox (Python) were tested on real models and data. Each study gives a recommendation, the measurement and its limits. [Tuned parameter defaults](../tuned-parameters.md) lists the values.
+The tables have the numerical defaults of RAVEN (MATLAB) and raven-toolbox (Python) with the reason for each value: a measurement, a published method or a convention. The studies below a table have the measurements and their limits.
 
-## Draft reconstruction
+## Homology-based reconstruction
 
-| Page | Result |
-|---|---|
-| [Homology cut-off calibration](studies/homology-cutoff-calibration.md) | With a distant bacterial template, mutual best hits with an identity of 25 % find more reactions than the default at a similar precision |
-| [Sources of a draft model](studies/draft-sources.md) | KEGG and one close template together find 84 % of the metabolic genes, and two more templates add 1 % |
-| [KEGG HMM cut-off calibration](studies/kegg-hmm-cutoff-calibration.md) | One KO per gene (`minScoreRatioG` 1.0, the default) gives better assignments than a ratio of 0.9 |
-| [Compartment labels of localisation scores](studies/localization-scores.md) | The label "cytoplasm" of COMPARTMENTS ties organelle genes with the cytosol |
+`getModelFromHomology` (Python `get_model_from_homology`) and the searches `getBlast` and `getDiamond` (Python `run_blast` and `run_diamond`). [Homology-based reconstruction](../guide/homology.md) describes the calls.
+
+| Setting | Default | Basis |
+|---|---|---|
+| `strictness` | 1 | Requires a hit in both directions. For a distant bacterial template, 3 with an identity of 25 % found more reactions |
+| `minIde` (Python `min_identity`) | 40 | Kept from RAVEN 2; suits a close template |
+| `minLen` (Python `min_align_len`) | 100 | 50 and 100 gave equal scores and 200 a lower one. RAVEN 2 used 200 |
+| `maxE` (Python `max_evalue`) | 1e-30 | Kept from RAVEN 2; removes 1 to 2 % of the pairs that pass the other cut-offs |
+| E-value of the BLAST search (Python: `evalue` of `run_blast`) | 1e-4 | Far above `maxE` (Python `max_evalue`) |
+| E-value of the DIAMOND search (Python: `evalue` of `run_diamond`) | 1e-3 | The default of DIAMOND |
+
+Studies:
+
+- [Homology cut-off calibration](studies/homology-cutoff-calibration.md): mutual best hits with a lower identity suit a distant bacterial template, and the defaults suit a close relative.
+- [Sources of a draft model](studies/draft-sources.md): KEGG and one close template together found 84 % of the metabolic genes, and one close template alone 45 %.
+
+## KEGG-based reconstruction
+
+`getKEGGModelForOrganism` (Python `get_kegg_model_from_sequences`). [KEGG-based reconstruction](../guide/kegg.md) describes the calls.
+
+| Setting | Default | Basis |
+|---|---|---|
+| `cutOff` (Python `cutoff`) | 1e-30 | A choice for a draft that finds more reactions and is curated afterwards. RAVEN 2 used 1e-50 |
+| `minScoreRatioG` (Python `min_score_ratio_g`) | 1.0 | A gene keeps its best KO, which gave better assignments than 0.9. RAVEN 2 used 0.8 |
+| `minScoreRatioKO` (Python `min_score_ratio_ko`) | 0.3 | Small effect |
+| `keepIncomplete` (Python `keep_incomplete`) | true | Suits a draft that is curated; 64 % of these reactions are unbalanced |
+| `keepGeneral` (Python `keep_general`) | false | These reactions combine several specific ones |
+| identity for the KO profiles (Python: `seq_identity` of `build_ko_hmm`) | 0.9 | Recommendation of CD-HIT |
+
+Study: [KEGG HMM cut-off calibration](studies/kegg-hmm-cutoff-calibration.md): on 222 organisms, 83 % of the reactions of a draft were in the KEGG annotation.
+
+## Localisation
+
+`predictLocalization` and `assignCompartments` (Python `predict_localization` and `assign_compartments`). The functions solve different problems, so the same setting has a different meaning in each.
+
+| Setting | Default | Basis |
+|---|---|---|
+| `transportCost` (Python `transport_cost`) | 0.5 | Convention, not tested |
+| `multiCompartmentPenalty` (Python `multi_compartment_penalty`) | 0.5 | Convention, not tested |
+| `maxTime` of `predictLocalization` in MATLAB | 15 min | Length of a random search; a longer search never gives a lower score |
+| `compartmentMap` (Python `compartment_map`) | none | Depends on the source of the scores |
+
+Study: [Compartment labels of localisation scores](studies/localization-scores.md): the label "cytoplasm" of the COMPARTMENTS database ties proteins of organelles with the cytosol.
 
 ## Gap-filling
 
-| Page | Result |
-|---|---|
-| [Comparison of gap-filling methods](studies/gap-filling-methods.md) | Each method has another aim: few additions, all blocked reactions, or growth |
+[Gap-filling](../guide/gap-filling.md) describes the functions.
 
-## Context-specific models (ftINIT)
+| Setting | Default | Basis |
+|---|---|---|
+| cut-off for a blocked reaction in `fillGaps` (Python `connect_blocked_reactions`) | 1 | Applies to bounds that are widened by a factor of 1000, so that the medium does not decide what is blocked |
+| forced flux in `fillGaps` (Python `connect_blocked_reactions`) | 0.1 | Not tested |
+| `epsilon` of `gapFillFastLP` (Python `fill_gaps_fast_lp`) | 1e-4 | [Thiele et al. 2014](https://doi.org/10.1093/bioinformatics/btu321). It is also the cut-off for a blocked reaction, and the bounds are not widened there, so a working reaction with a smaller flux counts as blocked. Not varied |
+| `minGrowth` (Python `min_growth`) of `gapFillMILP` (Python `fill_gaps_milp`) | 10 % of the maximum | Convention |
+| `bigM` (Python `big_m`) | 1000 | The largest bound in models of the RAVEN convention |
+| `rxnScores` (Python `scores`) | equal | The right ratio depends on the evidence for each reaction |
 
-| Page | Result |
-|---|---|
-| [Expression reference in ftINIT](studies/ftinit-expression-reference.md) | With the default of 1 TPM, a model does not depend on the other samples in the table |
-| [Reproducibility of ftINIT](studies/ftinit-determinism.md) | Two builds differ by about 100 to 150 reactions, in each toolbox and between them |
-| [ftINIT with the free solvers](studies/init-solver-benchmark.md) | HiGHS and GLPK build models of Human-GEM without a Gurobi licence |
+Study: [Comparison of gap-filling methods](studies/gap-filling-methods.md): each method has another aim, which is few additions, all blocked reactions, or growth.
 
-## Simulation
+## ftINIT
 
-| Page | Result |
-|---|---|
-| [Solver tolerance](studies/solver-tolerance.md) | A tolerance of 1e-8 or tighter is needed for correct gene calls |
-| [Flux sampling convergence and settings](studies/sampling-convergence-calibration.md) | Convergence of the samplers on a small and a genome-scale model |
+`ftINIT`, `prepINITModel` and `getINITSteps` (Python `ftinit`, `prep_init_model` and `get_init_steps`). [Context-specific models with ftINIT](../guide/init.md) describes the calls.
 
-## Evaluation of a default
+| Setting | Default | Basis |
+|---|---|---|
+| `threshold` of `transcrData` (Python `TranscrData`) | 1 | Convention of ftINIT, for levels in TPM. The data did not distinguish it from 5 TPM. RAVEN 2 used the mean over the samples |
+| score of a reaction without genes (Python: `no_gene_score`) | -2 | Value of RAVEN. A score of -1 changed a median of 177 reactions and -4 changed 268, against 50 between seeds at the same settings |
+| factor and limits of the gene score (Python: `factor`, `min_score` and `max_score`) | 5, -5 and 10 | Values of RAVEN without a published source. The available data do not distinguish other values |
+| scores of isozymes and complexes | maximum and minimum | The available data do not distinguish other values |
+| `series` | `1+1` | Joins the first two of the three steps of [Gustafsson et al. 2023](https://doi.org/10.1073/pnas.2217868120); `2+1` is the procedure of the paper |
+| `resolveTies` (Python `resolve_ties`) | false | Selects one of several models with the same score, which is not more correct than the others |
+| `proveAbsGap` (Python `prove_abs_gap`) | none | With the tie-break, it made builds more alike in raven-toolbox and not in RAVEN |
+| reward for a measured metabolite (Python: `prod_weight`) | 5 | Not tested. A test has to construct the measured metabolites, so its best value follows from the test |
+| smallest flux of an included reaction (Python: `force_on`) | 0.1 | Not tested |
+| largest bound (Python: `big_m`) | 1000 | The largest bound in models of the RAVEN convention |
+| `skipScaling` (Python `scale`) | scaling on | [Without it](studies/ftinit-determinism.md#scaling-of-the-stoichiometry), builds with a proven gap were infeasible in raven-toolbox |
 
-- The rule that decides about a default is written before the calculation.
-- Data that selected a value do not judge it: the value is tested on other organisms, cell lines or models.
-- The unit of replication is the organism, cell line or model, not the seed.
-- The scale of an effect is given by a reference, for example the difference between two seeds or between two cell lines.
-- A result that holds in one toolbox is checked in the other when the algorithm, the solver interface or the random numbers differ.
+Studies:
 
-## Settings without a study
+- [Expression reference in ftINIT](studies/ftinit-expression-reference.md): with one threshold for all genes, a model does not depend on the other samples in the table.
+- [Reproducibility of ftINIT](studies/ftinit-determinism.md): two builds of one cell line differ by about 100 to 150 reactions. HiGHS and GLPK build models of Human-GEM without a Gurobi licence.
 
-| Setting | Reason |
-|---|---|
-| `prodWeight` (`prod_weight`) | A test has to construct the detected metabolites, so its best value follows from the test |
-| Score limits and factor of ftINIT, isozyme and complex scoring | No available data distinguish the values |
-| Big-M values, minimum flux and coefficient limit of ftINIT | Fixed by the bounds of the model ([scaling](studies/ftinit-determinism.md#scaling-of-the-stoichiometry)) |
-| `epsilon` of the LP gap-filling | It scales the solution, and it is the cut-off for a blocked reaction. The bounds are not widened in this method, so a working reaction with a flux below `epsilon` counts as blocked. The value was not varied |
-| Costs of candidate reactions in gap-filling | The right ratio depends on the evidence for each reaction |
-| Order of the metabolic tasks | An order does not transfer to another task list |
-| Transport cost and compartment penalty | They have different meanings in the four localisation functions |
-| Search time of `predictLocalization` | A longer search never gives a lower score |
-| GAM and NGAM fit | The available data have too few independent studies |
-| Width of measured flux bounds | It follows from the error of the measurement |
+## Flux sampling
 
-```{toctree}
-:hidden:
+`randomSampling` (Python `random_sampling`). [Random sampling](../guide/sampling.md) describes the calls.
 
-../tuned-parameters
-```
+| Setting | Default | Basis |
+|---|---|---|
+| `method` | `crhmc` | On yeast-GEM, the largest R-hat was 1.003 for `crhmc`, 2.455 for `achr` and 3.567 for `chrr` ([Sampling methods](../guide/sampling-methods.md)) |
+| `nSamples` (Python `n_samples`) | 1000 | Convention |
+| `thinning` | 100 | Default of cobrapy, for `achr` and `chrr`; not sufficient for a genome-scale model |
+| `nBurnin` (Python `warmup`) | 1000 | For `chrr`; not tested |
+| `nObjectives` (Python `n_objectives`) | 2 | [Bordel et al. 2010](https://doi.org/10.1371/journal.pcbi.1000859) |
+| `replaceBoundsWithInf` (Python `replace_max_bound`) | true | Random objectives without the largest bound of the model |
+| iterations of the ellipsoid (Python: `maxiter` of `max_volume_ellipsoid`) | 150 | [Zhang and Gao 2003](https://doi.org/10.1137/S1052623401397230) |
+
+Study: [Flux sampling convergence and settings](studies/sampling-convergence-calibration.md): `achr` and `chrr` on a small and a genome-scale model.
+
+## FSEOF
+
+`FSEOF` (Python `fseof`), after [Choi et al. 2010](https://doi.org/10.1128/AEM.00115-10).
+
+| Setting | Default | Basis |
+|---|---|---|
+| `iterations` (Python `n_steps`) | 10 | Convention |
+| `coefficient` (Python `max_fraction`) | 0.9 | Defines the targets; a choice of the user |
+| `corrThreshold` (Python `correlation_threshold`) | 0.9 | Defines the targets; a choice of the user |
+
+## Solver tolerance
+
+| Setting | Default | Basis |
+|---|---|---|
+| `feasTol` in RAVEN | 1e-8 | Correct gene calls. A value of 1e-9 stops GLPK on yeast-GEM in RAVEN |
+| `tolerance` of a model in raven-toolbox | 1e-9 for models from YAML and MAT files | Correct gene calls. The 1e-7 of cobrapy gave wrong ones |
+
+Study: [Solver tolerance](studies/solver-tolerance.md): a tolerance of 1e-8 or tighter is needed for correct gene calls.
+
+## Model manipulation, tasks and biomass
+
+| Setting | Default | Basis |
+|---|---|---|
+| reaction that lost its genes, in `removeGenes` (Python `remove_genes`) | kept with bounds of 0 | `removeBlockedRxns` (Python `blocked_reactions`) removes it |
+| limit for a direction without flux in `simplifyModel` (Python `constrain_reversible_reactions`) | 1e-10 in RAVEN, 1e-7 in raven-toolbox | Not tested |
+| boundaries in `check_tasks` of raven-toolbox (`close_boundaries`) | open | Task lists are written for open exchange reactions. `closeModel` closes them in RAVEN |
+| order of the metabolic tasks | as in the list | An order does not transfer to another task list |
+| fit of GAM and NGAM | none | The available data have too few independent studies |
+| width of measured flux bounds | none | It follows from the error of the measurement |
 
 ```{toctree}
 :hidden:
@@ -84,7 +155,6 @@ studies/gap-filling-methods
 
 studies/ftinit-expression-reference
 studies/ftinit-determinism
-studies/init-solver-benchmark
 ```
 
 ```{toctree}
@@ -93,5 +163,4 @@ studies/init-solver-benchmark
 
 studies/solver-tolerance
 studies/sampling-convergence-calibration
-
 ```

@@ -1,6 +1,6 @@
 # KEGG HMM cut-off calibration
 
-`getKEGGModelForOrganism` (Python `get_kegg_model_from_sequences`) searches a proteome with one hidden Markov model per KEGG Orthology (KO) group. Three cut-offs turn the hits into gene to KO assignments: `cutOff` (`cutoff`), `minScoreRatioG` (`min_score_ratio_g`) and `minScoreRatioKO` (`min_score_ratio_ko`).
+`getKEGGModelForOrganism` (Python `get_kegg_model_from_sequences`) searches a proteome with one hidden Markov model per KEGG Orthology (KO) group. Three cut-offs turn the hits into gene to KO assignments: `cutOff` (Python `cutoff`), `minScoreRatioG` (Python `min_score_ratio_g`) and `minScoreRatioKO` (Python `min_score_ratio_ko`).
 
 With the default `minScoreRatioG` of 1.0, a gene keeps the KO with its best score. This gave better assignments than the earlier default of 0.9 at every E-value, on 222 organisms and on 11 organisms that KEGG added after the profiles were built. The E-value cut-off exchanges found reactions for precision, and the default of 1e-30 is kept.
 

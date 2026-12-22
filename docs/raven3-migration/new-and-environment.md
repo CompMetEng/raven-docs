@@ -18,7 +18,7 @@ RAVEN 3 changes gap-filling and the extraction of context-specific models with `
 
 Positions in the migration pages count all arguments of the call, required ones included. The functions `getINITModel` and `runINIT` are described in [Changes that raise warnings](backward-incompatible.md#changes-that-raise-warnings).
 
-[Gap-filling](../guide/gap-filling.md) and [Context-specific models with ftINIT](../guide/init.md) describe the functions. [Tuned parameter defaults](../tuned-parameters.md) describes the options `resolveTies` and `proveAbsGap`.
+[Gap-filling](../guide/gap-filling.md) and [Context-specific models with ftINIT](../guide/init.md) describe the functions. [Defaults and evidence](../parameter-tuning/index.md) describes the options `resolveTies` and `proveAbsGap`.
 
 ### Gap-filling in `fitTasks`
 

@@ -28,7 +28,7 @@ from sphinx.util.docutils import SphinxDirective
 
 NAMES = {"matlab": "MATLAB", "python": "Python"}
 # Pages on which a pair of names is shown as one name. The migration pages compare the names.
-ONE_NAME = ("index", "guide/", "installation/", "gecko3-upgrade-project", "gecko4-")
+ONE_NAME = ("index", "guide/", "installation/", "parameter-tuning/", "gecko3-upgrade-project", "gecko4-")
 # Applies the stored language before the page is drawn; language-sync.js does the rest.
 EARLY = """(function () {
   var asked = (new URLSearchParams(location.search).get("lang") || "").toLowerCase(), stored = null;

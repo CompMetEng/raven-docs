@@ -33,6 +33,21 @@ Three settings differ and can affect single builds:
 
 `prepINITModel` (Python `prep_init_model`) scales the stoichiometry of the model by default. Without it (`skipScaling`, Python `scale=False`), ftINIT was infeasible for all five cell lines in raven-toolbox with `prove_abs_gap` 1 and the mean of the samples as the reference. An earlier build with the default gaps was feasible without scaling and took longer. RAVEN was not tested without scaling.
 
+## Free solvers
+
+ftINIT runs on Human-GEM with HiGHS and with GLPK 5.0, without a Gurobi licence.
+
+| Solver | Expression reference | Cell lines | Reactions that differ from the Gurobi model (median) |
+|---|---|---|---|
+| HiGHS | mean of the samples | 5 | 171 |
+| HiGHS | 1 TPM | 5 | 143 |
+| GLPK 5.0 | mean of the samples | 5 | 114 |
+| GLPK 5.0 | 1 TPM | 5 | 136 |
+
+The builds used raven-toolbox. With the mean as the reference, HiGHS differed from Gurobi by 142 to 275 reactions, which is more than the difference between two seeds of Gurobi (93 to 151), and GLPK by 111 to 141. Each value is the median over three Gurobi builds of a cell line. All ten builds of each solver ended with a model. HiGHS stopped at the time limit of a step in some builds and returned the best solution found, with a warning.
+
+GLPK warns that it rarely solves a genome-scale MILP in reasonable time. HiGHS is the default solver when Gurobi is not installed ([Solvers and configuration](../../guide/solvers.md)).
+
 ## Recommendations
 
 - Report the seed, the solver and the version with a model.
@@ -41,8 +56,8 @@ Three settings differ and can affect single builds:
 
 ## Limits
 
-One template (Human-GEM 2.2.0), five cell lines and three seeds. Different versions of Gurobi were not compared.
+One template (Human-GEM 2.2.0), five cell lines and three seeds. Different versions of Gurobi were not compared. The free solvers were run in raven-toolbox with the default time limits.
 
 ## Set-up
 
-The five cell lines of Hart et al. 2015 with the mean over the samples as the expression reference, series `1+1` and the essential tasks. RAVEN `afd962d` ran with Gurobi 12.0.3 and its default number of threads, and raven-toolbox `ccddaa5` with Gurobi 13.0.1 and one thread. With `proveAbsGap` 1 the time limit was 900 s per solve; in RAVEN, the limit was set in the steps from `getINITSteps`, because `proveAbsGap` used the limit of the first run of a step in this version. The current version uses the longest limit of the step. The seeds were 1, 7 and 1234, set in a modified copy of RAVEN for MATLAB. The scripts are in [`scripts/parameter_tuning/init/`](https://github.com/CompMetEng/raven-docs/tree/develop/scripts/parameter_tuning/init).
+The five cell lines of Hart et al. 2015 with the mean over the samples as the expression reference, series `1+1` and the essential tasks. RAVEN `afd962d` ran with Gurobi 12.0.3 and its default number of threads, and raven-toolbox `ccddaa5` with Gurobi 13.0.1 and one thread. With `proveAbsGap` 1 the time limit was 900 s per solve; in RAVEN, the limit was set in the steps from `getINITSteps`, because `proveAbsGap` used the limit of the first run of a step in this version. The current version uses the longest limit of the step. The seeds were 1, 7 and 1234, set in a modified copy of RAVEN for MATLAB. The scripts are in [`scripts/parameter_tuning/init/`](https://github.com/CompMetEng/raven-docs/tree/develop/scripts/parameter_tuning/init). The builds with the free solvers used highspy 1.16.1 and GLPK 5.0 with the default time limits and gaps, as did the Gurobi builds with the mean that they are compared with. The Gurobi builds with 1 TPM used `resolve_ties` and `prove_abs_gap` 1.

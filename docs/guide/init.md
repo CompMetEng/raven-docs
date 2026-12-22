@@ -45,7 +45,7 @@ git clone --depth=1 https://github.com/SysBioChalmers/Human-GEM.git
 | `data/metabolicTasks/metabolicTasks_Essential.txt` | 57 tasks that the extracted model must pass |
 | `data/datasets/Hart2015_RNAseq.txt` | TPM for five cell lines: DLD1, GBM, HCT116, HELA, RPE1 |
 
-Both extractions are mixed-integer problems. Without Gurobi, both toolboxes use HiGHS by default. HiGHS and GLPK both built models of Human-GEM. The models differed from those of Gurobi by a median of 114 to 171 reactions, and two Gurobi builds with different seeds by 125 ([ftINIT with the free solvers](../parameter-tuning/studies/init-solver-benchmark.md)).
+Both extractions are mixed-integer problems. Without Gurobi, both toolboxes use HiGHS by default. HiGHS and GLPK both built models of Human-GEM. The models differed from those of Gurobi by a median of 114 to 171 reactions, and two Gurobi builds with different seeds by 125 ([ftINIT with the free solvers](../parameter-tuning/studies/ftinit-determinism.md#free-solvers)).
 
 The scheduled runs of a series have their own time limits. The limits are 120 s and 5000 s, plus a first run of 5 s in the last step of `1+1` and `2+1`, and 10000 s for `full`, which runs once.
 
@@ -402,7 +402,7 @@ The result is compared with the template and with the other samples. [Quality co
 
 - The identifiers do not match. Human-GEM and `Hart2015_RNAseq.txt` both use ENSEMBL identifiers, so the workflow has no mapping step. Expression data with symbols or systematic names needs a mapping. A few genes are scored and checked against the floor before the preparation of 37 to 47 minutes starts.
 - The template is prepared again for every sample. The preparation depends on the template and the tasks. It is done once, saved and reused, which is possible because preparation and extraction are separate.
-- Gurobi is not available. Both extractions are mixed-integer problems, and HiGHS is then the default solver ([ftINIT with the free solvers](../parameter-tuning/studies/init-solver-benchmark.md)).
+- Gurobi is not available. Both extractions are mixed-integer problems, and HiGHS is then the default solver ([ftINIT with the free solvers](../parameter-tuning/studies/ftinit-determinism.md#free-solvers)).
 - The task list is missing. Without a task list there is nothing to repair against, and the extraction can remove capabilities that were never checked.
 :::
 

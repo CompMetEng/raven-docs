@@ -1,6 +1,6 @@
 # Install and upgrade
 
-RAVEN runs in MATLAB (the RAVEN toolbox) and in Python (the package raven-toolbox). Both build models for the same workflows, some algorithms differ between them ([Tuned parameter defaults](../tuned-parameters.md)), and the workflow determines which to use.
+RAVEN runs in MATLAB (the RAVEN toolbox) and in Python (the package raven-toolbox). Both build models for the same workflows, some algorithms differ between them ([Defaults and evidence](../parameter-tuning/index.md)), and the workflow determines which to use.
 
 ## Start here
 

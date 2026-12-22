@@ -21,7 +21,7 @@ Each page of the two APIs starts with a table of its functions. The entry of a f
 | Indexing | 1-based | 0-based |
 | Model object | RAVEN `model` struct | `cobra.Model` with RAVEN extensions |
 
-[Comparison of RAVEN and raven-toolbox](../raven3-vs-raven-toolbox.md) helps to choose between the two. The defaults that differ are on the page [Tuned parameter defaults](../tuned-parameters.md).
+[Comparison of RAVEN and raven-toolbox](../raven3-vs-raven-toolbox.md) helps to choose between the two. The defaults that differ are on the page [Defaults and evidence](../parameter-tuning/index.md).
 
 ```{toctree}
 :hidden:
