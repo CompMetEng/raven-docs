@@ -149,11 +149,11 @@ The help of every MATLAB function and every Python function, generated from the 
 The requirements, installation, upgrade and removal of RAVEN and raven-toolbox, and the choice of a solver.
 :::
 
-:::{grid-item-card} MATLAB and Python
-:link: matlab-vs-python
+:::{grid-item-card} Find a function
+:link: find-a-function
 :link-type: doc
 
-The pairing of each RAVEN function with its raven-toolbox function or its cobrapy equivalent.
+Every function in MATLAB and Python with its counterpart in the other language, and the names of RAVEN 2 that changed.
 :::
 
 :::{grid-item-card} Migration

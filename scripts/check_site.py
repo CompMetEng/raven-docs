@@ -38,7 +38,7 @@ REQUIRED_FILES = [
 
 # Scripts that every site copies unchanged from the plugin.
 SHARED_SCRIPTS = [
-    "project.py", "api_index.py", "gen_api_pages.py", "autolink.py",
+    "project.py", "api_index.py", "function_links.py", "gen_api_pages.py", "autolink.py",
     "check_names.py", "check_style.py", "run_examples.py", "check_site.py", "report_broken_links.py",
 ]
 
@@ -47,7 +47,7 @@ WRONG_NAMES = {
     "scripts/gen_api_pages_sphinx.py": "scripts/gen_api_pages.py",
 }
 
-GENERATED = ["docs/api/matlab", "docs/api/python", "docs/matlab-vs-python.md"]
+GENERATED = ["docs/api/matlab", "docs/api/python", "docs/find-a-function.md"]
 
 DESIGN_HEADINGS = ["Purpose", "Decisions log"]
 

@@ -1,0 +1,183 @@
+# The function names of RAVEN 2 that RAVEN 3 does not have, or has only as a
+# wrapper. gen_api_pages.py lists them on the page "Find a function" and stops
+# when a name or its replacement does not match the RAVEN source.
+#
+#   former  -- the RAVEN 2 names that have the same replacement
+#   now     -- the RAVEN 3 functions that replace them
+#   cobrapy -- the replacement in cobrapy, when RAVEN 3 has none
+#   change  -- removed, renamed, merged or wrapper (renamed, with the RAVEN 2 name kept)
+#   note    -- what a reader has to know besides the names
+#
+# docs/raven3-migration/structure-and-renames.md explains the changes.
+version: RAVEN 2
+current: RAVEN 3
+text: >-
+  The names of RAVEN 2 (2.11.4) that RAVEN 3 removed, renamed or merged. A name that is not
+  listed is the same in RAVEN 3; the arguments can differ, see
+  [Upgrade from RAVEN 2](raven3-migration.md). The details of each row are in
+  [Structure, removals and renames](raven3-migration/structure-and-renames.md).
+names:
+  # Renamed or merged
+  - former: [makeSomething]
+    now: [findLeakMetabolite]
+    change: wrapper
+    note: "Use `findLeakMetabolite(model, 'produce', ...)`."
+  - former: [consumeSomething]
+    now: [findLeakMetabolite]
+    change: wrapper
+    note: "Use `findLeakMetabolite(model, 'consume', ...)`."
+  - former: [canProduce]
+    now: [canExchange]
+    change: wrapper
+    note: "Use `canExchange(model, 'produce', 'mets', mets)`."
+  - former: [canConsume]
+    now: [canExchange]
+    change: wrapper
+    note: "Use `canExchange(model, 'consume', 'mets', mets)`."
+  - former: [checkInstallation]
+    now: [checkRaven]
+    change: wrapper
+  - former: [compareRxnsGenesMetsComps]
+    now: [compareMultipleModels]
+    change: merged
+  - former: [scoreComplexModel]
+    now: [scoreModel]
+    change: merged
+  - former: [ftINITFillGapsMILP]
+    now: [getMinNrFluxes]
+    change: merged
+    note: Use the option `'formulation', 'reversible'`.
+  - former: [ftINITFillGapsForAllTasks]
+    now: [ftINITFillGaps, fitTasks]
+    change: merged
+    note: In `fitTasks`, use the gap-fill mode `'preMerged'`.
+  - former: [getGenesFromKEGG, getMetsFromKEGG, getRxnsFromKEGG]
+    now: [readKEGGTable]
+    change: merged
+    note: The arguments differ, because RAVEN 3 reads prepared KEGG files.
+  - former: [parallelPoolRAVEN]
+    now: [parallelWorkersRAVEN]
+    change: renamed
+    note: The function returns a number of workers and starts no pool.
+
+  # Pathway maps
+  - former:
+      - colorPathway
+      - getPathwayDimensions
+      - mapPathwayRxnNames
+      - markPathwayWithExpression
+      - markPathwayWithFluxes
+      - trimPathway
+      - colorSubsystem
+      - drawMap
+      - drawPathway
+      - getColorCodes
+      - getObjectiveString
+      - plotAdditionalInfo
+      - plotLabels
+      - setColorToMapRxns
+      - setOmicDataToRxns
+      - setTitle
+    change: removed
+    note: RAVEN 3 draws no pathway maps. Escher and the COBRA Toolbox do.
+
+  # MetaCyc
+  - former:
+      - getModelFromMetaCyc
+      - getRxnsFromMetaCyc
+      - getMetsFromMetaCyc
+      - getEnzymesFromMetaCyc
+      - getMetaCycModelForOrganism
+      - addSpontaneousRxns
+      - linkMetaCycKEGGRxns
+      - combineMetaCycKEGGModels
+    change: removed
+    note: RAVEN 3 builds draft models from KEGG and from homology.
+
+  # Code from before RAVEN 2
+  - former: [changeGeneAssoc, constructPathwayFromCelldesigner]
+    change: removed
+  - former:
+      - xml_format
+      - xml_formatany
+      - xml_help
+      - xml_load
+      - xml_parse
+      - xml_parseany
+      - xml_save
+      - xml_strsplit
+      - xml_unblank
+    change: removed
+    note: Part of the bundled `xml_toolbox`.
+
+  # Files
+  - former: [importExcelModel, SBMLFromExcel]
+    now: [curateModelFromTables]
+    change: removed
+    note: RAVEN 3 does not import a model from Excel. `curateModelFromTables` reads tables with reactions, metabolites and genes.
+  - former: [loadWorkbook, loadSheet, addJavaPaths, startup]
+    change: removed
+    note: Helper of the import from Excel.
+  - former: [writeSheet]
+    now: [writeExcel]
+    change: removed
+  - former: [exportModelToSIF, exportToTabDelimited]
+    change: removed
+  - former: [getFullPath, getMD5Hash, getToolboxVersion]
+    change: removed
+    note: Helper function.
+
+  # Analysis and queries
+  - former: [dispEM]
+    now: [ravenList]
+    change: removed
+    note: Use `warning` or `error` of MATLAB. `ravenList` formats a list of items for the message.
+  - former: [followFluxes]
+    now: [compareFluxes, printFluxes]
+    change: removed
+  - former: [followChanged]
+    now: [compareFluxes]
+    change: removed
+  - former: [printModel]
+    now: [printModelStats, printFluxes]
+    change: removed
+  - former: [getMetsInComp]
+    change: removed
+    note: Use `model.metComps == compIndex`.
+  - former: [checkRxn]
+    now: [findLeakMetabolite, canExchange, checkProduction]
+    change: removed
+    note: The three functions cover related checks.
+  - former: [qMOMA]
+    cobrapy: cobra.flux_analysis.moma
+    change: removed
+    note: RAVEN 3 has no quadratic programming. In cobrapy, `linear=False` selects the quadratic form.
+  - former: [solveQP]
+    change: removed
+    note: RAVEN 3 has no quadratic programming.
+
+  # Localisation, omics and reconstruction
+  - former: [mapCompartments]
+    now: [parseScores, getUniProtScores]
+    change: removed
+    note: Use the option `compartmentMap`.
+  - former: [getWoLFScores]
+    change: removed
+    note: RAVEN 3 does not read the output of WoLF PSORT.
+  - former: [getExpressionStructure]
+    now: [parseHPA, parseHPArna]
+    change: removed
+    note: Both functions read files of the Human Protein Atlas. For other data, see the input `arrayData` of `scoreModel`.
+  - former: [getExprForRxnScore]
+    change: removed
+  - former: [constructMultiFasta, getWSLpath]
+    change: removed
+    note: Helper of the KEGG reconstruction.
+  - former: [getBlastFromExcel]
+    now: [makeFakeBlastStructure]
+    change: removed
+    note: "`makeFakeBlastStructure` builds the input of `getModelFromHomology` from a list of ortholog pairs."
+  - former: [emptyOrLogicalScalar, emptyOrTextOrCellOfText, emptyOrTextScalar]
+    now: [parseRAVENargs]
+    change: removed
+    note: Helper function that checks an argument.

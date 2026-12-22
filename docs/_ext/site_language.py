@@ -259,12 +259,14 @@ class NamePairs(SphinxPostTransform):
 
 
 def read_partners(app):
-    """The function pairs of the generated page matlab-vs-python.md: {page: {anchor: (page, anchor)}}."""
+    """The function pairs of the generated page find-a-function.md: {page: {anchor: (page, anchor)}}."""
     partners = {}
-    path = Path(app.srcdir) / "matlab-vs-python.md"
+    path = Path(app.srcdir) / "find-a-function.md"
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
     link = r"\((api/{}/\w+)\.md#([\w-]+)\)"
-    for page, anchor, other, other_anchor in re.findall(link.format("matlab") + ".*?" + link.format("python"), text):
+    # A row of the pairs starts with the MATLAB function; a row of a former name does not.
+    row = r"^\| \[[^\]]*\]" + link.format("matlab") + r" \| \[[^\]]*\]" + link.format("python")
+    for page, anchor, other, other_anchor in re.findall(row, text, re.M):
         here, there = (page, anchor.replace("_", "-")), (other, other_anchor.replace("_", "-"))
         partners.setdefault(here[0], {}).setdefault(here[1], there)
         partners.setdefault(there[0], {}).setdefault(there[1], here)

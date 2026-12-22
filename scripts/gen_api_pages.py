@@ -17,7 +17,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import yaml
 
-from project import COBRAPY_URL  # noqa: E402
+from function_links import SourceLinks, guide_links  # noqa: E402
+from project import COBRAPY_URL, FINDER_PAGE  # noqa: E402
 
 from api_index import (  # noqa: E402
     MATLAB,
@@ -26,6 +27,7 @@ from api_index import (  # noqa: E402
     PY_PACKAGE_TITLES,
     PYPKG,
     cell,
+    collect_matlab_all,
     is_deprecated_alias,
     is_documented_matlab_object,
     matlab_help_block,
@@ -38,6 +40,7 @@ from api_index import (  # noqa: E402
 import ast
 import re
 import textwrap
+from collections import Counter
 
 
 # --------------------------------------------------------------------------- #
@@ -119,6 +122,8 @@ def collect_python_full() -> list[dict]:
                         "body": rest,
                         "signature": sig,
                         "kind": "class" if isinstance(node, ast.ClassDef) else "function",
+                        "path": py,
+                        "line": node.lineno,
                     }
                 )
     return objects
@@ -223,6 +228,14 @@ def render_help(doc: str, lang: str) -> list[str]:
 # --------------------------------------------------------------------------- #
 # Page rendering                                                              #
 # --------------------------------------------------------------------------- #
+def render_links(links: list[tuple[str, str]]) -> list[str]:
+    """The definition list below the summary of an entry: (term, markdown text) pairs."""
+    out = [":::{container} entry-links", ""]
+    for term, text in links:
+        out += [term, f": {text}", ""]
+    return out + [":::", ""]
+
+
 def render_matlab_page(title: str, folder: str, funcs: list[dict]) -> str:
     out = [f"# {title}", "", f"MATLAB functions in `{PROJECT.matlab_rel}/{folder}` of the {PROJECT.matlab_name} toolbox.", "",
            "## Functions", "", "| Function | Summary |", "|---|---|"]
@@ -239,6 +252,7 @@ def render_matlab_page(title: str, folder: str, funcs: list[dict]) -> str:
             out += ["```matlab", f["signature"], "```", ""]
         if f["summary"]:
             out += [myst_inline(f["summary"]), ""]
+        out += render_links(f["links"])
         out += render_help(f["body"], "matlab")
     return "\n".join(out) + "\n"
 
@@ -260,6 +274,7 @@ def render_python_page(title: str, dotted: str, objs: list[dict]) -> str:
             out += [f"`{o['name']}{o['signature']}`", ""]
         if o["summary"]:
             out += [myst_inline(o["summary"]), ""]
+        out += render_links(o["links"])
         out += render_help(o["body"], "python")
     return "\n".join(out) + "\n"
 
@@ -275,6 +290,194 @@ def render_group_index(title: str, intro: str, links: list[tuple[str, str]]) -> 
     return "\n".join(out) + "\n"
 
 
+# --------------------------------------------------------------------------- #
+# Pairs of functions, and the names of an earlier version                     #
+# --------------------------------------------------------------------------- #
+SCRIPTS = Path(__file__).resolve().parent
+COBRAPY_BADGE = f"{{bdg-link-secondary}}`cobrapy <{COBRAPY_URL}>`"
+CHANGES = {
+    "removed": "Removed",
+    "renamed": "Renamed",
+    "merged": "Merged",
+    "wrapper": "Renamed, and the former name still works",
+}
+
+
+def stop(file: str, problems: list[str]) -> None:
+    if problems:
+        listed = "\n  - ".join(problems)
+        raise SystemExit(f"gen_api_pages: scripts/{file} is out of date:\n  - {listed}")
+
+
+def read_pairs(matlab_all: dict[str, str], python_objs: list[dict]) -> dict:
+    """The curated pairs, with ``pairs``: {MATLAB name: Python object}, checked against the sources."""
+    curated = yaml.safe_load((SCRIPTS / "curated_pairs.yml").read_text(encoding="utf-8"))
+    by_name = {obj["name"]: obj for obj in python_objs}
+    by_norm: dict[str, dict] = {}
+    for obj in python_objs:
+        by_norm.setdefault(norm(obj["name"]), obj)
+
+    M, P = PROJECT.matlab_name, PROJECT.python_name
+    problems: list[str] = []
+    for m_name, p_name in curated["aliases"].items():
+        if m_name not in matlab_all:
+            problems.append(f"aliases: {M} function '{m_name}' is not on the tracked branch")
+        if p_name not in by_name:
+            problems.append(f"aliases: {P} function '{p_name}' (for {m_name}) does not exist")
+    for section in ("cobrapy", "not_ported"):
+        for m_name in curated[section]:
+            if m_name not in matlab_all:
+                problems.append(f"{section}: {M} function '{m_name}' is not on the tracked branch")
+    # A note states how the result of a paired function differs from its counterpart.
+    curated["notes"] = curated.get("notes") or {}
+    paired = {n for n in matlab_all if norm(n) in by_norm} | set(curated["aliases"]) | set(curated["cobrapy"])
+    problems += [f"notes: '{n}' has no row in the table of paired functions" for n in curated["notes"] if n not in paired]
+    stop("curated_pairs.yml", problems)
+
+    curated["pairs"] = {n: by_norm[norm(n)] for n in matlab_all if norm(n) in by_norm}
+    for m_name, p_name in curated["aliases"].items():
+        curated["pairs"].setdefault(m_name, by_name[p_name])
+    return curated
+
+
+def read_former_names(documented: dict[str, str]) -> dict | None:
+    """The names of an earlier version of the MATLAB toolbox from ``former_names.yml``, a file that a site can leave out."""
+    path = SCRIPTS / "former_names.yml"
+    if not path.is_file():
+        return None
+    former = yaml.safe_load(path.read_text(encoding="utf-8"))
+    present = set(collect_matlab_all()) | {m.stem for m in PROJECT.matlab_root.glob("*.m")}
+    problems, seen = [], set()
+    for entry in former["names"]:
+        for name in entry["former"]:
+            if name in seen:
+                problems.append(f"'{name}' is listed twice")
+            seen.add(name)
+            if name in documented:
+                problems.append(f"'{name}' is a function of the tracked branch")
+            if (name in present) != (entry["change"] == "wrapper"):
+                state = "exists" if name in present else "does not exist"
+                problems.append(f"'{name}' has the change '{entry['change']}' and {state} on the tracked branch")
+        problems += [f"'{name}' (now of {entry['former'][0]}) does not exist" for name in entry.get("now", []) if name not in present]
+        if entry["change"] not in CHANGES:
+            problems.append(f"'{entry['change']}' is not one of {', '.join(CHANGES)}")
+    stop("former_names.yml", problems)
+    return former
+
+
+def matlab_link(name: str, folder: str, up: str = "") -> str:
+    return f"[`{name}`]({up}api/matlab/{folder}.md#{slug(name)})"
+
+
+def python_link(obj: dict, up: str = "") -> str:
+    return f"[`{obj['name']}`]({up}api/python/{obj['package']}.md#{slug(obj['name'])})"
+
+
+def counterpart(name: str, curated: dict, up: str = "") -> str:
+    """The Python counterparts of a MATLAB function as markdown, or an empty text."""
+    found = [python_link(curated["pairs"][name], up)] if name in curated["pairs"] else []
+    if name in curated["cobrapy"]:
+        found.append(f"`{curated['cobrapy'][name]}` {COBRAPY_BADGE}")
+    return ", ".join(found)
+
+
+def add_entry_links(docs_root: Path, matlab: dict[str, list[dict]], python_objs: list[dict], curated: dict) -> None:
+    """Set ``links`` of every function: its counterpart, the guide pages that use it and its source file."""
+    up = "../../"
+    folders = {f["name"]: folder for folder, funcs in matlab.items() for f in funcs}
+    guides = guide_links(docs_root, set(folders), {obj["name"] for obj in python_objs})
+    notes = curated["notes"]
+    matlab_source, python_source = SourceLinks(PROJECT.matlab_root), SourceLinks(PROJECT.python_root)
+
+    def guide(language: str, name: str) -> list[tuple[str, str]]:
+        pages = guides[language].get(name)
+        return [("Guide", ", ".join(f"[{title}]({up}{page})" for title, page in pages))] if pages else []
+
+    defined = Counter(obj["name"] for obj in python_objs)
+    partners: dict[int, list[str]] = {}
+    for m_name, obj in curated["pairs"].items():
+        partners.setdefault(id(obj), []).append(m_name)
+
+    for folder, funcs in matlab.items():
+        for f in funcs:
+            name = f["name"]
+            other = counterpart(name, curated, up)
+            if other and name in notes:
+                other += f". **Difference:** {cell(notes[name])}"
+            elif name in curated["not_ported"]:
+                other = f"None. {cell(curated['not_ported'][name])}"
+            f["links"] = [("Python", other)] if other else []
+            f["links"] += [*guide("matlab", name), ("Source", matlab_source.link(f["path"]))]
+    for obj in python_objs:
+        names = sorted(partners.get(id(obj), []), key=str.lower)
+        text = ", ".join(matlab_link(n, folders[n], up) for n in names)
+        for n in names:
+            if n in notes:
+                text += f". **Difference:** {cell(notes[n])}"
+        # A name that two modules define cannot be told apart on the guide pages.
+        obj["links"] = [("MATLAB", text)] if text else []
+        if defined[obj["name"]] == 1:
+            obj["links"] += guide("python", obj["name"])
+        obj["links"].append(("Source", python_source.link(obj["path"], obj["line"])))
+
+
+def render_finder(matlab: dict[str, list[dict]], python_objs: list[dict], curated: dict) -> str:
+    """The page with every function name of both toolboxes, of cobrapy where it covers a function, and of an earlier version."""
+    M, P = PROJECT.matlab_name, PROJECT.python_name
+    folders = {f["name"]: folder for folder, funcs in matlab.items() for f in funcs}
+    summaries = {f["name"]: f["summary"] for funcs in matlab.values() for f in funcs}
+    names = sorted(folders, key=str.lower)
+    former = read_former_names(folders)
+
+    paired = [n for n in names if counterpart(n, curated)]
+    alone = [n for n in names if n not in paired]
+    n_cobrapy = sum(n not in curated["pairs"] for n in paired)
+    counterparts = {id(obj) for obj in curated["pairs"].values()}
+    python_alone = sorted((o for o in python_objs if id(o) not in counterparts), key=lambda o: (o["name"].lower(), o["package"]))
+
+    covered = f" or in cobrapy, marked {COBRAPY_BADGE}" if PROJECT.cobrapy else ""
+    counted = f" The counterpart of {n_cobrapy} of them is a function or class of cobrapy." if PROJECT.cobrapy else ""
+    earlier = f", and the names of {former['version']} that changed" if former else ""
+    lines = [
+        "# Find a function", "",
+        f"The functions of {M} (MATLAB) and {P} (Python), with the counterpart in the other language{covered}{earlier}. "
+        "The tables are generated from the source of both toolboxes.",
+        "", "## In MATLAB and Python", "",
+        f"{len(paired)} functions of {M} have a counterpart in Python.{counted}",
+        "", "| MATLAB | Python | Summary |", "|---|---|---|",
+    ]
+    for name in paired:
+        text = summaries[name] or (curated["pairs"][name]["summary"] if name in curated["pairs"] else "")
+        note = f" **Difference:** {cell(curated['notes'][name])}" if name in curated["notes"] else ""
+        lines.append(f"| {matlab_link(name, folders[name])} | {counterpart(name, curated)} | {cell(myst_inline(text))}{note} |")
+
+    if alone:
+        lines += ["", "## In MATLAB only", "", "| MATLAB | Summary | In Python |", "|---|---|---|"]
+        for name in alone:
+            reason = curated["not_ported"].get(name, "No counterpart is recorded.")
+            lines.append(f"| {matlab_link(name, folders[name])} | {cell(myst_inline(summaries[name]))} | {cell(reason)} |")
+
+    if python_alone:
+        lines += ["", "## In Python only", "", f"No counterpart in MATLAB is recorded for these functions and classes of {P}.",
+                  "", "| Python | Summary |", "|---|---|"]
+        lines += [f"| {python_link(obj)} | {cell(myst_inline(obj['summary']))} |" for obj in python_alone]
+
+    if former:
+        lines += ["", f"## Names of {former['version']}", "", cell(former["text"]), "",
+                  f"| {former['version']} | {former['current']} | Python | Change |", "|---|---|---|---|"]
+        rows = [(name, entry) for entry in former["names"] for name in entry["former"]]
+        for name, entry in sorted(rows, key=lambda row: row[0].lower()):
+            now = entry.get("now", [])
+            here = ", ".join(matlab_link(n, folders[n]) if n in folders else f"`{n}`" for n in now)
+            there = [counterpart(n, curated) for n in now]
+            if entry.get("cobrapy"):
+                there.append(f"`{entry['cobrapy']}` {COBRAPY_BADGE}")
+            note = f" {cell(entry['note'])}" if entry.get("note") else ""
+            change = CHANGES[entry["change"]]
+            lines.append(f"| `{name}` | {here} | {', '.join(dict.fromkeys(t for t in there if t))} | {change}.{note} |")
+    return "\n".join(lines) + "\n"
+
+
 def generate(docs_root: Path) -> None:
     api_dir = docs_root / "api"
     (api_dir / "matlab").mkdir(parents=True, exist_ok=True)
@@ -282,9 +485,8 @@ def generate(docs_root: Path) -> None:
 
     matlab = collect_matlab_full()
     python_objs = collect_python_full()
-    py_by_norm: dict[str, dict] = {}
-    for obj in python_objs:
-        py_by_norm.setdefault(norm(obj["name"]), obj)
+    curated = read_pairs({f["name"]: folder for folder, funcs in matlab.items() for f in funcs}, python_objs)
+    add_entry_links(docs_root, matlab, python_objs, curated)
 
     matlab_links: list[tuple[str, str]] = []
     for folder, title in MATLAB_CATEGORIES:
@@ -321,103 +523,7 @@ def generate(docs_root: Path) -> None:
         encoding="utf-8",
     )
 
-    # --- matlab-vs-python.md
-    matlab_all = {f["name"]: folder for folder, _t in MATLAB_CATEGORIES for f in matlab.get(folder, [])}
-    py_by_name = {obj["name"]: obj for obj in python_objs}
-    curated = yaml.safe_load((Path(__file__).resolve().parent / "curated_pairs.yml").read_text(encoding="utf-8"))
-
-    M, P = PROJECT.matlab_name, PROJECT.python_name
-    unresolved: list[str] = []
-    for m_name, p_name in curated["aliases"].items():
-        if m_name not in matlab_all:
-            unresolved.append(f"aliases: {M} function '{m_name}' is not on the tracked branch")
-        if p_name not in py_by_name:
-            unresolved.append(f"aliases: {P} function '{p_name}' (for {m_name}) does not exist")
-    for section in ("cobrapy", "not_ported"):
-        for m_name in curated[section]:
-            if m_name not in matlab_all:
-                unresolved.append(f"{section}: {M} function '{m_name}' is not on the tracked branch")
-    # A note states how the result of a paired function differs from its counterpart.
-    notes = curated.get("notes") or {}
-    paired = {n for n in matlab_all if norm(n) in py_by_norm} | set(curated["aliases"]) | set(curated["cobrapy"])
-    unresolved += [f"notes: '{n}' has no row in the table of paired functions" for n in notes if n not in paired]
-    if unresolved:
-        listed = "\n  - ".join(unresolved)
-        raise SystemExit(f"gen_api_pages: scripts/curated_pairs.yml is out of date:\n  - {listed}")
-
-    cobrapy_docs_url = COBRAPY_URL
-
-    # Each row: (matlab name, matlab folder, python-column markdown, summary text).
-    rows: list[tuple[str, str, str, str]] = []
-    seen_matlab: set[str] = set()
-    n_auto = 0
-    for folder, _title in MATLAB_CATEGORIES:
-        for f in matlab.get(folder, []):
-            match = py_by_norm.get(norm(f["name"]))
-            if match:
-                p_cell = f"[`{match['name']}`](api/python/{match['package']}.md#{slug(match['name'])})"
-                rows.append((f["name"], folder, p_cell, f["summary"] or match["summary"]))
-                seen_matlab.add(f["name"])
-                n_auto += 1
-    n_curated = 0
-    for m_name, p_name in curated["aliases"].items():
-        if m_name in seen_matlab:
-            continue
-        folder = matlab_all[m_name]
-        obj = py_by_name[p_name]
-        m_summary = next((f["summary"] for f in matlab.get(folder, []) if f["name"] == m_name), "")
-        p_cell = f"[`{p_name}`](api/python/{obj['package']}.md#{slug(p_name)})"
-        rows.append((m_name, folder, p_cell, m_summary or obj["summary"]))
-        seen_matlab.add(m_name)
-        n_curated += 1
-    n_cobrapy = 0
-    for m_name, target in curated["cobrapy"].items():
-        folder = matlab_all[m_name]
-        m_summary = next((f["summary"] for f in matlab.get(folder, []) if f["name"] == m_name), "")
-        p_cell = f"`{target}` {{bdg-link-secondary}}`cobrapy <{cobrapy_docs_url}>`"
-        rows.append((m_name, folder, p_cell, m_summary))
-        seen_matlab.add(m_name)
-        n_cobrapy += 1
-
-    badge_note = (
-        f"and marked with a {{bdg-link-secondary}}`cobrapy <{cobrapy_docs_url}>` badge where cobrapy "
-        f"covers the function instead of {P}. "
-        if PROJECT.cobrapy else ""
-    )
-    cobrapy_count = f", {n_cobrapy} covered by cobrapy instead of {P}" if PROJECT.cobrapy else ""
-    lines = [
-        "# MATLAB vs Python", "",
-        f"{M} ships as a MATLAB toolbox and as the Python package **{P}**. "
-        "This page is generated from the source of both toolboxes at build time. "
-        "Pairs are found automatically where the names match, completed from a "
-        f"curated list where they do not, {badge_note}"
-        "Every name is verified to exist.",
-        "", "## Paired functions", "",
-        f"**{len(rows)}** {M} functions listed: {n_auto} matched automatically, "
-        f"{n_curated} from a curated list{cobrapy_count}.",
-        "", f"| {M} (MATLAB) | {P} (Python) | Summary |", "|---|---|---|",
-    ]
-    for m_name, m_folder, p_cell, text in sorted(rows, key=lambda r: r[0].lower()):
-        m_link = f"[`{m_name}`](api/matlab/{m_folder}.md#{slug(m_name)})"
-        note = f" **Difference:** {cell(notes[m_name])}" if m_name in notes else ""
-        lines.append(f"| {m_link} | {p_cell} | {cell(text)}{note} |")
-
-    lines += ["", "## Deliberately not ported", "", f"| {M} (MATLAB) | Why not |", "|---|---|"]
-    for m_name, reason in sorted(curated["not_ported"].items(), key=lambda kv: kv[0].lower()):
-        folder = matlab_all[m_name]
-        m_link = f"[`{m_name}`](api/matlab/{folder}.md#{slug(m_name)})"
-        lines.append(f"| {m_link} | {cell(reason)} |")
-
-    accounted = {r[0] for r in rows} | set(curated["not_ported"])
-    unmapped = sorted((n for n in matlab_all if n not in accounted), key=str.lower)
-    if unmapped:
-        lines += ["", "## Not yet mapped", "",
-                  f"**{len(unmapped)}** {M} functions are not yet recorded here.", ""]
-        for chunk_start in range(0, len(unmapped), 6):
-            row = unmapped[chunk_start:chunk_start + 6]
-            lines.append(", ".join(f"`{n}`" for n in row) + ("," if chunk_start + 6 < len(unmapped) else ""))
-
-    (docs_root / "matlab-vs-python.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (docs_root / f"{FINDER_PAGE}.md").write_text(render_finder(matlab, python_objs, curated), encoding="utf-8")
 
 
 if __name__ == "__main__":

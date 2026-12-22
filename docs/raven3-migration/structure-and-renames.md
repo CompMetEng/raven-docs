@@ -1,6 +1,6 @@
 # Structure, removals and renames
 
-RAVEN 3 sorts its functions into folders by function area. It removes 65 functions of RAVEN 2, merges or renames 8, and keeps 5 RAVEN 2 names as wrappers.
+RAVEN 3 sorts its functions into folders by function area. It removes 65 functions of RAVEN 2, merges or renames 8, and keeps 5 RAVEN 2 names as wrappers. The page [Find a function](../find-a-function.md#names-of-raven-2) lists these 78 names in alphabetical order, with the replacement in RAVEN 3 where there is one.
 
 ## Repository reorganisation
 

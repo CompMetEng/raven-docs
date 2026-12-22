@@ -212,7 +212,7 @@ IGNORE_END = re.compile(r"^\s*<!--\s*check_style:ignore-end\s*-->\s*$")
 ABBREVIATION = re.compile(r"\b(?:e\.g|i\.e|et al|vs|cf|Figs?|Eq|approx|ca|Dr|Mr|Ms|No|Ref)\.")
 SENTENCE_BREAK = re.compile(r"(?<=[.!?])[\"')\]]*\s+(?=[\"'(\[]?(?:`|[A-Z0-9]))")
 
-SKIP_FILES = {"docs/matlab-vs-python.md"}
+SKIP_FILES = {"docs/find-a-function.md"}
 SKIP_PREFIXES = ("docs/api/", "docs/_build/", "docs/_")
 
 

@@ -260,6 +260,19 @@ html[data-theme] .highlight pre span[class^="c"] { color: var(--pst-color-text-m
 #reference dl.myst > dt code { font-weight: 700; }
 #reference dl.myst > dd { grid-column: 2; margin: 0; }
 #reference dl.myst > dd > :last-child { margin-bottom: 0; }
+/* The counterpart in the other language, the guide pages and the source file. */
+#reference .entry-links dl.myst { grid-template-columns: 4.5rem minmax(0, 1fr); gap: .1rem 1rem; font-size: 1rem; }
+#reference .entry-links dl.myst > dt { color: var(--pst-color-text-muted); }
+
+/* ===== The page Find a function ======================================== */
+.function-filter { position: sticky; top: var(--pst-header-height); z-index: 2; max-width: none !important; padding: .6rem 0 .5rem; background: var(--pst-color-background); font-family: var(--pst-font-family-base); }
+.function-filter label { display: block; font-weight: 600; }
+.function-filter input { width: 100%; max-width: 40rem; margin: .3rem 0; padding: .45rem .7rem; border: 1px solid var(--pst-color-text-base); border-radius: 3px; background: var(--pst-color-background); color: var(--pst-color-text-base); font: 400 1.0625rem/1.4 var(--pst-font-family-monospace); }
+.function-filter input:focus-visible { outline: 3px solid var(--pst-color-primary); outline-offset: 1px; }
+.function-filter p { margin: 0; color: var(--pst-color-text-muted); font-size: .9375rem; }
+.function-filter ~ section { scroll-margin-top: 7rem; } /* the field covers this height */
+.filtered section section > h2 { margin-top: 1.4rem; }
+.filtered section section > p { display: none; }
 
 /* ===== Home page: headings in the left column, content beside them ====== */
 /* The header has the logo, so the page starts with the tagline. */
