@@ -2,7 +2,7 @@
 
 A draft can start from template models, from KEGG, or from both. The sources were compared on ten organisms with a curated BiGG model, with the default settings of raven-toolbox. The measure is the fraction of the metabolic genes of the curated model that the draft holds.
 
-KEGG and one close template together found 84 % of the genes, and KEGG with three templates 85 %. These two rows are the union of the genes of the drafts, not a combined model. Several templates found more genes than one, and they need the option `preferredOrder` (Python `preferred_order`).
+KEGG and one close template together found 84 % of the genes, and KEGG with three templates 85 %. These two rows are the union of the genes of the drafts, not a combined model. Several templates found more genes than one. They are used in the order in which they are given, so the closest organism comes first.
 
 ```{image} ../../_static/parameter-tuning/draft-sources-light.svg
 :class: only-light
@@ -27,7 +27,7 @@ Right genes are the fraction of the genes of the draft that are in the curated m
 
 ## Several templates
 
-Without `preferredOrder` (Python `preferred_order`), each template contributes its own copy of a reaction, and the copies get different identifiers. With three templates, 0.28 of the reactions of the draft were in the curated model under their identifier, against 0.57 with `preferredOrder` (Python `preferred_order`). [Homology-based reconstruction](../../guide/homology.md) describes the option.
+By default, a gene gives reactions from one template, the first one that has a homologue. `preferredOrder` (Python `preferred_order`) sets another order than that of the templates in the call. With the value `'all'`, each template contributes its own copy of a reaction, and the copies get different identifiers. With three templates, 0.28 of the reactions of the draft were then in the curated model under their identifier, against 0.57 with an order. The closest template came first in this test.
 
 ## Distance of the template
 

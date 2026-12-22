@@ -155,7 +155,7 @@ The transfer works reaction by reaction. Each template gene is replaced by its a
 
 A search of the draft for `OLD_` finds the complexes to check.
 
-With several templates ordered by `preferredOrder` (Python `preferred_order`), a template gene that maps to a new gene which an earlier template already maps has its mappings removed and counts as a missing subunit, so the policy applies to it: the rule `(a and b) or x` with `a` taken gives `(OLD_<model>_a and nb) or nx` under `flag`, `nb or nx` under `keep` and `nx` under `drop`. The metabolites that a transferred reaction needs are transferred with it.
+Several templates are used in the order of the call, or in that of `preferredOrder` (Python `preferred_order`). A template gene that maps to a new gene which an earlier template already maps has its mappings removed and counts as a missing subunit, so the policy applies to it. The value `'all'` combines all templates without an order. An example of the policy: the rule `(a and b) or x` with `a` taken gives `(OLD_<model>_a and nb) or nx` under `flag`, `nb or nx` under `keep` and `nx` under `drop`. The metabolites that a transferred reaction needs are transferred with it.
 
 In MATLAB, the line `Standardizing grRules` shows that the rules of the template are rewritten in a canonical form before the substitution, so one rule written in two ways is handled identically.
 
@@ -271,7 +271,7 @@ A homology draft is a set of claims about the reactions of the organism. Three s
 
 - The identifiers do not match. The FASTA headers must contain the gene identifiers of the template model, and the template id must equal the id given to the search. `getModelFromHomology` (Python `get_model_from_homology`) stops with an error when the template id differs, and when fewer than 5 % of the genes of a template are in its hits.
 - UniProt headers are not accepted as gene ids. Gene ids that contain whitespace, parentheses, `|` or `&` cannot be written into a gene rule, and `getModelFromHomology` (Python `get_model_from_homology`) stops with an error. Reduce a header such as `sp|P33284|HXK_KLULA` to the accession before the search.
-- One template has the bias of one organism. Every reaction of the draft comes from the template, so the draft cannot have anything that the template lacks. Several templates, ordered with `preferredOrder` (Python `preferred_order`), spread the risk.
+- One template has the bias of one organism. Every reaction of the draft comes from the template, so the draft cannot have anything that the template lacks. Several templates, with the closest organism first, spread the risk.
 - Absence is read as evidence. A missing reaction means that no acceptable hit was found, and it does not show that the organism lacks the capability. Sequencing gaps, divergent sequences and short proteins look the same.
 - Complete proteomes take longer. The example finishes in seconds because the template proteome has 61 sequences. Two complete yeast proteomes took 140 to 152 s with BLASTP and 11 to 12 s with DIAMOND on 4 threads.
 :::

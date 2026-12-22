@@ -44,6 +44,7 @@ The same call on the same model gives a different output. Positions count all ar
 | `parseScores(file)` | The default predictor is `'deeploc'`. RAVEN 2 used `'wolf'`. |
 | `randomSampling(model, n)` | The default `method` is `'crhmc'`, and `'achr'` runs with a warning if the compiled solver cannot be provided. RAVEN 2 ran the random-objective method, which `'randomObjective'` selects. The output `goodRxns` is empty for `'crhmc'`, `'achr'` and `'chrr'`. The function has the parameters `nObjectives`, `seed`, `method`, `thinning` and `nBurnin` and a third output, `info` |
 | `getModelFromHomology`, `strictness=3` | The best hit is the hit with the highest bitscore. RAVEN 2 selected the hit with the lowest E-value. No parameter selects the criterion (see [Reconstruction: KEGG and homology pipelines](#kegg-reconstruction)) |
+| `getModelFromHomology` with several templates | Without `preferredOrder`, the templates are used in the order of `models`, and a gene gives reactions from one template. RAVEN 2 included the reactions of all templates, which `'preferredOrder','all'` does |
 | `getModelFromHomology`, `minLen` | The default is `100`. In RAVEN 2 it was `200` |
 | `getKEGGModelForOrganism`, `cutOff` | The default is `10^-30`. In RAVEN 2 it was `10^-50` |
 | `getKEGGModelForOrganism`, `minScoreRatioG` | The default is `1`, so a gene keeps its best KO. In RAVEN 2 it was `0.8` |
