@@ -14,8 +14,6 @@ Three areas differ between RAVEN 2 and RAVEN 3: the model file formats, the draf
 | `importModel` accepted input | Any SBML level and version. The notes-based gene association `GENE_ASSOCIATION` of Level 2 files is read, and `SHORT NAME` is read for gene names. FBC fields are optional | SBML Level 3 Version 1 with FBC package version 2. Any other file raises the error `RAVEN:badInput` |
 | MIRIAM prefixes read on import | `urn:miriam:`, `http://identifiers.org/` and `https://identifiers.org/` | `http://identifiers.org/` and `https://identifiers.org/` |
 
-`importModel` of RAVEN 3 reads MIRIAM annotations (reaction EC codes, model and species annotations) with the prefixes `http://identifiers.org/` and `https://identifiers.org/`, and ignores `urn:miriam:` annotations.
-
 :::{admonition} Cross-references in older SBML files
 :class: warning
 An SBML file with `urn:miriam:` annotations is imported without an error, and its cross-references (for example `metMiriams`) are absent from the imported model. The `exportModel` function of RAVEN 2 writes `https://identifiers.org/` prefixes, so files written by RAVEN 2 are not affected. Files from other tools that use `urn:miriam:` can be converted to the `identifiers.org` form before the import.
@@ -32,8 +30,6 @@ A file in an older SBML level or version has to be converted before `importModel
 | Import of a full model from `.xlsx` | `importExcelModel.m` builds a complete model from the sheets `RXNS`, `METS`, `COMPS`, `GENES` and `MODEL` | Removed |
 | Tabular curation of an existing model | No equivalent | `curation/curateModelFromTables.m` curates or extends a loaded model from `.tsv` files: metabolites by name and compartment, reactions by stoichiometry, genes by name |
 | `exportToExcelFormat` with a path that has no file name or extension | Falls back to tab-delimited text | Raises an error. The output is `.xlsx` |
-
-A pipeline that depends on the RAVEN 2 Excel curation template has two options. The template can be converted to the `.tsv` format that `curateModelFromTables` expects. Alternatively the model is built with `importModel` or `readYAMLmodel`, and `curateModelFromTables` makes the later edits.
 
 (yaml-io)=
 ### YAML I/O
@@ -84,13 +80,9 @@ The function `conversion/ravenCobraWrapper.m` keeps its signature, `newModel = r
 | Default of `minScoreRatioG` | `0.8` | `0.9` |
 | Calling convention | Positional | Positional or name-value (`parseRAVENargs`). A call with more positional arguments than the function defines raises `parseRAVENargs:tooManyArgs` |
 
-The first call of `getModelFromKEGG` downloads the data, builds the global KEGG model and saves it as `src/reconstruction/kegg/keggModel.mat`. The source header states that the first build needs a few hundred MB of disk, and the size of the cached file was not checked. The external binaries and the KEGG data come from pinned `toolbox-assets` tags and are not bundled (see [Toolbox dependencies and installation](#toolbox-deps)).
+The first call of `getModelFromKEGG` downloads the data, builds the global KEGG model and saves it as `src/reconstruction/kegg/keggModel.mat`. The external binaries and the KEGG data come from pinned `toolbox-assets` tags and are not bundled (see [Toolbox dependencies and installation](#toolbox-deps)).
 
-The three functions take their optional arguments through `varargin`, in the RAVEN 2 order without the removed arguments. A position counts all arguments of the call, required ones included. Positional calls written for RAVEN 2 (checked against 2.11.3) change as follows.
-
-- `getModelFromKEGG(keggPath, keepSpontaneous, ...)` becomes `getModelFromKEGG(keepSpontaneous, ...)`. An unchanged RAVEN 2 call shifts every later argument: the argument at position 2 is read as the parameter that RAVEN 2 has at position 3, and so on.
-- `getKEGGModelForOrganism` has no `nSequences` and no `seqIdentity`, so `globalModel` moves from the 15th to the 13th argument.
-- `getPhylDist(keggPath, onlyInKingdom)` becomes `getPhylDist(onlyInKingdom)`.
+Positional calls written for RAVEN 2 change meaning for `getModelFromKEGG`, `getKEGGModelForOrganism` and `getPhylDist` (see [Backward-incompatible changes](backward-incompatible.md#backward-incompatible-changes)).
 
 ### Homology-based reconstruction (`getModelFromHomology`)
 
@@ -108,8 +100,6 @@ The functions `reconstruction/homology/runSuppOrth.m` and `reconstruction/homolo
 ### Genome data
 
 The functions `curation/downloadGenomeData.m`, `curation/getGeneData.m` and `curation/processProteinFastaFile.m` turn an NCBI genome accession (`GCF_` or `GCA_`) into a proteome that is ready for modelling and a gene ID mapping table. RAVEN 2 has no counterpart.
-
-The content of the KEGG artefacts, a gene-free reference model plus KO, reaction and organism tables, was not checked against the `toolbox-assets` release.
 
 ---
 

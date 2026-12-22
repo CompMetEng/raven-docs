@@ -2,21 +2,7 @@
 
 ## Software
 
-The protocol runs in MATLAB, together with software to reconstruct and analyse GEMs. The published protocol states MATLAB R2013b or later, and [RAVEN (MATLAB)](../installation/raven.md) describes the requirements of RAVEN 3. No extra MathWorks toolboxes are required. Most of the software is open source or available under an academic licence.
-
-| Software | Dependency | Source |
-|---|---|---|
-| MATLAB | Licence | <https://mathworks.com/products/matlab.html> |
-| RAVEN | libSBML, solver | <https://github.com/CompMetEng/RAVEN> |
-| COBRA | MATLAB | <https://github.com/opencobra/cobratoolbox> |
-| Gurobi | Licence | <https://www.gurobi.com/products/gurobi-optimizer/> |
-| libSBML | MATLAB | <http://sbml.org/Software/libSBML> |
-
-- RAVEN drives the reconstruction.
-- libSBML imports and exports the community-standard SBML (`.xml`) format.
-- Simulation needs a linear-programming solver. The protocol uses Gurobi (free academic licence). RAVEN 3 also runs on the open-source HiGHS solver, which `checkRaven` downloads ([Choosing a solver](../installation/index.md#choosing-a-solver)).
-
-[Installation](../installation/raven.md) describes the complete setup.
+The protocol needs RAVEN and a mixed-integer linear programming (MILP) solver ([RAVEN (MATLAB)](../installation/raven.md)). The published protocol used Gurobi. Run `checkRaven` before the first step. COBRA and libSBML do not have to be installed separately.
 
 ## Files
 
@@ -45,13 +31,3 @@ The [hanpo-GEM](https://github.com/SysBioChalmers/hanpo-GEM) repository provides
 ## Literature data
 
 Known metabolic behaviour of the target organism improves the quality of the model: the macromolecule fractions of the biomass, essential and non-essential genes, usable nutrient sources and the growth rate. A short literature search gives the total protein, lipid and carbohydrate content for *H. polymorpha*, which sets the stoichiometric coefficients of the biomass ([Biomass composition](biomass.md)). Values from related organisms can replace missing organism-specific data.
-
-## Installing RAVEN
-
-After obtaining the software and files, install RAVEN ([Installing RAVEN](../installation/raven.md)). `pathtool` adds the RAVEN folder to the MATLAB path, and `checkRaven` downloads libSBML. Gurobi is added to the path by its own MATLAB integration ([RAVEN (MATLAB)](../installation/raven.md#solver)). Verify the installation with:
-
-```matlab
-checkRaven
-```
-
-[Installing RAVEN](../installation/raven.md#verify) shows the output of a successful run.

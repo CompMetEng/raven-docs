@@ -22,6 +22,8 @@ lipid backbone + lipid chain                            → lipid
 
 ## Applying the template reactions
 
+RAVEN 3 has the functions `slimer` and `setLipidComposition` (Python `set_lipid_composition`) for this conversion ([Pooled and SLIME lipid models](../guide/lipids.md)). The protocol uses the older functions of the hanpo-GEM repository.
+
 The `data/reconstruction/` folder of the repository provides template reactions. The protocol reads the templates and applies them with `addLipidReactions` and `addSLIMEreactions`. In outline, the calls add the lipid and transport reactions and the SLIME split reactions:
 
 ```matlab

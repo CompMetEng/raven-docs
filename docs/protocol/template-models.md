@@ -25,9 +25,7 @@ A spreadsheet is often easier for browsing a model. `exportToExcelFormat` writes
 exportToExcelFormat(modelSce, 'modelSce.xlsx');
 ```
 
-Reconstruction often writes files that are not meant to be tracked in git. The hanpo-GEM repository keeps them in a `scrap/` folder that is excluded from version control.
-
-Make changes in MATLAB, and export the model to SBML when needed:
+Make changes in MATLAB, and export the model to SBML with `exportModel` when needed:
 
 ```matlab
 exportModel(modelSce, 'modelSce.xml');
