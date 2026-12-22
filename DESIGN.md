@@ -87,10 +87,10 @@ It has no cards, no example, no papers, no licence text and no DOI. The banner n
 ### 4.2 Install and upgrade
 
 The first entry of the menu, with an overview page, a **separate page per
-version**, the downloaded files, the upgrade from RAVEN 2 (with three detail pages) and the comparison of RAVEN and raven-toolbox. The names of RAVEN 2 that changed are on *Find a function*, not on the upgrade pages. The two version pages share the sub-headings Requirements, Install, Verify, Upgrade, Remove and Solver. The pages describe the development version, and the overview page has a table of the points in which the documented release differs. The pages for maintainers (assets and binaries, KEGG assets) are not in the Installation toctree; `maintenance.md` lists them.
+version**, the downloaded files, the upgrade from RAVEN 2 (with three detail pages) and the comparison of RAVEN and raven-toolbox. The names of RAVEN 2 that changed are on *Find a function*, not on the upgrade pages. The two version pages share the sub-headings Requirements, Install, Verify, Upgrade, Remove and Solver. The pages describe the latest release. The pages for maintainers (assets and binaries, KEGG assets) are not in the Installation toctree; `maintenance.md` lists them.
 
-- **RAVEN (MATLAB).** Requirements, then the **three install methods**: the
-  MATLAB Add-Ons manager, a release download, and `git clone`, plus
+- **RAVEN (MATLAB).** Requirements, then the **four install methods**: the
+  MATLAB Add-Ons manager, the source archive, `git clone` and the full package, plus
   verifying (`checkRaven`), **upgrading** (per method) and **removing**
   (`removeRavenFromPath`).
 - **Python (raven-toolbox).** Requirements, `pip install raven-toolbox`,
