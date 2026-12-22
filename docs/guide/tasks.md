@@ -23,12 +23,12 @@ A task list is a tab-separated table with one row per task. The columns hold the
 	LEAK	Biomass from nothing	1				biomass[c]	0.01	1000	…
 ```
 
-Two requirements of the format apply to MATLAB:
+The format has two requirements:
 
 - The header row starts with an empty cell. `parseTaskList` (Python `parse_task_list`) treats the leading rows whose first cell is not empty as comments and takes the first row with an empty first cell as the header, so a file without the leading tab has no header row.
 - The header row has a column named `ID`, which is the sole required column. In MATLAB, a file without a row that starts with an empty cell raises `RAVEN:badInput` with the message that the TASKS sheet must have a column named ID.
 
-`parse_task_list` of raven-toolbox accepts the file with or without the leading empty cell, so a missing cell is noticed when the MATLAB example runs. `tasks.txt` has the full set of columns, and the columns after `OUT UB` are blank.
+In Python, `parse_task_list` raises `ValueError` when no row has a column named `ID` or when `ID` is the first column. `tasks.txt` has the full set of columns, and the columns after `OUT UB` are blank.
 
 Metabolites are given as `name[compartment]` with the metabolite name. Several metabolites go in one cell, separated by `;`, and the bound columns apply to all of them. A metabolite with its own bounds goes on a continuation row, which is a row without an `ID` that adds its inputs and outputs to the task above it. `GROWTH` uses this to require at least 0.01 units of biomass while CO₂ and acetate are unrestricted. With a lower bound of 0 on biomass, the zero flux would pass the task. The value 0.01 is illustrative, and any positive lower bound has the same effect.
 
@@ -179,7 +179,7 @@ fprintf('%d reactions essential for the task\n', sum(essentialRxns));
 28 reactions essential for the task
 ```
 
-`checkTasks` with its `getEssential` flag returns the task-essential reactions as a logical matrix of reactions by tasks. `getEssentialRxns` answers for the objective of the model and takes no task.
+`checkTasks` with its `getEssential` flag returns the task-essential reactions as a logical matrix of reactions by tasks. `getEssentialRxns` takes no task and returns the reactions that the model needs to have any solution.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -233,7 +233,7 @@ result = fill_tasks(model, template, tasks)
 :::{admonition} Troubleshooting
 :class: warning
 
-- A metabolite is given by its identifier. Task files address metabolites by name, as `name[compartment]`. A task that matches nothing and raises no error passes for the wrong reason.
+- A metabolite is given by its identifier. Task files address metabolites by name, as `name[compartment]`. A task with a metabolite that the model does not have fails, and the message names the task.
 - `SHOULD FAIL` tasks are missing. The tasks that matter most are often those that the model must not satisfy, and a leaking model passes every other task.
 - The boundary of a task run is unknown. With the model closed, a task defines its own inputs and does not inherit the medium of the model, so a passed task does not show that the model grows on its medium. With the model open, which is the default in both toolboxes, the exchange reactions of the model take part, and a task can pass because of an uptake or secretion that it does not list.
 :::

@@ -81,7 +81,7 @@ cobrapy has two levels. `Configuration()` holds the default for models created a
 ::::
 
 :::{difference} MATLAB stores the solver for the installation and Python for each model
-RAVEN stores the choice in the MATLAB preferences, so it persists across sessions. The preference belongs to the installation, so a script that changes it changes it for everything that runs afterwards. cobrapy stores the choice on the model, so two models in one session can use different solvers.
+RAVEN stores the choice in the MATLAB preferences, so it persists across sessions. The preference belongs to the installation, so a script that changes it changes it for everything that runs afterwards. `setRavenSolver('gurobi', 'persist', false)` changes the solver for the current session only. cobrapy stores the choice on the model, so two models in one session can use different solvers.
 :::
 
 ## Changing the solver
@@ -221,7 +221,7 @@ growth 0.1222 /h
 
 ## Failed solves
 
-An infeasible problem is the usual result of a bad edit, and the toolboxes report it differently. RAVEN sets `sol.stat` to `-1` and returns an empty flux vector. cobrapy raises no error: `optimize` returns a solution with the status `infeasible`, and `slim_optimize` returns `nan`.
+An infeasible problem is the usual result of a bad edit, and the toolboxes report it differently. RAVEN sets `sol.stat` to `-1` and returns an empty flux vector. With GLPK, cobrapy raises no error: `optimize` returns a solution with the status `infeasible`, and `slim_optimize` returns `nan`.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB

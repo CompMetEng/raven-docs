@@ -337,6 +337,10 @@ def generate(docs_root: Path) -> None:
         for m_name in curated[section]:
             if m_name not in matlab_all:
                 unresolved.append(f"{section}: {M} function '{m_name}' is not on the tracked branch")
+    # A note states how the result of a paired function differs from its counterpart.
+    notes = curated.get("notes") or {}
+    paired = {n for n in matlab_all if norm(n) in py_by_norm} | set(curated["aliases"]) | set(curated["cobrapy"])
+    unresolved += [f"notes: '{n}' has no row in the table of paired functions" for n in notes if n not in paired]
     if unresolved:
         listed = "\n  - ".join(unresolved)
         raise SystemExit(f"gen_api_pages: scripts/curated_pairs.yml is out of date:\n  - {listed}")
@@ -395,7 +399,8 @@ def generate(docs_root: Path) -> None:
     ]
     for m_name, m_folder, p_cell, text in sorted(rows, key=lambda r: r[0].lower()):
         m_link = f"[`{m_name}`](api/matlab/{m_folder}.md#{slug(m_name)})"
-        lines.append(f"| {m_link} | {p_cell} | {cell(text)} |")
+        note = f" **Difference:** {cell(notes[m_name])}" if m_name in notes else ""
+        lines.append(f"| {m_link} | {p_cell} | {cell(text)}{note} |")
 
     lines += ["", "## Deliberately not ported", "", f"| {M} (MATLAB) | Why not |", "|---|---|"]
     for m_name, reason in sorted(curated["not_ported"].items(), key=lambda kv: kv[0].lower()):

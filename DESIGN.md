@@ -77,18 +77,18 @@ published on Read the Docs.
 
 The home page has a tagline that names both tools, the announcement banner, and then five sections with these headings, in this order:
 
-- **Installation.** Tabs with the labels `MATLAB (git)`, `MATLAB (Add-Ons)`, `Python (pip)` and `Python (git)`, MATLAB first. The git tabs say that the clone is the development version and link the tags page of the repository; the page does not state a tag. The Python tabs say why a pre-release needs `--pre`. A link leads to the Installation page.
+- **Installation.** One tab per language, MATLAB first, with a tab per way to install in each: Add-Ons manager, Archive, Git and Full package for MATLAB, pip and Git for Python. The commands install the tag of the documented release, which the page states. The pip tab says why a pre-release needs `--pre`. A link leads to the Installation page.
 - **Key features.** Six cards, each linking into the guide, with one sentence pattern.
 - **Quick start.** One example in both languages, MATLAB first, with a sentence that says what it does and where its data is (a link to `docs/data/yeast-GEM.yml`), and the unit `h-1`.
 - **Documentation.** Cards for the guide, the API reference, Installation, MATLAB and Python, Migration and Release notes, and the comparison of RAVEN and raven-toolbox, each with one sentence.
 - **Help.** Two cards, one to report a bug or request a feature and one to ask a usage question, each with a link per repository.
 
-The home page makes clear that both a MATLAB and a Python version exist and that the site documents both. It holds no papers, no citation block, no source code section, no licence text and no DOI: the papers, the citation paragraph and the licence are on `references.md`, which the sidebar links. The banner names the documented version, that it is a pre-release, the stable version with the way to install it, and links the upgrade page and the release notes.
+The home page makes clear that both a MATLAB and a Python version exist and that the site documents both. It holds no papers, no citation block, no source code section, no licence text and no DOI: the papers, the citation paragraph and the licence are on `references.md`, which the sidebar links. The banner names the documented version, that it is a pre-release, the stable version with the way to install it and its documentation (the wiki of SysBioChalmers/RAVEN), and links the upgrade page and the release notes.
 
 ### 4.2 Installation
 
 An **Installation** section at the root of the sidebar, before the Guide, with an overview page and a **separate page per
-version**. The two version pages share the sub-headings Requirements, Install, Verify, Upgrade, Remove and Solver. The pages for maintainers (assets and binaries, KEGG assets) are not in the Installation toctree; `maintenance.md` lists them.
+version**. The two version pages share the sub-headings Requirements, Install, Verify, Upgrade, Remove and Solver. The pages describe the development version, and the overview page has a table of the points in which the documented release differs. The pages for maintainers (assets and binaries, KEGG assets) are not in the Installation toctree; `maintenance.md` lists them.
 
 - **RAVEN (MATLAB).** Requirements, then the **three install methods**: the
   MATLAB Add-Ons manager, a release download, and `git clone`, plus
@@ -143,7 +143,7 @@ them; the prose is identical, and side by side a reader sees where raven-toolbox
 because cobrapy already covers it. Two parallel trees would double the
 maintenance and drift.
 
-Twenty-four numbered pages are written: getting started, model structure, I/O,
+Twenty-four numbered pages are written, in six groups (Foundations, Simulation, Building and curating, Reconstruction, Analysis and repair, Comparing and engineering). The guide index and the sidebar use the same groups. The pages are: getting started, model structure, I/O,
 FBA, media and conditions, solvers, comparison with measured conditions, building, editing, quality control,
 tINIT/ftINIT, deletions, tasks, gap-filling, flux variability, sampling,
 combining and simplifying, comparison, homology reconstruction and KEGG
@@ -190,7 +190,8 @@ output printed beneath it, in **both** languages (`scripts/run_examples.py`,
 - Python runs in-process; MATLAB runs one session per page, driven by
   `matlab-actions/run-command` because that is what licenses MATLAB on a
   GitHub-hosted runner.
-- **GLPK is the documented default**, since it ships with both toolboxes. Blocks
+- **The examples run on GLPK**, which the runner selects for both languages
+  (`scripts/project.yml`). Blocks
   needing a MILP carry `<!-- run-examples: needs-gurobi -->` and run where a
   Gurobi WLS licence is configured (`GUROBI_WLS*` secrets), skipped elsewhere.
 - `<!-- run-examples: skip -->` and `skip-file` opt out, and the page states why:
@@ -198,8 +199,9 @@ output printed beneath it, in **both** languages (`scripts/run_examples.py`,
 - Output is normalised before comparison: MATLAB warnings are flattened (the
   runner's terminal is narrower than a developer's), and solver chatter is
   stripped; Gurobi's banner names the machine's licence.
-- **The tabs are compared to each other.** A value printed under the same label
-  with the opposite sign in the other tab is reported. This is the one thing the
+- **The two languages are compared to each other.** A value printed under the same
+  label with the opposite sign in the other language is reported. Each CI job runs
+  one language and compares it with the documented output of the other. This is the one thing the
   per-block check cannot see: a snippet that runs cleanly and prints a wrong
   number still matches the wrong number written beneath it, which is how
   `growth: -0.0809 /h` once shipped beside `0.0809`.
@@ -236,7 +238,7 @@ Generated from source, organised so each function is shown for both languages.
 ### 4.7 Navigation, footer, links and citations
 
 - **Root toctree.** Installation, Guide, API reference, Migration, Citations, Parameter tuning, Release notes, Maintenance. The navbar label of `migrate.md` is "Migration".
-- **Guide index.** The purpose, then the table of pages, then notes (example data). It carries no admonition about the release state and no statement about pages that do not exist. The text on executed examples and on the cobrapy badge is on their own pages, in the *Background* group of the guide with the YAML format and the example data.
+- **Guide index.** The purpose, then the table of pages, then notes (example data). It carries no admonition about the release state and no statement about pages that do not exist. The text on executed examples and on the cobrapy badge is on their own pages, in the *Data and examples* group of the guide with the example data. The YAML format is listed with the API reference.
 - **Footer.** One line on every page: the lab link (`https://www.kerkhovenlab.eu`) with its mark `docs/_static/lab-favicon.svg`, and a link to the sibling site (gecko-docs) with its icon. The footer holds nothing else; source, licence, DOI, help and citations stay on one page each.
 - **Links to the sibling site.** Through the intersphinx inventory of gecko-docs. `conf.py` adds the inventory only when it can be fetched; a site that is not reachable leaves a note in the log and does not fail the strict build.
 - **Citations.** `references.md` holds the papers and a short paragraph on citation: the Python package raven-toolbox with its version, and RAVEN 3 with the RAVEN 2.0 paper.
@@ -294,7 +296,7 @@ into the relevant section above.)*
   page, replacing the earlier plan of protocol-only content. 13
   pages written; the numbering is stable and pages are appended, not renumbered.
 - **Examples are executed in CI, in both languages**, and the two tabs are
-  compared to each other. GLPK is the documented default; Gurobi-only examples
+  compared to each other. The examples run on GLPK; Gurobi-only examples
   are marked and skipped where no licence is configured.
 - **The ftINIT page is a full Human-GEM walkthrough but is not re-executed** by
   the build: preparation takes ~2 hours and 159 MB. It states the versions its

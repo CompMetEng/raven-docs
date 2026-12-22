@@ -77,7 +77,7 @@ In Python, an existing installation therefore takes precedence, and the bundled 
 
 ## Fetching before first use
 
-A download on first use takes place inside the first run. Both toolboxes can fetch the files before that run. Every download is checked against the checksum that the manifest of toolbox-assets lists for it.
+A download on first use takes place inside the first run. Both toolboxes can fetch the files before that run. Every download is checked against the checksum that the manifest of toolbox-assets lists for it. In MATLAB, a file is kept unchecked with a warning when the manifest cannot be read or does not list the file.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -118,7 +118,7 @@ The command skips anything that is on the `PATH` already and reports tools witho
 
 ### MATLAB
 
-- The full package `RAVEN-<version>-full.zip` of a release holds the binaries for every platform and the KEGG data. After the extraction RAVEN downloads nothing. The full package exists from the release after the documented release.
+- The full package `RAVEN-<version>-full.zip` of a release holds the binaries for every platform and, from the release after 3.0.0b3, the KEGG data. With the KEGG data in the package, RAVEN downloads nothing after the extraction.
 - Alternatively, run `checkRaven(false, 'full')` on a connected machine and copy the whole RAVEN folder to the machine without internet. The binaries are in `src/external` and the KEGG data in `src/reconstruction/kegg` of that folder.
 - When the folder is read-only, the files go to the fallback folder described under [Cache locations](#cache-locations), or to the folder that the preference `RAVEN/binaryDir` names. MATLAB stores its preferences in the home folder of the user, so the fallback folder, `RAVEN/binaryDir` and the stored solver belong to that user.
 - On compute nodes, prepare the folder on a connected login node that the nodes can read, and add it to the MATLAB path in the job. A job that runs with another home folder sets `RAVEN/binaryDir` and the solver itself.
@@ -127,7 +127,7 @@ The command skips anything that is on the `PATH` already and reports tools witho
 
 `RAVEN_PYTHON_AUTOFETCH` set to `0`, `false`, `no` or `off` stops raven-toolbox from downloading executables. Resolution then stops at the `PATH` and raises an error that names the missing tool, without downloading it. The explicit command `raven-toolbox-binaries` fetches when it is run. The variable has no effect on the KEGG data, which a function downloads when the cache lacks them. An air-gapped setup fetches once on a connected machine, copies the cache and sets the variable.
 
-On compute nodes, the order is: on a connected login node, set `XDG_CACHE_HOME` to a folder that the nodes can read and run `raven-toolbox-binaries --set runtime`; in the job, set the same `XDG_CACHE_HOME` and `RAVEN_PYTHON_AUTOFETCH=0`. KEGG data is fetched on first use into the same cache, and no command that fetches it ahead was verified. Installing the package and its dependencies without network access is not covered here.
+On compute nodes, the order is: on a connected login node, set `XDG_CACHE_HOME` to a folder that the nodes can read and run `raven-toolbox-binaries --set runtime`; in the job, set the same `XDG_CACHE_HOME` and `RAVEN_PYTHON_AUTOFETCH=0`. A reconstruction from KEGG also needs the KEGG data in that cache: on the login node, `ensure_kegg_data()` of `raven_toolbox.data` fetches the KEGG core bundle, and `ensure_kegg_hmm_library` fetches the HMM library of a domain. Installing the package and its dependencies without network access is not covered here.
 
 For data artefacts, an explicit directory replaces the cache. `get_kegg_model_for_organism_from_artefacts` and the related functions take an `artefact_dir=` argument, and `dataDir` of MATLAB is explicit already.
 

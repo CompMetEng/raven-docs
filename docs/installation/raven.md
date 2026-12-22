@@ -13,14 +13,14 @@ RAVEN needs MATLAB and no additional MathWorks toolboxes. No minimum release is 
 :::{admonition} Installing the documented release
 :class: warning
 
-This site documents a pre-release of RAVEN 3. The Add-Ons manager and the normal releases page offer the latest stable release (RAVEN 2.x), so neither installs the documented release. The source archive, the git clone and the full package do.
+This site documents a pre-release of RAVEN 3. The Add-Ons manager installs the latest stable release (RAVEN 2.x), which has [its own documentation](https://github.com/SysBioChalmers/RAVEN/wiki). The source archive, the git clone and the full package install the documented release.
 :::
 
-The release after the documented release adds the download of binaries by `checkRaven`, its `'full'` option and the full package. The documented release itself downloads the binaries it needs on first use.
+This page describes the development version. [Differences in the release 3.0.0b3](index.md#differences-in-the-release-300b3) lists what differs in the documented release, for example the solver and the downloads of `checkRaven`.
 
 ### Source archive
 
-This method works without git. The [RAVEN releases page](https://github.com/CompMetEng/RAVEN/releases) lists stable releases, and the documented release is a git tag without a packaged release, so the archive is downloaded directly:
+This method works without git. It downloads the archive of the tag of the documented release:
 
 1. Download [the 3.0.0b3 archive](https://github.com/CompMetEng/RAVEN/archive/refs/tags/3.0.0b3.zip).
 2. Extract it to any location.
@@ -42,7 +42,7 @@ Afterwards, add the RAVEN folder to the MATLAB path and [verify](#verify).
 
 ### Full package
 
-The full package `RAVEN-<version>-full.zip` is attached to every release on the [RAVEN releases page](https://github.com/CompMetEng/RAVEN/releases). It holds the RAVEN code, the binaries for Linux, macOS (Apple silicon and Intel) and Windows, and the KEGG data. It suits offline and managed machines, and nothing is downloaded after the extraction.
+The full package `RAVEN-<version>-full.zip` is attached to every release on the [RAVEN releases page](https://github.com/CompMetEng/RAVEN/releases). It holds the RAVEN code, the binaries for Linux, macOS (Apple silicon and Intel) and Windows, and, from the release after 3.0.0b3, the KEGG data. It suits offline and managed machines. With 3.0.0b3, a KEGG reconstruction downloads the KEGG data ([Differences in the release 3.0.0b3](index.md#differences-in-the-release-300b3)); otherwise nothing is downloaded after the extraction.
 
 1. Download `RAVEN-<version>-full.zip` and extract it to any location.
 2. In MATLAB, add the RAVEN folder to the path (`pathtool`) and [verify](#verify).
@@ -51,7 +51,7 @@ The full package `RAVEN-<version>-full.zip` is attached to every release on the 
 
 ### Add-Ons manager
 
-The installation runs from within MATLAB and needs no separate download. The installed version is the latest stable release (RAVEN 2.x), which is older than the documented release.
+The installation runs from within MATLAB and needs no separate download. The installed version is the latest stable release (RAVEN 2.x), which is older than the documented release. The [RAVEN 2 documentation](https://github.com/SysBioChalmers/RAVEN/wiki) describes it.
 
 1. Open the Home tab and select Add-Ons, then Get Add-Ons.
 2. Search for RAVEN Toolbox and select Add, then Add to MATLAB.
@@ -76,7 +76,7 @@ The first run downloads the minimal set of binaries for the platform, tests them
 - `Not installed` lines for BLAST+, DIAMOND and HMMER are normal when the output is as in the sample. These tools are only downloaded by `checkRaven(false, 'full')`.
 - The last line, `*** checkRaven complete ***`, also appears when there are warnings, so read the lines above it.
 
-A successful run on Linux prints output of this form (the solver section depends on the solvers that are installed and stored, and is shortened):
+A successful run of the development version on Linux prints output of this form (the solver section depends on the solvers that are installed and stored, and is shortened):
 
 ```text
 *** THE RAVEN TOOLBOX ***
@@ -178,7 +178,7 @@ The choice is a MATLAB preference, which every RAVEN folder of the MATLAB instal
 
 ### Solving through the COBRA Toolbox
 
-RAVEN can solve with the solver that the COBRA Toolbox has configured, in place of the bundled solvers:
+RAVEN can solve with the solver that the COBRA Toolbox has configured, in place of the solvers of RAVEN:
 
 ```matlab
 changeCobraSolver('glpk');   % or any solver the COBRA Toolbox supports

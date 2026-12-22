@@ -15,7 +15,7 @@ RAVEN runs in MATLAB (the RAVEN toolbox) and in Python (the package raven-toolbo
 
 ## First time in MATLAB
 
-The steps need MATLAB and internet access. Git is not needed. The Add-Ons manager of MATLAB installs RAVEN 2.x, so do not use it for the documented release.
+The steps need MATLAB and internet access. Git is not needed. The Add-Ons manager of MATLAB installs RAVEN 2.x, which has [its own documentation](https://github.com/SysBioChalmers/RAVEN/wiki), so do not use it for the documented release.
 
 1. Download [the archive of the documented release](https://github.com/CompMetEng/RAVEN/archive/refs/tags/3.0.0b3.zip) and extract it to any folder.
 2. In MATLAB, type `pathtool` in the command window. In the dialog, choose Add Folder, select the RAVEN folder and choose Save.
@@ -33,6 +33,19 @@ Other ways to install are on [RAVEN (MATLAB)](raven.md#install).
 | Network | The first `checkRaven` run downloads the binaries | KEGG data and tools are fetched on first use |
 
 [Download data and binaries](data-and-binaries.md) lists what is downloaded and where it is stored.
+
+## Differences in the release 3.0.0b3
+
+The installation pages describe the development version of both toolboxes. The release 3.0.0b3 differs from them in these points:
+
+| Topic | RAVEN 3.0.0b3 (MATLAB) | raven-toolbox 3.0.0b3 (Python) |
+|---|---|---|
+| Solvers | GLPK is included, and HiGHS is not supported. Without a stored solver, `checkRaven` selects the first that works of Gurobi, GLPK, SCIP and the COBRA Toolbox | cobrapy selects the first that is installed of Gurobi, CPLEX and GLPK. `highspy` is not installed with the package |
+| Choice of the solver | `setRavenSolver` has no option `'persist'` | `RAVEN_PYTHON_SOLVER` has no effect; use `cobra.Configuration().solver` |
+| libSBML | Included | Installed with cobrapy, as in the development version |
+| Downloads | `checkRaven` downloads BLAST+, DIAMOND and HMMER, and has no options `'full'` and `'none'`. The preference `RAVEN/binaryDir` does not exist | No difference |
+| Full package | [`RAVEN-3.0.0b3-full.zip`](https://github.com/CompMetEng/RAVEN/releases/tag/3.0.0b3) holds BLAST+, DIAMOND, HMMER, GLPK and libSBML for Linux, macOS and Windows, and no KEGG data | None |
+| Flux sampling | `randomSampling` has no method `'crhmc'`, and the default is `'achr'` | No difference |
 
 ## Choosing a solver
 
@@ -60,7 +73,7 @@ Other ways to install are on [RAVEN (MATLAB)](raven.md#install).
 
 ### Without internet
 
-- MATLAB: use the full package of a release. It holds the binaries for every platform and the KEGG data, and nothing is downloaded after the extraction ([Full package](raven.md#full-package)). The full package exists from the release after the documented release.
+- MATLAB: use the full package of a release. It holds the binaries for every platform and, from the release after 3.0.0b3, the KEGG data ([Full package](raven.md#full-package)). With 3.0.0b3, a KEGG reconstruction downloads the KEGG data.
 - Python: on a machine with internet, run `raven-toolbox-binaries --set runtime` to fetch the tools, and copy the cache folder to the machine without internet. Set `RAVEN_PYTHON_AUTOFETCH=0` there, so that no function reaches the network.
 
 ### Compute nodes without internet
@@ -68,7 +81,7 @@ Other ways to install are on [RAVEN (MATLAB)](raven.md#install).
 1. Prepare on a login node that has internet. MATLAB: install RAVEN into a folder that the nodes can read and run `checkRaven(false,'full')`, or extract the full package there. Python: install the package into a virtual environment in a folder that the nodes can read, set `XDG_CACHE_HOME` to a folder that the nodes can read and run `raven-toolbox-binaries --set runtime`.
 2. In the job, add the RAVEN folder to the MATLAB path (MATLAB), or activate the virtual environment and set the same `XDG_CACHE_HOME` and `RAVEN_PYTHON_AUTOFETCH=0` (Python).
 
-The KEGG data is fetched on first use into the same cache, and no command that fetches it ahead was verified.
+The KEGG data is fetched on first use into the same cache. In Python, `python -c "from raven_toolbox.data import ensure_kegg_data; ensure_kegg_data()"` fetches the KEGG core bundle ahead. The HMM libraries are fetched with `ensure_kegg_hmm_library`, which takes the domain.
 
 ### Read-only installs
 
@@ -97,7 +110,7 @@ The KEGG data is fetched on first use into the same cache, and no command that f
 | There is no internet on the machine | The same three remedies; see [Compute nodes without internet](#compute-nodes-without-internet) |
 | MATLAB could not save the path | `addRavenToUserPath` writes a `startup.m`; see [Verify](raven.md#verify) |
 | The folder cannot be written | See [Read-only installs](#read-only-installs) |
-| The Add-Ons manager installed RAVEN 2.x | Remove it ([Remove](raven.md#remove)) and use the archive |
+| The Add-Ons manager installed RAVEN 2.x | Remove it ([Remove](raven.md#remove)) and use the archive. To keep RAVEN 2.x, use [its documentation](https://github.com/SysBioChalmers/RAVEN/wiki) |
 | Gurobi does not pass | Fix the installation of Gurobi and run `checkRaven`, or select another solver with `setRavenSolver` |
 
 ### Python

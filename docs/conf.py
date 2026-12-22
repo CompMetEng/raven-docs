@@ -160,7 +160,8 @@ html_theme_options = {
     },
     "announcement": (
         "Pre-release RAVEN <strong>3.0.0b3</strong>: the API may change before 3.0.0. "
-        "Stable: RAVEN <strong>2.11.4</strong>, a MATLAB Add-On. "
+        'Stable: RAVEN <strong>2.11.4</strong>, a MATLAB Add-On. '
+        '<a href="https://github.com/SysBioChalmers/RAVEN/wiki">RAVEN 2 documentation</a> '
         '<a href="{upgrade}">Upgrade from RAVEN 2</a> '
         '<a href="{release_notes}">Release notes</a>'
     ),

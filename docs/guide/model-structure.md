@@ -221,7 +221,7 @@ cobrapy declares `Reaction.subsystem` as a string and does not enforce it. A mod
 
 ## Checking a model
 
-Each toolbox has a validator, and the two check different things because the two representations fail in different ways.
+Each toolbox has a validator, and the lists of checks differ because the two representations fail in different ways.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -270,7 +270,7 @@ A result of `0` means that no curation problem was found.
 :::
 ::::
 
-The two lists of checks overlap in the checks for unused elements and for the objective. A model without findings in `check_model` can therefore have findings in `checkModelStruct`.
+In MATLAB, `checkModelStruct` makes the checks of the Python function `check_model` and further checks of the fields of the struct. A model without findings in `check_model` can therefore have findings in `checkModelStruct`.
 
 ## Sorting identifiers
 

@@ -38,7 +38,7 @@ Each page of the guide covers one task, with MATLAB and Python examples side by 
 18. [Deletions and essentiality](deletions.md): knockouts, essential genes and reactions, and MOMA.
 19. [Gap-filling](gap-filling.md): closing the gaps of a draft model.
 20. [Flux variability and alternative optima](fva.md): the range of each flux and the predictions that the model fixes.
-21. [Random sampling](sampling.md): the flux distribution behind those ranges and its conditioning on a state.
+21. [Random sampling](sampling.md): the flux distribution behind those ranges, its conditioning on a state, and the choice of a sampling method.
 22. [Comparing sampling methods](sampling-methods.md): effective sample size per core-second, split R-hat and agreement of three sampling methods on four models, and the model types they suit.
 
 ### Comparing and engineering
@@ -71,30 +71,60 @@ The task pages are for looking up a single task. The protocol follows one recons
 
 ```{toctree}
 :hidden:
-:caption: Task pages
+:caption: Foundations
 
 getting-started
 model-structure
 io
+```
+
+```{toctree}
+:hidden:
+:caption: Simulation
+
 fba
 media
 solvers
 experiments
+```
+
+```{toctree}
+:hidden:
+:caption: Building and curating
+
 building
 editing
 quality-control
 curation
 biomass
 lipids
+```
+
+```{toctree}
+:hidden:
+:caption: Reconstruction
+
 homology
 kegg
 init
+```
+
+```{toctree}
+:hidden:
+:caption: Analysis and repair
+
 tasks
 deletions
 gap-filling
 fva
 sampling
 sampling-methods
+```
+
+```{toctree}
+:hidden:
+:caption: Comparing and engineering
+
 combining
 comparing
 engineering
@@ -102,17 +132,16 @@ engineering
 
 ```{toctree}
 :hidden:
-:caption: Background
+:caption: Data and examples
 
-../yaml-format
 ../data/README
-cobrapy
 executed-examples
+cobrapy
 ```
 
 ```{toctree}
 :hidden:
-:caption: Legacy
+:caption: Protocol and tutorials
 
 ../protocol/index
 ../tutorials/index
