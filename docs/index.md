@@ -1,65 +1,10 @@
 # RAVEN
 
 <div class="site-hero">
-  <div class="site-logo-row">
-    <img class="site-logo-light" src="_static/raven-logo.png" alt="RAVEN">
-    <img class="site-logo-dark" src="_static/raven-logo-white.png" alt="RAVEN">
-    <p class="site-tag">MATLAB &amp; Python</p>
-  </div>
-  <p class="site-tagline">A toolkit for building, curating, and simulating genome-scale metabolic models, available for MATLAB and Python. This site documents both.</p>
+  <p class="site-tagline">A toolkit for building, curating and simulating genome-scale metabolic models, available for MATLAB and Python.</p>
 </div>
 
-## Key features
-
-::::{grid} 1 2 3 3
-
-:::{grid-item-card} Homology reconstruction
-:link: guide/homology
-:link-type: doc
-
-Transfers reactions from template models to a new genome, using BLAST+ or DIAMOND to find the homologous genes.
-:::
-
-:::{grid-item-card} KEGG-based reconstruction
-:link: guide/kegg
-:link-type: doc
-
-Builds a draft network from the KEGG annotation of an organism or, for an organism that is not in KEGG, from its protein sequences.
-:::
-
-:::{grid-item-card} Flux analysis
-:link: guide/fba
-:link-type: doc
-
-Runs flux balance analysis, flux variability analysis, gene and reaction deletions and flux sampling.
-:::
-
-:::{grid-item-card} ftINIT
-:link: guide/init
-:link-type: doc
-
-Extracts a context-specific model from gene expression data. ftINIT is the successor of the legacy tINIT method.
-:::
-
-:::{grid-item-card} Gap-filling
-:link: guide/gap-filling
-:link-type: doc
-
-Adds reactions from a template model so that blocked reactions carry flux, a metabolic task passes or the model grows.
-:::
-
-:::{grid-item-card} Model curation
-:link: guide/quality-control
-:link-type: doc
-
-Checks the structure, the mass and charge balance, the connectivity and the metabolic tasks of a model.
-:::
-
-::::
-
 ## Installation
-
-Choose MATLAB or Python.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -85,119 +30,23 @@ The second command prints the installed version. The version specifier selects t
 :::
 ::::
 
-[Installation](installation/index.md) describes the installation with git, the offline package, the solvers and the checks.
+[Install and upgrade](installation/index.md) describes the installation with git, the offline package, the solvers and the checks.
 
-## Quick start
+## Where to start
 
-The example loads yeast-GEM from [`yeast-GEM.yml`](data/yeast-GEM.yml), sets growth as the objective, limits glucose uptake to 1 mmol/gDW/h and runs FBA. The commands run in the folder that contains the file.
+- New to these models: [What is a genome-scale model?](guide/genome-scale-models.md)
+- Coming from RAVEN 2: [Upgrade from RAVEN 2](raven3-migration.md) and [Find a function](find-a-function.md#names-of-raven-2)
+- Reviewing a result: [Tuned parameter defaults](tuned-parameters.md), [Differences in results between functions](raven3-vs-raven-toolbox/same-function-different-answer.md) and [Citations](references.md)
 
-::::{tab-set}
-:::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
+## All tasks
 
-```matlab
-model = readYAMLmodel('yeast-GEM.yml');
-
-model = setParam(model, 'obj', 'r_2111', 1);
-model = setParam(model, 'lb', 'r_1714', -1);
-
-sol = solveLP(model);
-fprintf('Growth rate: %.4f h-1\n', sol.f);
+```{task-list} guide/index
 ```
-:::
-:::{tab-item} 🐍 Python
-:sync: python
-
-```python
-from raven_toolbox.io import read_yaml_model
-
-# read_yaml_model returns a cobra.Model
-model = read_yaml_model("yeast-GEM.yml")
-
-model.objective = "r_2111"
-model.reactions.get_by_id("r_1714").lower_bound = -1.0
-
-# optimize is the cobrapy method
-sol = model.optimize()
-print(f"Growth rate: {sol.objective_value:.4f} h-1")
-```
-:::
-::::
-
-## Documentation
-
-::::{grid} 1 2 2 2
-
-:::{grid-item-card} Guide
-:link: guide/index
-:link-type: doc
-
-One page per task, with examples in MATLAB and Python. Most examples are executed, and their output is checked against the text.
-:::
-
-:::{grid-item-card} API reference
-:link: api/index
-:link-type: doc
-
-The help of every MATLAB function and every Python function, generated from the source.
-:::
-
-:::{grid-item-card} Installation
-:link: installation/index
-:link-type: doc
-
-The requirements, installation, upgrade and removal of RAVEN and raven-toolbox, and the choice of a solver.
-:::
-
-:::{grid-item-card} Find a function
-:link: find-a-function
-:link-type: doc
-
-Every function in MATLAB and Python with its counterpart in the other language, and the names of RAVEN 2 that changed.
-:::
-
-:::{grid-item-card} Migration
-:link: migrate
-:link-type: doc
-
-What changes from RAVEN 2 to RAVEN 3, and from the MATLAB toolbox to the Python package.
-:::
-
-:::{grid-item-card} Comparison of RAVEN and raven-toolbox
-:link: raven3-vs-raven-toolbox
-:link-type: doc
-
-The features that exist in one implementation alone, and the functions that return a different result in each.
-:::
-
-:::{grid-item-card} Release notes
-:link: release-notes/index
-:link-type: doc
-
-The changes of each release of RAVEN and raven-toolbox.
-:::
-
-::::
 
 ## Help
 
-::::{grid} 1 2 2 2
-
-:::{grid-item-card} {octicon}`bug` Report a bug or request a feature
-Open an issue in the repository of the implementation that it concerns.
-
-- [RAVEN (MATLAB) issues](https://github.com/CompMetEng/RAVEN/issues)
-- [raven-toolbox (Python) issues](https://github.com/CompMetEng/raven-toolbox/issues)
-:::
-
-:::{grid-item-card} {octicon}`comment-discussion` Ask a usage question
-Start a discussion in the repository of the implementation that it concerns.
-
-- [RAVEN (MATLAB) discussions](https://github.com/CompMetEng/RAVEN/discussions)
-- [raven-toolbox (Python) discussions](https://github.com/CompMetEng/raven-toolbox/discussions)
-:::
-
-::::
+- Ask a usage question: discussions of [RAVEN (MATLAB)](https://github.com/CompMetEng/RAVEN/discussions) and [raven-toolbox (Python)](https://github.com/CompMetEng/raven-toolbox/discussions)
+- Report a bug or request a feature: issues of [RAVEN (MATLAB)](https://github.com/CompMetEng/RAVEN/issues) and [raven-toolbox (Python)](https://github.com/CompMetEng/raven-toolbox/issues)
 
 ```{toctree}
 :hidden:
@@ -205,9 +54,5 @@ Start a discussion in the repository of the implementation that it concerns.
 installation/index
 guide/index
 api/index
-migrate
-references
-parameter-tuning/index
-release-notes/index
-maintenance
+Defaults and evidence <parameter-tuning/index>
 ```

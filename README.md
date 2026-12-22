@@ -12,10 +12,9 @@ The site combines:
 - a side-by-side **API reference** generated from the function comments of
   both toolboxes;
 - a **guide** of task pages with MATLAB and Python side by side, whose examples
-  are executed and checked against their printed output;
-- the **RAVEN tutorials**; and
-- a complete, worked **GEM reconstruction protocol** (the *Hansenula
-  polymorpha* `hanpo-GEM` example).
+  are executed and checked against their printed output, and a published
+  reconstruction (`hanpo-GEM`, *Hansenula polymorpha*); and
+- the **defaults** of the functions, with the measurements behind them.
 
 The source repositories are tracked as git submodules that follow the branches
 set in `.gitmodules`: [`RAVEN`](https://github.com/CompMetEng/RAVEN) and

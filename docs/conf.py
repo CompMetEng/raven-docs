@@ -24,13 +24,33 @@ extensions = [
     "site_style",  # _ext/site_style.py: tab labels, long names and code lines
     "site_language",  # _ext/site_language.py: the examples in MATLAB and Python and the switch in the header
     "redirects",  # _ext/redirects.py: the former address of a page that was merged into another page
+    "task_list",  # _ext/task_list.py: the list of all guide pages on the home page
 ]
 
 # Former page: the page that has its content now.
 redirects = {
-    "guide/cobrapy": "guide/executed-examples#cobrapy",
-    "protocol/reconstruction": "protocol/index",
+    "guide/cobrapy": "guide/index#cobrapy",
+    "guide/executed-examples": "guide/index#executed-examples",
     "matlab-vs-python": "find-a-function",
+    "migrate": "raven3-migration",
+    "raven3-migration/structure-and-renames": "raven3-migration#names-and-folders",
+    "raven3-vs-raven-toolbox/what-each-has": "raven3-vs-raven-toolbox#features-of-one-implementation",
+    "release-notes/index": "release-notes/raven",
+    "protocol/reconstruction": "protocol/index",
+    "protocol/materials": "protocol/index#input-files",
+    "protocol/template-models": "protocol/index#matching-identifiers",
+    "protocol/homology": "protocol/index#draft-from-homology",
+    "protocol/biomass": "protocol/index#origin-of-the-biomass-coefficients",
+    "protocol/lipid-curation": "protocol/index#lipid-reactions",
+    "protocol/gap-filling": "protocol/index#gap-filling",
+    "protocol/simulation": "protocol/index#saving-the-model",
+    "protocol/manual-curation": "protocol/index#manual-curation",
+    "tutorials/index": "guide/index#about-the-examples",
+    "tutorials/tutorial1": "guide/fba",
+    "tutorials/tutorial2": "guide/building#atp-yield-of-a-pathway",
+    "tutorials/tutorial3": "guide/deletions",
+    "tutorials/tutorial4": "guide/quality-control#errors-hidden-by-cofactors",
+    "tutorials/tutorial5": "guide/kegg",
 }
 
 # cobrapy's inventory, which scripts/autolink.py uses to link cobrapy names on
@@ -109,15 +129,11 @@ html_show_sourcelink = False
 # The pages for one language, by the start of their name; they have no switch.
 language_pages = {
     "protocol/": "matlab",
-    "tutorials/": "matlab",
     "guide/sampling-methods": "matlab",
 }
 # The page for both languages on the subject of a page for one language.
 language_guides = {
     "protocol/index": "guide/reconstruction",
-    "protocol/homology": "guide/homology",
-    "protocol/gap-filling": "guide/gap-filling",
-    "protocol/biomass": "guide/biomass",
     "guide/sampling-methods": "guide/sampling",
 }
 # The switch links these pages to each other. The API pages are paired by function.
@@ -153,13 +169,13 @@ html_theme_options = {
     ],
     "use_edit_page_button": False,
     "navbar_align": "left",
-    "header_links_before_dropdown": 6,
+    "header_links_before_dropdown": 4,
     # repositories.html names the two repositories of icon_links in the header.
     "navbar_end": ["theme-switcher", "repositories"],
     # The header and both lists stay in view while the page scrolls.
     "back_to_top_button": False,
-    # One footer: the lab and the GECKO documentation. The theme's copyright and
-    # Sphinx version lines are left out.
+    # One footer: the pages that the menu does not hold, the lab and the GECKO
+    # documentation. The theme's copyright and Sphinx version lines are left out.
     "footer_start": ["site-footer"],
     "footer_center": [],
     "footer_end": [],
@@ -205,7 +221,7 @@ def setup(app):
         announcement = context.get("theme_announcement")
         if announcement and "{release_notes}" in announcement:
             context["theme_announcement"] = announcement.replace(
-                "{release_notes}", context["pathto"]("release-notes/index")
+                "{release_notes}", context["pathto"]("release-notes/raven")
             ).replace("{upgrade}", context["pathto"]("raven3-migration"))
 
     def add_filter(app, pagename, templatename, context, doctree):

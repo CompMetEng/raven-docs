@@ -3,7 +3,7 @@
 conf.py maps the name of the former page to the name of the page that has its
 content now, for example::
 
-    redirects = {"guide/cobrapy": "guide/executed-examples#cobrapy"}
+    redirects = {"guide/cobrapy": "guide/index#cobrapy"}
 
 The build writes a small HTML file at the former address. It opens the new page
 and keeps a link for a browser that does not follow the redirect.

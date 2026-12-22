@@ -281,4 +281,4 @@ An empty dictionary means that the reaction balances. Each entry maps an element
 
 - [Guide overview](index.md): the other pages.
 - [Comparison of RAVEN and raven-toolbox](../raven3-vs-raven-toolbox.md): the features of each toolbox and the functions that cobrapy provides.
-- [API reference](../api/index.md): all functions of both toolboxes.
+- [Function reference](../api/index.md): all functions of both toolboxes.
