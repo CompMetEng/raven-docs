@@ -167,19 +167,21 @@ The slope is the change of the flux of a reaction per unit of enforced product. 
 
 Reporter metabolites start from expression data. Given the result of a differential-expression analysis, the reporter-metabolite method identifies the metabolites whose neighbourhood responds most strongly at the transcript level. The algorithm scores each metabolite from the p-values of the genes that catalyse its reactions and corrects for the number of these genes. A metabolite in a large subsystem does not rank high by size alone.
 
-Real p-values come from a differential-expression analysis. The p-values here are derived from the gene identifiers, so that the results are reproducible and the input is the same in both languages.
+[`expression.txt`](../data/expression.txt) holds the p-values of 6084 yeast genes from a microarray experiment. It is the data file of the original RAVEN tutorials. Some genes have more than one line, and the example keeps the first, because the method takes one p-value per gene.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
 
 ```matlab
-pvalues = zeros(numel(model.genes), 1);
-for i = 1:numel(model.genes)
-    pvalues(i) = mod(sum(double(model.genes{i})), 1000) / 1000;
-end
+expression = readtable('expression.txt', 'FileType', 'text', ...
+    'Delimiter', '\t', 'ReadVariableNames', false);
+[genes, first] = unique(expression.Var1, 'stable');
+pvalues = expression.Var2(first);
+fprintf('%d of %d model genes have a p-value\n', ...
+    sum(ismember(model.genes, genes)), numel(model.genes));
 
-repMets = reporterMetabolites(model, model.genes, pvalues);
+repMets = reporterMetabolites(model, genes, pvalues);
 for i = 1:5   % sorted by z-score, highest first
     fprintf('  %-8s z %6.3f  p %.4f  genes %d\n', repMets(1).mets{i}, ...
         repMets(1).metZScores(i), repMets(1).metPValues(i), ...
@@ -188,11 +190,12 @@ end
 ```
 
 ```text
-  GA3P_c   z  1.496  p 0.0673  genes 8
-  X5P_c    z  1.251  p 0.1054  genes 3
-  F6P_c    z  1.196  p 0.1159  genes 7
-  PI_c     z  1.180  p 0.1191  genes 12
-  F16P_c   z  1.126  p 0.1301  genes 4
+60 of 61 model genes have a p-value
+  F6P_c    z  1.610  p 0.0537  genes 7
+  P6G_c    z  1.555  p 0.0600  genes 5
+  E4P_c    z  1.427  p 0.0767  genes 3
+  S7P_c    z  1.427  p 0.0767  genes 3
+  ACCOA_c  z  1.277  p 0.1008  genes 3
 ```
 
 `printResults` prints the top 20, and `outputFile` writes all metabolites to a file.
@@ -201,29 +204,35 @@ end
 :sync: python
 
 ```python
+import pandas as pd
+
 from raven_toolbox.analysis import reporter_metabolites
 
-pvalues = {
-    gene.id: sum(ord(c) for c in gene.id) % 1000 / 1000
-    for gene in model.genes
-}
+expression = pd.read_csv("expression.txt", sep="\t", names=["gene", "p"])
+expression = expression.drop_duplicates("gene")
+pvalues = dict(zip(expression.gene, expression.p))
+found = sum(gene.id in pvalues for gene in model.genes)
+print(f"{found} of {len(model.genes)} model genes have a p-value")
 
 results = reporter_metabolites(model, pvalues)
 print(results[0].table.head(5).to_string(index=False))
 ```
 
 ```text
-metabolite                                   name  z_score  p_value  n_genes   mean_z    std_z
-    GA3P_c           D-glyceraldehyde 3-phosphate 1.496154 0.067307        8 0.088175 0.020418
-     X5P_c                 D-xylulose 5-phosphate 1.251241 0.105423        3 0.097096 0.025711
-     F6P_c      beta-D-fructofuranose 6-phosphate 1.195594 0.115928        7 0.084621 0.017170
-      PI_c                              phosphate 1.179586 0.119082       12 0.079485 0.026143
-    F16P_c beta-D-fructofuranose 1,6-bisphosphate 1.126055 0.130071        4 0.089746 0.020478
+60 of 61 model genes have a p-value
+metabolite                              name  z_score  p_value  n_genes   mean_z    std_z
+     F6P_c beta-D-fructofuranose 6-phosphate 1.609603 0.053742        7 1.599667 1.386285
+     P6G_c             6-phospho-D-gluconate 1.554811 0.059996        5 1.710284 0.958900
+     S7P_c         sedoheptulose 7-phosphate 1.427407 0.076731        3 1.874100 2.202158
+     E4P_c           D-erythrose 4-phosphate 1.427407 0.076731        3 1.874100 2.202158
+   ACCOA_c                        acetyl-CoA 1.277279 0.100752        3 1.763844 0.831307
 ```
 
 `reporter_metabolites` returns one result per gene set. Without fold changes there is one result, `"all"`, and with `gene_fold_changes` there are three, with `"up"` and `"down"` for the two subsets. Each result has a `table` with the z-score, the p-value and the number of genes behind each metabolite.
 :::
 ::::
+
+The lowest p-value is above 0.05, so this experiment points to no metabolite of the small model. The first four are intermediates of the pentose phosphate pathway.
 
 `geneFoldChanges` (Python `gene_fold_changes`) takes log fold changes, and a value of 0 or more counts as up-regulated. It adds two results next to the full test, one for the up-regulated and one for the down-regulated genes. Genes that the model does not have and missing (NaN) p-values are dropped. A p-value outside `[0, 1]` raises an error, because one invalid value would turn the whole result into `NaN`.
 

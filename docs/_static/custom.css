@@ -297,12 +297,21 @@ html[data-theme] .bd-article .sd-shadow-sm { box-shadow: none !important; }
 .bd-article .sd-card-title { font: 600 1.1875rem/1.3 var(--serif); margin-bottom: .2rem; }
 .bd-article .sd-card:has(> .sd-stretched-link) .sd-card-title { color: var(--pst-color-link); text-decoration: underline 1px color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: .18em; }
 
+/* The list of all guide pages: one block per group, in columns. */
+.bd-article .task-list { columns: 17rem; column-gap: 2rem; font: 400 1.0625rem/1.4 var(--pst-font-family-base); }
+.bd-article .task-list > * { break-inside: avoid; margin-bottom: 1.2rem; }
+.bd-article .task-list p { margin: 0; }
+.bd-article .task-list .task-group { font-weight: 600; }
+.bd-article .task-list ul { margin: .2rem 0 0; padding: 0; list-style: none; }
+.bd-article .task-list li { margin: 0 0 .25rem; }
+
 /* ===== Previous, next, footer ========================================== */
 .prev-next-area { border-top: 1px solid var(--pst-color-border); padding-top: .6rem; }
 .prev-next-area a { padding-inline: 0; }
 .prev-next-area a p.prev-next-title { font-size: 1rem; font-weight: 400; }
 .bd-footer .bd-footer__inner { padding-inline: 2rem; }
 .site-footer { display: flex; flex-wrap: wrap; gap: .5rem 1.8rem; margin: 0; font-size: .9375rem; }
+nav.site-footer { margin-bottom: .7rem; }
 .site-footer-link { display: inline-flex; align-items: center; gap: .4rem; }
 .site-footer-link img { width: 20px; height: 20px; object-fit: contain; background-color: transparent !important; }
 html[data-theme="dark"] .site-footer-link img[src*="-icon"] { filter: brightness(0) invert(1); } /* the dark toolbox icon in white */

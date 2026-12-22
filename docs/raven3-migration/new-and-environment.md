@@ -15,7 +15,7 @@ RAVEN 3 changes gap-filling and the extraction of context-specific models with `
 | `fitTasks` gap-fill mode | One behaviour, equivalent to `'merge'` | `gapFillMode` is `'merge'` (default, as in RAVEN 2) or `'preMerged'` |
 | `fitTasks` outputs | `[outModel, addedRxns]` | `[outModel, addedRxns, failedTasks]` |
 
-Positions in the migration pages count all arguments of the call, required ones included. The functions `getINITModel` and `runINIT` are described in [Renamed and merged functions](#renamed-merged-and-consolidated-functions).
+Positions in the migration pages count all arguments of the call, required ones included. The functions `getINITModel` and `runINIT` are described in [Changes that raise warnings](backward-incompatible.md#changes-that-raise-warnings).
 
 [Gap-filling](../guide/gap-filling.md) and [Context-specific models with ftINIT](../guide/init.md) describe the functions. [Tuned parameter defaults](../tuned-parameters.md) describes the options `resolveTies` and `proveAbsGap`.
 
@@ -32,7 +32,7 @@ The table lists the main additions. The functions `randomSampling`, `parseScores
 
 | Area | Functions | Capability |
 |---|---|---|
-| Flux sampling (`analysis/`) | `sampleACHR`, `sampleCHRR`, `sampleCRHMC`, `sampleMaxVolEllipse`, `sampleChebyshevCenter`, `sampleWarmupPoints` | ACHR (hit-and-run), CHRR (hit-and-run with rounding) and CRHMC (constrained Riemannian Hamiltonian Monte Carlo), three Markov chain Monte Carlo (MCMC) samplers |
+| Flux sampling (`analysis/`) | `sampleACHR`, `sampleCHRR`, `sampleCRHMC`, `sampleMaxVolEllipse`, `sampleChebyshevCenter`, `sampleWarmupPoints` | ACHR (hit-and-run), CHRR (hit-and-run with rounding) and CRHMC (constrained Riemannian Hamiltonian Monte Carlo), three Markov chain Monte Carlo (MCMC) samplers. `randomSampling` runs them with its argument `method` |
 | Flux sampling (`analysis/`) | `randomSampling` (changed) | Dispatcher with the option `'method'`: `'crhmc'` (default), `'achr'`, `'chrr'` and `'randomObjective'` (the RAVEN 2 method) |
 | Flux analysis and quality control (QC) | `compareFluxes` | Compares flux vectors |
 | Flux analysis and QC | `getMinimalMedium` | Searches a minimal medium with a MILP |
@@ -76,6 +76,6 @@ The function documentation of `sampleCHRR` states that the polytope is rounded b
 | Parallel Computing Toolbox | Optional. The `parfor` loops, for example in `getAllowedBounds` and `randomSampling`, run serially without it | Optional. `parallelWorkersRAVEN` returns 0 workers when `runParallel` is false, which runs the `parfor` loops as plain loops |
 | Excel I/O | Bundled Apache POI (Java) | OOXML writer without dependencies |
 | LP and MILP solver | Required: bundled `glpk`, or Gurobi, SCIP or COBRA | HiGHS is new. Without a selected solver, RAVEN uses Gurobi if it works and HiGHS otherwise. `setRavenSolver` selects Gurobi, HiGHS, GLPK, SCIP or the COBRA Toolbox |
-| Installation self-check | `installation/checkInstallation.m` runs `importExportTests`, `solverTests` and the test files of BLAST+, DIAMOND, HMMER, CD-HIT and MAFFT to fill its table of passed and failed tests | `checkRaven` in the repository root imports `empty.xml`, exports SBML, imports and exports YAML, exports Excel and solves a two-reaction LP per solver. `checkInstallation` forwards to it (see [Renamed and merged functions](#renamed-merged-and-consolidated-functions)) |
+| Installation self-check | `installation/checkInstallation.m` runs `importExportTests`, `solverTests` and the test files of BLAST+, DIAMOND, HMMER, CD-HIT and MAFFT to fill its table of passed and failed tests | `checkRaven` in the repository root imports `empty.xml`, exports SBML, imports and exports YAML, exports Excel and solves a two-reaction LP per solver. `checkInstallation` forwards to it |
 
 RAVEN 3 downloads its solver interfaces, binaries and KEGG data instead of holding them in the repository. [Download data and binaries](../installation/data-and-binaries.md) lists what is downloaded, when, and how to work offline.

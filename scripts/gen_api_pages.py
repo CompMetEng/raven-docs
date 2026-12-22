@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import yaml
 
-from function_links import SourceLinks, guide_links  # noqa: E402
+from function_links import SourceLinks, functions_tables, guide_links  # noqa: E402
 from project import COBRAPY_URL, FINDER_PAGE  # noqa: E402
 
 from api_index import (  # noqa: E402
@@ -194,9 +194,40 @@ def param_entries(body: str) -> list[tuple[str, str, str]]:
     return [(n, t, textwrap.dedent("\n".join(d)).strip()) for n, t, d in entries]
 
 
-def render_help(doc: str, lang: str) -> list[str]:
+# A list of names after "See also:" on one line, as in help text without section headers.
+_SEE_ALSO_LINE = re.compile(r"^[ \t]*See also:[ \t]*([A-Za-z_][\w.]*(?:,[ \t]*[A-Za-z_][\w.]*)*)\.?[ \t]*(?:\n|\Z)", re.M | re.I)
+
+
+def render_see_also(body: str, link) -> list[str]:
+    """The names of a "See also" section as links; ``link(name)`` is the markdown link of a function, or None.
+
+    An entry is a list of names, with or without " : description" and further
+    indented lines. A name that the reference does not document stays without a link.
+    """
+    entries: list[list[str]] = []
+    for line in body.strip("\n").splitlines():
+        if line.strip() and (not line[0].isspace() or not entries):
+            names, _, text = line.partition(" : ")
+            entries.append([names, text.strip()])
+        elif entries:
+            entries[-1][1] = f"{entries[-1][1]} {line.strip()}".strip()
+    rows = []
+    for names, text in entries:
+        found = [n.strip().strip("`.").rsplit(".", 1)[-1] for n in _RST_ROLE.sub(r"\1", names).split(",") if n.strip()]
+        linked = ", ".join(link(n) or f"`{n}`" for n in found)
+        rows.append(f"{linked}: {myst_inline(text)}" if text else linked)
+    if any(text for _names, text in entries):
+        return [*(f"- {row}" for row in rows), ""]
+    return [", ".join(rows), ""]
+
+
+def render_help(doc: str, lang: str, link=lambda name: None) -> list[str]:
     """Markdown lines for a help text's body (everything after the summary)."""
     doc = textwrap.dedent(doc).strip("\n")
+    named = ", ".join(m.group(1) for m in _SEE_ALSO_LINE.finditer(doc))
+    if named:
+        rest = render_help(_SEE_ALSO_LINE.sub("", doc), lang, link)
+        return [*rest, ":::{rubric} See also", ":::", "", *render_see_also(named, link)]
     if not doc.strip():
         return []
     sections = split_sections(doc)
@@ -220,6 +251,8 @@ def render_help(doc: str, lang: str) -> list[str]:
         elif title == "Examples":
             fence = "pycon" if ">>>" in body else lang
             out += [f"```{fence}", body, "```", ""]
+        elif title.lower() == "see also":
+            out += render_see_also(body, link)
         else:
             out += [myst_inline(body), ""]
     return out
@@ -236,7 +269,7 @@ def render_links(links: list[tuple[str, str]]) -> list[str]:
     return out + [":::", ""]
 
 
-def render_matlab_page(title: str, folder: str, funcs: list[dict]) -> str:
+def render_matlab_page(title: str, folder: str, funcs: list[dict], link=lambda name: None) -> str:
     out = [f"# {title}", "", f"MATLAB functions in `{PROJECT.matlab_rel}/{folder}` of the {PROJECT.matlab_name} toolbox.", "",
            "## Functions", "", "| Function | Summary |", "|---|---|"]
     for f in funcs:
@@ -253,11 +286,11 @@ def render_matlab_page(title: str, folder: str, funcs: list[dict]) -> str:
         if f["summary"]:
             out += [myst_inline(f["summary"]), ""]
         out += render_links(f["links"])
-        out += render_help(f["body"], "matlab")
+        out += render_help(f["body"], "matlab", link)
     return "\n".join(out) + "\n"
 
 
-def render_python_page(title: str, dotted: str, objs: list[dict]) -> str:
+def render_python_page(title: str, dotted: str, objs: list[dict], link=lambda name: None) -> str:
     out = [f"# {title} (Python)", "", f"`{PROJECT.python_name}` objects in `{dotted}`.", "",
            "## Functions", "", "| Function | Summary |", "|---|---|"]
     for o in objs:
@@ -275,7 +308,7 @@ def render_python_page(title: str, dotted: str, objs: list[dict]) -> str:
         if o["summary"]:
             out += [myst_inline(o["summary"]), ""]
         out += render_links(o["links"])
-        out += render_help(o["body"], "python")
+        out += render_help(o["body"], "python", link)
     return "\n".join(out) + "\n"
 
 
@@ -309,6 +342,9 @@ def stop(file: str, problems: list[str]) -> None:
         raise SystemExit(f"gen_api_pages: scripts/{file} is out of date:\n  - {listed}")
 
 
+_CALLED_THROUGH = re.compile(r"(\w+)(?: \((.+)\))?")
+
+
 def read_pairs(matlab_all: dict[str, str], python_objs: list[dict]) -> dict:
     """The curated pairs, with ``pairs``: {MATLAB name: Python object}, checked against the sources."""
     curated = yaml.safe_load((SCRIPTS / "curated_pairs.yml").read_text(encoding="utf-8"))
@@ -332,6 +368,14 @@ def read_pairs(matlab_all: dict[str, str], python_objs: list[dict]) -> dict:
     curated["notes"] = curated.get("notes") or {}
     paired = {n for n in matlab_all if norm(n) in by_norm} | set(curated["aliases"]) | set(curated["cobrapy"])
     problems += [f"notes: '{n}' has no row in the table of paired functions" for n in curated["notes"] if n not in paired]
+    # A function that another one runs, as a method or as a step: {name: (function to call, its option)}.
+    curated["called_through"], given = {}, curated.get("called_through") or {}
+    for name, text in given.items():
+        form = _CALLED_THROUGH.fullmatch(text.strip())
+        caller, option = form.groups() if form else (text, None)
+        known = matlab_all if name in matlab_all else by_name
+        problems += [f"called_through: function '{n}' does not exist" for n in (name, caller) if n not in known]
+        curated["called_through"][name] = (caller, option)
     stop("curated_pairs.yml", problems)
 
     curated["pairs"] = {n: by_norm[norm(n)] for n in matlab_all if norm(n) in by_norm}
@@ -381,6 +425,14 @@ def counterpart(name: str, curated: dict, up: str = "") -> str:
     return ", ".join(found)
 
 
+def called_through(name: str, curated: dict, link) -> str:
+    """The function that runs ``name``, with its option, as markdown, or an empty text."""
+    if name not in curated["called_through"]:
+        return ""
+    caller, option = curated["called_through"][name]
+    return link(caller) + (f" (`{option}`)" if option else "")
+
+
 def add_entry_links(docs_root: Path, matlab: dict[str, list[dict]], python_objs: list[dict], curated: dict) -> None:
     """Set ``links`` of every function: its counterpart, the guide pages that use it and its source file."""
     up = "../../"
@@ -393,7 +445,12 @@ def add_entry_links(docs_root: Path, matlab: dict[str, list[dict]], python_objs:
         pages = guides[language].get(name)
         return [("Guide", ", ".join(f"[{title}]({up}{page})" for title, page in pages))] if pages else []
 
+    stop("curated_pairs.yml", [
+        f"called_through: '{name}' is in the table of functions of {page}, which lists the functions that a reader calls"
+        for page, names in functions_tables(docs_root).items() for name in sorted(names & set(curated["called_through"]))
+    ])
     defined = Counter(obj["name"] for obj in python_objs)
+    first = {obj["name"]: obj for obj in reversed(python_objs)}
     partners: dict[int, list[str]] = {}
     for m_name, obj in curated["pairs"].items():
         partners.setdefault(id(obj), []).append(m_name)
@@ -406,7 +463,9 @@ def add_entry_links(docs_root: Path, matlab: dict[str, list[dict]], python_objs:
                 other += f". **Difference:** {cell(notes[name])}"
             elif name in curated["not_ported"]:
                 other = f"None. {cell(curated['not_ported'][name])}"
-            f["links"] = [("Python", other)] if other else []
+            through = called_through(name, curated, lambda n: matlab_link(n, folders[n], up))
+            f["links"] = [("Use", through)] if through else []
+            f["links"] += [("Python", other)] if other else []
             f["links"] += [*guide("matlab", name), ("Source", matlab_source.link(f["path"]))]
     for obj in python_objs:
         names = sorted(partners.get(id(obj), []), key=str.lower)
@@ -415,7 +474,9 @@ def add_entry_links(docs_root: Path, matlab: dict[str, list[dict]], python_objs:
             if n in notes:
                 text += f". **Difference:** {cell(notes[n])}"
         # A name that two modules define cannot be told apart on the guide pages.
-        obj["links"] = [("MATLAB", text)] if text else []
+        through = called_through(obj["name"], curated, lambda n: python_link(first[n], up)) if obj["name"] not in folders else ""
+        obj["links"] = [("Use", through)] if through else []
+        obj["links"] += [("MATLAB", text)] if text else []
         if defined[obj["name"]] == 1:
             obj["links"] += guide("python", obj["name"])
         obj["links"].append(("Source", python_source.link(obj["path"], obj["line"])))
@@ -446,21 +507,30 @@ def render_finder(matlab: dict[str, list[dict]], python_objs: list[dict], curate
         f"{len(paired)} functions of {M} have a counterpart in Python.{counted}",
         "", "| MATLAB | Python | Summary |", "|---|---|---|",
     ]
+
+    def through(name: str, link) -> str:
+        text = called_through(name, curated, link)
+        return f" **Use** {cell(text)}." if text else ""
+
+    first = {obj["name"]: obj for obj in reversed(python_objs)}
     for name in paired:
         text = summaries[name] or (curated["pairs"][name]["summary"] if name in curated["pairs"] else "")
         note = f" **Difference:** {cell(curated['notes'][name])}" if name in curated["notes"] else ""
+        note = through(name, lambda n: matlab_link(n, folders[n])) + note
         lines.append(f"| {matlab_link(name, folders[name])} | {counterpart(name, curated)} | {cell(myst_inline(text))}{note} |")
 
     if alone:
         lines += ["", "## In MATLAB only", "", "| MATLAB | Summary | In Python |", "|---|---|---|"]
         for name in alone:
             reason = curated["not_ported"].get(name, "No counterpart is recorded.")
-            lines.append(f"| {matlab_link(name, folders[name])} | {cell(myst_inline(summaries[name]))} | {cell(reason)} |")
+            lines.append(f"| {matlab_link(name, folders[name])} | {cell(myst_inline(summaries[name]))}{through(name, lambda n: matlab_link(n, folders[n]))} | {cell(reason)} |")
 
     if python_alone:
         lines += ["", "## In Python only", "", f"No counterpart in MATLAB is recorded for these functions and classes of {P}.",
                   "", "| Python | Summary |", "|---|---|"]
-        lines += [f"| {python_link(obj)} | {cell(myst_inline(obj['summary']))} |" for obj in python_alone]
+        for obj in python_alone:
+            note = through(obj["name"], lambda n: python_link(first[n])) if obj["name"] not in folders else ""
+            lines.append(f"| {python_link(obj)} | {cell(myst_inline(obj['summary']))}{note} |")
 
     if former:
         lines += ["", f"## Names of {former['version']}", "", cell(former["text"]), "",
@@ -488,13 +558,24 @@ def generate(docs_root: Path) -> None:
     curated = read_pairs({f["name"]: folder for folder, funcs in matlab.items() for f in funcs}, python_objs)
     add_entry_links(docs_root, matlab, python_objs, curated)
 
+    up = "../../"
+    folders = {f["name"]: folder for folder, funcs in matlab.items() for f in funcs}
+    defined = Counter(obj["name"] for obj in python_objs)
+    python_by_name = {obj["name"]: obj for obj in python_objs if defined[obj["name"]] == 1}
+
+    def in_matlab(name: str) -> str | None:
+        return matlab_link(name, folders[name], up) if name in folders else None
+
+    def in_python(name: str) -> str | None:
+        return python_link(python_by_name[name], up) if name in python_by_name else None
+
     matlab_links: list[tuple[str, str]] = []
     for folder, title in MATLAB_CATEGORIES:
         funcs = matlab.get(folder, [])
         if not funcs:
             continue
         (api_dir / "matlab" / f"{folder}.md").write_text(
-            render_matlab_page(title, folder, funcs), encoding="utf-8"
+            render_matlab_page(title, folder, funcs, in_matlab), encoding="utf-8"
         )
         matlab_links.append((title, f"{folder}.md"))
     (api_dir / "matlab" / "index.md").write_text(
@@ -513,7 +594,7 @@ def generate(docs_root: Path) -> None:
         title = PY_PACKAGE_TITLES.get(package, package)
         dotted = PROJECT.python_package if package == "_toplevel" else f"{PROJECT.python_package}.{package}"
         (api_dir / "python" / f"{package}.md").write_text(
-            render_python_page(title, dotted, objs), encoding="utf-8"
+            render_python_page(title, dotted, objs, in_python), encoding="utf-8"
         )
         python_links.append((title, f"{package}.md"))
     (api_dir / "python" / "index.md").write_text(

@@ -6,11 +6,8 @@ Flux variability gives the extremes that a reaction can reach. Sampling draws ma
 
 | MATLAB | Python | Purpose |
 |---|---|---|
-| `randomSampling` | `random_sampling` | sample the flux space |
-| `sampleACHR` | `random_sampling` (`method='achr'`) | hit-and-run Markov chain Monte Carlo (MCMC) |
-| `sampleCHRR` | `random_sampling` (`method='chrr'`) | hit-and-run with rounding, for thin polytopes |
-| `sampleCRHMC` | `sample_crhmc`, `random_sampling` (`method='crhmc'`) | constrained Riemannian Hamiltonian Monte Carlo (CRHMC), for large and enzyme-constrained models; the default method, which is replaced by ACHR with a warning if the compiled solver is not available |
-| no equivalent | `find_good_reactions` | reactions usable as random objectives |
+| `randomSampling` | `random_sampling` | sample the flux space with one of [four methods](#choosing-a-method) |
+| `randomSampling` (output `goodRxns`) | `find_good_reactions` | reactions usable as random objectives |
 | `getAllowedBounds` | `flux_variability_analysis` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | the ranges that sampling fills in |
 
 ## Setup
@@ -134,6 +131,15 @@ A sampled mean describes the shape of the feasible space and does not predict an
 
 ## Choosing a method
 
+The argument `method` of `randomSampling` (Python `random_sampling`) selects the method:
+
+| Method | Description |
+|---|---|
+| `crhmc` | constrained Riemannian Hamiltonian Monte Carlo (CRHMC), for large and enzyme-constrained models |
+| `achr` | artificially centred hit-and-run, a Markov chain Monte Carlo (MCMC) method |
+| `chrr` | coordinate hit-and-run with rounding, an MCMC method for thin polytopes |
+| `randomObjective` (Python `random_objective`) | the optimum of a random objective for each sample |
+
 The default method of both toolboxes is `crhmc`, which is shown in [Sampling with CRHMC](#sampling-with-crhmc). Without the compiled solver, both toolboxes give a warning and sample with `achr`. The examples in the other sections name `achr` or `chrr`, which need no compiled solver.
 
 The choice depends on the size of the model. The three methods were measured in MATLAB with 1 core per run, and [Comparing sampling methods](sampling-methods.md) has the numbers. A split R-hat below 1.01 means that independent runs agree.
@@ -214,7 +220,7 @@ FRDS2  sampled 1 to 998
 growth sampled 0.01 to 0.10, mean 0.05
 ```
 
-`idx` is the index of `FRDS2` and `biomassOUT` from [Distribution and range](#distribution-and-range). `randomSampling` returns `info` as its third output, after `goodRxns`. `sampleCRHMC(model, 200, 1)` is the same call and returns `info` as its second output.
+`idx` is the index of `FRDS2` and `biomassOUT` from [Distribution and range](#distribution-and-range). `randomSampling` returns `info` as its third output, after `goodRxns`.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -242,7 +248,6 @@ FRDS2  sampled 2 to 996
 growth sampled 0.01 to 0.10, mean 0.05
 ```
 
-`sample_crhmc(model, 200, seed=1)` is the same call. It returns the samples as an array of reactions by samples, and `info`.
 :::
 ::::
 
@@ -257,7 +262,7 @@ What differs from `achr` and `chrr`:
 - Run length. `thinning` and `nBurnin` (Python `thinning` and `warmup`) are ignored with a warning. `maxTime` (Python `max_time`) ends the run earlier with a warning, by default after 3600 s, and `info.terminateReason` (Python `info.terminate_reason`) gives the reason. If `info.rhatMax` (Python `info.rhat_max`) stays above 1.01, raise `maxTime` (Python `max_time`) or the number of samples, or combine runs with different seeds.
 - Seed. `seed` is returned in `info.seed`, and the same seed gives the same samples with the same solver files on the same processor.
 
-A reaction with a range below `minFluxWidth` (Python `min_flux_width`) is fixed only when no wider reaction gets a smaller range from it. One that is coupled to a wider reaction stays free and is listed in `info.thinFreeRxns` (Python `info.thin_free_rxns`). When the problem with these reactions free cannot be sampled, `sampleCRHMC` (Python `sample_crhmc`) repeats the run with them fixed and gives a warning (`RAVEN:sampling` in MATLAB, `SamplingWarning` in Python). The draws of the reactions coupled to the fixed ones are then skewed, `info.fallback` is true, and `info.fallbackReason` (Python `info.fallback_reason`) gives the reason. With `'fallback', false` (Python `fallback=False`) the function stops with an error instead.
+A reaction with a range below `minFluxWidth` (Python `min_flux_width`) is fixed only when no wider reaction gets a smaller range from it. One that is coupled to a wider reaction stays free and is listed in `info.thinFreeRxns` (Python `info.thin_free_rxns`). When the problem with these reactions free cannot be sampled, the method repeats the run with them fixed and gives a warning (`RAVEN:sampling` in MATLAB, `SamplingWarning` in Python). The draws of the reactions coupled to the fixed ones are then skewed, `info.fallback` is true, and `info.fallbackReason` (Python `info.fallback_reason`) gives the reason. With `'fallback', false` (Python `fallback=False`) the function stops with an error instead.
 
 ## Sampling a constrained state
 

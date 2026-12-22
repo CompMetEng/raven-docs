@@ -8,12 +8,13 @@ The documentation build does not run the commands below.
 
 ## Refresh the copies
 
-The two RAVEN tutorial copies are deliberate duplicates and do not follow the `RAVEN` submodule automatically. After a submodule bump that changes either model, refresh the copies and run the examples again:
+The four files from the tutorials of RAVEN are deliberate duplicates and do not follow the `RAVEN` submodule automatically. After a submodule bump that changes one of them, refresh the copies and run the examples again:
 
 ```bash
 cp "RAVEN/tutorials/data/models/smallYeast.yml" docs/data/smallYeast.yml
 cp "RAVEN/tutorials/data/empty.xml" docs/data/empty.xml
 cp "RAVEN/tutorials/data/models/smallYeastBad.yml" docs/data/smallYeastBad.yml
+cp "RAVEN/tutorials/data/omics/expression.txt" docs/data/expression.txt
 python scripts/run_examples.py
 ```
 

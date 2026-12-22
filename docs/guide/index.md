@@ -1,6 +1,6 @@
 # Guide
 
-Each page of the guide covers one task, with MATLAB and Python examples side by side. The pages can be read in the order below or one at a time; [What is a genome-scale model?](genome-scale-models.md) is the first, and a reader who knows these models starts at [Getting started](getting-started.md). [About the examples](executed-examples.md) describes how the examples are checked and explains the badge on functions that come from cobrapy.
+Each page of the guide covers one task, with MATLAB and Python examples side by side. The pages can be read in the order below or one at a time; [What is a genome-scale model?](genome-scale-models.md) is the first, and a reader who knows these models starts at [Getting started](getting-started.md). [About the examples](#about-the-examples) describes how the examples are checked and explains the badge on functions that come from cobrapy.
 
 ## Pages
 
@@ -34,32 +34,34 @@ Each page of the guide covers one task, with MATLAB and Python examples side by 
 17. [Reconstruction from homology](homology.md): aligning a proteome against the genes of a template model, and the effect of the cut-offs.
 18. [Reconstruction from KEGG](kegg.md): a draft without a template model, and what such a draft lacks.
 19. [Context-specific models with ftINIT](init.md): integrating omics data and extracting a cell-line model from Human-GEM and RNA-seq data.
+20. [A published reconstruction: *Hansenula polymorpha*](../protocol/index.md): what a genome-scale reconstruction from two templates needs in addition. MATLAB; not executed.
 
 ### Analysis and repair
 
-20. [Metabolic tasks](tasks.md): defining what a model must be able to do and checking that it keeps that ability.
-21. [Deletions and essentiality](deletions.md): knockouts, essential genes and reactions, and MOMA.
-22. [Gap-filling](gap-filling.md): closing the gaps of a draft model.
-23. [Flux variability and alternative optima](fva.md): the range of each flux at the optimum, and which fluxes the model determines uniquely.
-24. [Random sampling](sampling.md): the flux distribution behind those ranges, its conditioning on a state, and the choice of a sampling method.
-25. [Comparing sampling methods](sampling-methods.md): effective sample size per core-second, split R-hat and agreement of three sampling methods on four models, and the model types they suit.
+21. [Metabolic tasks](tasks.md): defining what a model must be able to do and checking that it keeps that ability.
+22. [Deletions and essentiality](deletions.md): knockouts, essential genes and reactions, and MOMA.
+23. [Gap-filling](gap-filling.md): closing the gaps of a draft model.
+24. [Flux variability and alternative optima](fva.md): the range of each flux at the optimum, and which fluxes the model determines uniquely.
+25. [Random sampling](sampling.md): the flux distribution behind those ranges, its conditioning on a state, and the choice of a sampling method.
+26. [Comparing sampling methods](sampling-methods.md): effective sample size per core-second, split R-hat and agreement of three sampling methods on four models, and the model types they suit.
 
 ### Comparing and engineering
 
-26. [Combining and simplifying models](combining.md): merging models on metabolite names and taking a model apart.
-27. [Comparing models](comparing.md): the differences between two models and their effect on predictions.
-28. [Engineering targets](engineering.md): FSEOF for over-production targets and reporter metabolites for the metabolites around a transcriptional response.
+27. [Combining and simplifying models](combining.md): merging models on metabolite names and taking a model apart.
+28. [Comparing models](comparing.md): the differences between two models and their effect on predictions.
+29. [Engineering targets](engineering.md): FSEOF for over-production targets and reporter metabolites for the metabolites around a transcriptional response.
 
-The files that the examples load are listed in [Example data](../data/README.md).
+## About the examples
 
-## Protocol and legacy tutorials
+The files that the examples load are listed in [Example data](../data/README.md). The scripts of the original RAVEN tutorials (MATLAB) are in the folder [`tutorials/`](https://github.com/CompMetEng/RAVEN/tree/develop/tutorials) of the RAVEN repository.
 
-| Resource | Content |
-|---|---|
-| [GEM reconstruction protocol, *H. polymorpha*](../protocol/index.md) | Homology-based reconstruction of `hanpo-GEM`, from the template models to a draft that grows on methanol. MATLAB; not executed. |
-| [Legacy tutorials](../tutorials/index.md) | Five exercises from the original RAVEN paper (Agren et al., 2013), adapted to run with current RAVEN and otherwise unchanged. MATLAB. |
+(executed-examples)=
+A workflow runs the code on the task pages every week and after each change, with the latest development versions of RAVEN and raven-toolbox, MATLAB and Python separately ([Guide examples](https://github.com/CompMetEng/raven-docs/actions/workflows/examples.yml)). A run fails when a block raises an error or prints another output than the page. The blocks of a page run in order in one session, so a block uses what the preceding blocks made, and a page is read from its Setup section.
 
-The task pages are for looking up a single task. The protocol follows one reconstruction in order.
+Two pages and part of another are not executed. [Reconstruction from KEGG](kegg.md) downloads tens of megabytes and takes minutes, and the Human-GEM steps of [Context-specific models with ftINIT](init.md) take hours. Both pages quote the run that their numbers come from. [A published reconstruction](../protocol/index.md) takes hours and prints no output. A few further blocks are marked as not run on their own page, with the reason.
+
+(cobrapy)=
+In the Python part of a page, a function that comes from cobrapy has a {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` badge that links to the cobrapy documentation, and its import line shows where it lives (`from cobra.io import read_sbml_model`). The page [Find a function](../find-a-function.md) lists the functions of cobrapy that replace a RAVEN function.
 
 ```{toctree}
 :hidden:
@@ -102,6 +104,7 @@ reconstruction
 homology
 kegg
 init
+../protocol/index
 ```
 
 ```{toctree}
@@ -127,16 +130,7 @@ engineering
 
 ```{toctree}
 :hidden:
-:caption: Data and examples
+:caption: Data
 
 ../data/README
-executed-examples
-```
-
-```{toctree}
-:hidden:
-:caption: Protocol and tutorials
-
-../protocol/index
-../tutorials/index
 ```

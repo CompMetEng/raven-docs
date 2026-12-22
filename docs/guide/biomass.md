@@ -163,7 +163,7 @@ for name, value in fractions.items():
 
 The total is the value to check. One unit of flux through the biomass pseudoreaction consumes one gram of cell, which gives the growth rate the unit `/h`, so the fractions sum to about 1 g/gDW. A total far from 1 has two common causes: a component was edited without rebalancing, or a mass strategy is wrong. In the first case the predicted growth rates are wrong, by an amount that depends on the component. In the second case the model is unaffected and the calculated fractions are wrong. The total of the unedited yeast-GEM is 1.0068. The protons that balance the charge of a pseudoreaction, `proton_met` in the configuration, are not part of the biomass and do not count in the fractions.
 
-The lipid chain pseudoreaction is not in the configuration. The backbone pseudoreaction contains the mass of whole lipids, 0.0873 g/gDW. The acyl chains in the chain pseudoreaction, 0.0428 g/gDW, are part of that mass, and counting them again would make the total too large. The step [lipid curation](../protocol/lipid-curation.md) of the protocol explains the representation.
+The lipid chain pseudoreaction is not in the configuration. The backbone pseudoreaction contains the mass of whole lipids, 0.0873 g/gDW. The acyl chains in the chain pseudoreaction, 0.0428 g/gDW, are part of that mass, and counting them again would make the total too large. [Pooled and SLIME lipid models](lipids.md#the-two-formulations) explains the representation.
 
 ## Changing one component
 
@@ -340,4 +340,4 @@ The data here are made by the model itself: the uptake of the model with GAM 40 
 - [Simulating growth with FBA](fba.md): the source of the growth rate that these units belong to.
 - [Editing an existing model](editing.md): changing a pseudoreaction by hand.
 - [Annotation](annotation.md): SBO terms, cross-references, thermodynamic data, SMILES and protein masses.
-- [GEM reconstruction protocol: biomass composition](../protocol/biomass.md): building the pseudoreactions from measurements for a new organism.
+- [Origin of the biomass coefficients](../protocol/index.md#origin-of-the-biomass-coefficients): the pseudoreactions of a new organism, from measurements and from the genome.

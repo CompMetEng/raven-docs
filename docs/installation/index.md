@@ -1,4 +1,4 @@
-# Installation
+# Install and upgrade
 
 RAVEN runs in MATLAB (the RAVEN toolbox) and in Python (the package raven-toolbox). Both build models for the same workflows, some algorithms differ between them ([Tuned parameter defaults](../tuned-parameters.md)), and the workflow determines which to use.
 
@@ -13,6 +13,8 @@ RAVEN runs in MATLAB (the RAVEN toolbox) and in Python (the package raven-toolbo
 | `checkRaven` printed warnings, or a Python tool is missing | [If a check fails](#if-a-check-fails) |
 | I choose or change the solver | [Choosing a solver](#choosing-a-solver) |
 | I upgrade or remove an installation | [MATLAB](raven.md#upgrade) and [Python](python.md#upgrade) |
+| I have scripts or models from RAVEN 2 | [Upgrade from RAVEN 2](../raven3-migration.md) |
+| I choose between MATLAB and Python | [Comparison of RAVEN and raven-toolbox](../raven3-vs-raven-toolbox.md) |
 
 ## Requirements
 
@@ -98,4 +100,6 @@ Installation problems are reported as an issue on [RAVEN](https://github.com/Com
 raven
 python
 data-and-binaries
+../raven3-migration
+../raven3-vs-raven-toolbox
 ```

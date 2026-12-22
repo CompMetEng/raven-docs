@@ -12,6 +12,7 @@ A model that loads and solves can be wrong. Four checks come before a result is 
 | `canExchange` | `gap_report` | metabolites that the model can make or consume with its medium |
 | `findLeakMetabolite` | `find_leak_metabolite`, `gap_report` | mass produced from nothing |
 | `gapReport` | `gap_report` | one summary of the gaps |
+| `addRxns` | `add_reactions_from_equations` | temporary reactions for the test of the cofactors |
 
 ## Setup
 
@@ -279,6 +280,84 @@ one leak: ['F6P_c', 'GP_c', 'PYR_c']
 
 The leak-test functions assume that every metabolite can be excreted during the test. `canExchange` (Python `gap_report`) adds an output reaction for each metabolite that it checks, and `findLeakMetabolite` (Python `find_leak_metabolite`) takes `allowExcretion` (Python `allow_excretion`), which is true by default. A hand-written loop adds the outlets explicitly. Testing one demand reaction at a time without outlets for the by-products reports zero leaks in this model where 33 are present, because the stoichiometry of a leaking reaction blocks it.
 :::
+
+## Errors hidden by cofactors
+
+A reaction that makes matter can stay unnoticed when it needs ATP, NADH or NADPH that the closed model cannot supply. Three temporary reactions supply and remove these cofactors without a cost, and a wrong reaction then carries flux. The example closes the uptake of glucose and oxygen and maximises the sum of all products, before and after the three reactions are added. The minimum of the total flux leaves the reactions that the production needs.
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+products = {'acOUT', 'biomassOUT', 'co2OUT', 'ethOUT', 'glyOUT'};
+starved = setParam(model, 'eq', {'glcIN', 'o2IN'}, 0);
+starved = setParam(starved, 'obj', products, 1);
+sol = solveLP(starved);
+fprintf('products: %.0f\n', abs(sol.f));
+
+free.rxns = {'FREE_ATP', 'FREE_NADH', 'FREE_NADPH'};
+free.equations = {'ATP <=> ADP + phosphate', 'NAD(+) <=> NADH', 'NADP(+) <=> NADPH'};
+starved = addRxns(starved, free, 'eqnType', 2, 'compartment', 'c');
+sol = solveLP(starved, 1);
+fprintf('products with free cofactors: %.0f\n', sol.f);
+active = find(abs(sol.x) > 1e-6);
+eqns = constructEquations(starved, starved.rxns(active));
+for i = 1:numel(active)
+    fprintf('  %s: %s\n', starved.rxns{active(i)}, eqns{i});
+end
+```
+
+```text
+products: 0
+products with free cofactors: 1000
+  ethOUT: ethanol[c] =>
+  ADH1: acetaldehyde[c] + NADH[c] => 2 ethanol[c] + NAD(+)[c]
+  ADH2: ethanol[c] + NADP(+)[c] => acetaldehyde[c] + NADPH[c]
+  FREE_NADH: NAD(+)[c] <=> NADH[c]
+  FREE_NADPH: NADP(+)[c] <=> NADPH[c]
+```
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+from cobra.flux_analysis import pfba
+from raven_toolbox.manipulation import add_reactions_from_equations
+
+products = ["acOUT", "biomassOUT", "co2OUT", "ethOUT", "glyOUT"]
+starved = model.copy()
+for reaction in ("glcIN", "o2IN"):
+    starved.reactions.get_by_id(reaction).bounds = (0, 0)
+starved.objective = {starved.reactions.get_by_id(r): 1 for r in products}
+print(f"products: {abs(starved.slim_optimize()):.0f}")
+
+add_reactions_from_equations(starved, [
+    {"id": "FREE_ATP", "equation": "ATP <=> ADP + phosphate"},
+    {"id": "FREE_NADH", "equation": "NAD(+) <=> NADH"},
+    {"id": "FREE_NADPH", "equation": "NADP(+) <=> NADPH"},
+], mets_by="name", compartment="c")
+print(f"products with free cofactors: {starved.slim_optimize():.0f}")
+fluxes = pfba(starved).fluxes
+for id_ in fluxes[fluxes.abs() > 1e-6].index:
+    print(f"  {id_}: {starved.reactions.get_by_id(id_).reaction}")
+```
+
+```text
+products: 0
+products with free cofactors: 1000
+  ethOUT: ETH_c -->
+  ADH1: ACA_c + NADH_c --> 2.0 ETH_c + NAD_c
+  ADH2: ETH_c + NADP_c --> ACA_c + NADPH_c
+  FREE_NADH: NAD_c <=> NADH_c
+  FREE_NADPH: NADP_c <=> NADPH_c
+```
+:::
+::::
+
+The model makes ethanol from nothing. `ADH1` makes two ethanol from one acetaldehyde, and `ADH2` turns one of them into acetaldehyde again. `ADH1` needs NADH and `ADH2` makes NADPH, so the pair is inactive until the cofactors are free. The correct coefficient of ethanol in `ADH1` is 1. The same test on `smallYeast` gives no product.
+
+The three reactions leave out water and protons, and they are removed after the test, because a model that keeps them has free energy.
 
 ## Comparison with a trusted model
 

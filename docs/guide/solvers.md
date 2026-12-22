@@ -6,10 +6,9 @@ Most simulations on this site solve a linear program (LP). Some gap-filling func
 
 | MATLAB | Python | Purpose |
 |---|---|---|
-| `setRavenSolver` | `Configuration` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | select the solver |
+| `setRavenSolver` | `Configuration`, `Model.solver` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | select the solver |
 | `checkRaven` | no equivalent | test the solver |
 | `solveLP` | `Model.optimize` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | solve and return a solution object |
-| `optimizeProb` | `Model.solver` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | solve a problem that the toolbox built |
 | no equivalent | `optimize_model` | solve and return a solution with its status when the problem is infeasible, on every solver |
 | no equivalent | `constraint_shadow_prices` | shadow prices of named constraints after a solve |
 

@@ -147,4 +147,4 @@ changeCobraSolver('glpk');   % or any solver the COBRA Toolbox supports
 setRavenSolver('cobra');
 ```
 
-`ravenCobraWrapper` converts a model between the RAVEN struct and the COBRA Toolbox structure ([COBRA Toolbox conversion](../raven3-vs-raven-toolbox/what-each-has.md#cobra-toolbox-conversion)).
+`ravenCobraWrapper` converts a model between the RAVEN struct and the COBRA Toolbox structure ([COBRA Toolbox conversion](../raven3-vs-raven-toolbox.md#cobra-toolbox-conversion)).

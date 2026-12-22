@@ -16,18 +16,18 @@ The changes below were found by comparing RAVEN 2.11 with RAVEN 3 in the code. T
 | `qMOMA(...)`, `solveQP(...)` | Removed. RAVEN 3 has no code that depends on `quadprog` of the Optimization Toolbox |
 | `findGeneDeletions(...)` with `analysisType`, `refModel` or `oeFactor` | The arguments are removed together with `qMOMA` (MOMA-based over-expression analysis), and so are the test types `'sgo'` and `'dgo'`. Single and double gene deletion (`sgd`, `dgd`) by flux balance analysis (FBA) remain. More than the `'testType'` argument raises `parseRAVENargs:tooManyArgs` |
 | `checkRxn(...)` | Removed without a direct successor. To find why a reaction cannot carry flux, use `gapfilling/findLeakMetabolite.m`, `gapfilling/canExchange.m` or `gapfilling/checkProduction.m` |
-| `dispEM(...)`, `followFluxes(...)`, `followChanged(...)`, `printModel(...)`, `mapCompartments(...)`, `getExpressionStructure(...)`, `getMetsInComp(...)` | Removed. [Removed functionality](#removed-functionality) gives the replacements where one exists |
+| `dispEM(...)`, `followFluxes(...)`, `followChanged(...)`, `printModel(...)`, `mapCompartments(...)`, `getExpressionStructure(...)`, `getMetsInComp(...)` | Removed. [Find a function](../find-a-function.md#names-of-raven-2) gives the replacements where one exists |
 | Any function in `external/metacyc/` | Folder removed, with the 7 functions of the MetaCyc-based reconstruction. RAVEN 3 has no replacement |
 | Any function in `pathway/` or `plotting/` | Folders removed, with 16 functions for visualisation and plotting, such as `drawMap`, `drawPathway`, `markPathwayWithFluxes` and `setOmicDataToRxns`. RAVEN 3 has no replacement; the COBRA Toolbox and Escher provide plotting |
-| Any function in `legacy/` | Folder removed. RAVEN 3 has no replacement (see [Removed functionality](#removed-functionality)) |
+| Any function in `legacy/` | Folder removed. RAVEN 3 has no replacement |
 | `getGenesFromKEGG`, `getMetsFromKEGG`, `getRxnsFromKEGG`, `constructMultiFasta`, `getWSLpath`, `getBlastFromExcel` | Removed (see [Reconstruction: KEGG and homology pipelines](#kegg-reconstruction)) |
 | `getToolboxVersion(...)` | Removed as a function of its own. It is a local function of `exportForGit` |
-| `parallelPoolRAVEN(...)` | Renamed `parallelWorkersRAVEN`, with a different signature and output (see [Renamed and merged functions](#renamed-merged-and-consolidated-functions)) |
+| `parallelPoolRAVEN(...)` | Renamed `parallelWorkersRAVEN`, with a different output. RAVEN 2 returned `[ps, oldPoolAutoCreate]`, and RAVEN 3 returns the number of workers for `parfor` |
 | `getModelFromKEGG(keggPath, keepSpontaneous, keepUndefinedStoich, keepIncomplete, keepGeneral)` | Raises `parseRAVENargs:tooManyArgs`, because `keggPath` is removed and the function has four optional parameters |
 | `getKEGGModelForOrganism(...)` with 13 to 15 positional arguments | The parameters `nSequences` and `seqIdentity` are removed. A call with 14 or 15 arguments raises `parseRAVENargs:tooManyArgs`. A non-empty 13th argument, which is `nSequences` in RAVEN 2, is read as `globalModel` |
 | `getPhylDist(keggPath, onlyInKingdom)` | Raises `parseRAVENargs:tooManyArgs`, because `keggPath` is removed |
 | `writeYAMLmodel(model, fileName, preserveQuotes, sortIds)` with four arguments | Raises `parseRAVENargs:tooManyArgs`. The RAVEN 3 signature is `(model, fileName, sortIds)` |
-| `scoreModel(...)` with `'best'` at position 7, 8 or 9 among all arguments, or with `hpaLevelScores` at position 9 | `'best'` raises `RAVEN:badInput`, and `hpaLevelScores` at position 9 raises an error, because positions 7 to 9 are `isozymeScoring`, `complexScoring` and `multipleCellScoring` in RAVEN 3 (see [Gene scoring with `scoreModel`](structure-and-renames.md#gene-scoring-with-scoremodel)) |
+| `scoreModel(...)` with `'best'` at position 7, 8 or 9 among all arguments, or with `hpaLevelScores` at position 9 | `'best'` raises `RAVEN:badInput`, and `hpaLevelScores` at position 9 raises an error, because positions 7 to 9 are `isozymeScoring`, `complexScoring` and `multipleCellScoring` in RAVEN 3 (see [Gene scoring with `scoreModel`](#gene-scoring-with-scoremodel)) |
 
 ## Changes that alter results without an error
 
@@ -40,7 +40,7 @@ The same call on the same model gives a different output. Positions count all ar
 | `getModelFromKEGG(keggPath)` to `getModelFromKEGG(keggPath, keepSpontaneous, keepUndefinedStoich[, keepIncomplete])` | A call with one to four positional arguments shifts. The first argument, `keggPath` in RAVEN 2, is read as `keepSpontaneous` and has no effect. Each later argument is read as the next parameter in the RAVEN 2 order, so a different class of reactions is removed |
 | `getPhylDist(keggPath)` | `keggPath` is read as `'onlyInKingdom'` and has no effect. The function returns the full distance matrix |
 | `writeYAMLmodel(model, fileName, true)` | The third argument is read as `sortIds`, so the IDs are sorted. RAVEN 2 read it as `'preserveQuotes'` |
-| `scoreModel` | The default score of a reaction with an `and` rule differs, positions 7 to 11 hold other arguments, and a gene that is absent from the data receives `NaN` instead of `-Inf`. [Gene scoring with `scoreModel`](structure-and-renames.md#gene-scoring-with-scoremodel) gives the table of positions and the call that returns the RAVEN 2 scores |
+| `scoreModel` | The default score of a reaction with an `and` rule differs, positions 7 to 11 hold other arguments, and a gene that is absent from the data receives `NaN` instead of `-Inf`. [Gene scoring with `scoreModel`](#gene-scoring-with-scoremodel) gives the table of positions and the call that returns the RAVEN 2 scores |
 | `parseScores(file)` | The default predictor is `'deeploc'`. RAVEN 2 used `'wolf'`. |
 | `randomSampling(model, n)` | The default `method` is `'crhmc'`, and `'achr'` runs with a warning if the compiled solver cannot be provided. RAVEN 2 ran the random-objective method, which `'randomObjective'` selects. The output `goodRxns` is empty for `'crhmc'`, `'achr'` and `'chrr'`. The function has the parameters `nObjectives`, `seed`, `method`, `thinning` and `nBurnin` and a third output, `info` |
 | `getModelFromHomology`, `strictness=3` | The best hit is the hit with the highest bitscore. RAVEN 2 selected the hit with the lowest E-value. No parameter selects the criterion (see [Reconstruction: KEGG and homology pipelines](#kegg-reconstruction)) |
@@ -75,6 +75,33 @@ The same call on the same model gives a different output. Positions count all ar
 | `mergeCompartments` | The merged metabolite is the copy in compartment `s` or, failing that, the copy whose ID sorts first in character code order, with every field of that copy. RAVEN 2 kept the copy that came first in `model.mets` |
 
 The [changelog](https://github.com/CompMetEng/RAVEN/blob/develop/CHANGELOG.md) lists further bug fixes that can change results.
+
+## Gene scoring with `scoreModel`
+
+RAVEN 2 has `INIT/scoreComplexModel.m` and `hpa/scoreModel.m`. RAVEN 3 has one `scoreModel`, which the legacy method tINIT and its replacement ftINIT call with different settings. A call written for `hpa/scoreModel.m` differs as follows (checked against 2.11).
+
+RAVEN 2 scored a reaction by the best or the average score over all its genes. RAVEN 3 applies `isozymeScoring` (default `'max'`) to the `or` parts and `complexScoring` (default `'min'`) to the `and` parts of the rule, so a reaction with an `and` rule gets a different default score.
+
+Positions count all arguments of the call, required ones included. In `scoreModel(model, hpaData, arrayData, tissue, celltype, ...)` the model is position 1 and `celltype` is position 5.
+
+| Position | RAVEN 2 | RAVEN 3 |
+|---|---|---|
+| 7 | `multipleGeneScoring` (`'best'` or `'average'`, default `'best'`) | `isozymeScoring` (`'min'`, `'max'`, `'median'` or `'average'`, default `'max'`) |
+| 8 | `multipleCellScoring` (`'best'` or `'average'`, default `'best'`) | `complexScoring` (same values, default `'min'`) |
+| 9 | `hpaLevelScores` | `multipleCellScoring` (`'max'` or `'average'`, default `'max'`) |
+| 10 | none | `hpaLevelScores` |
+| 11 | none | `dataPrecedence` (`'gene'` or `'reaction'`, default `'gene'`) |
+
+A call with `'best'` at position 7, 8 or 9 raises `RAVEN:badInput`, and a `hpaLevelScores` structure at position 9 raises an error. The value `'average'` at position 7 is read as `isozymeScoring`, which does not apply to `and` rules. The value `'average'` at position 8, which RAVEN 2 read as `multipleCellScoring`, is read as `complexScoring` without an error. The average then runs over the genes of an `and` rule, and RAVEN 2 averaged over the cell types.
+
+With `dataPrecedence` set to `'gene'`, RAVEN 3 scores each gene from its HPA data and otherwise from the array data. RAVEN 2 ignored the array data of a reaction when one of its genes had HPA data, which is `'reaction'` in RAVEN 3. A gene that is absent from the data receives `NaN` in `geneScores`, and RAVEN 2 returned `-Inf`. The function `getINITModel` converts `NaN` back to `-Inf` and passes `'max'` for `isozymeScoring` and for `complexScoring`, and `'reaction'` for `dataPrecedence`. These settings give the default reaction scores of the RAVEN 2 `hpa/scoreModel`:
+
+```matlab
+rxnScores = scoreModel(model, hpaData, arrayData, tissue, celltype, ...
+    'complexScoring', 'max', 'dataPrecedence', 'reaction');
+```
+
+The scores can still differ for a gene that was measured in some cell types of the tissue and not in others. RAVEN 2 counted a missing cell type as 0, and RAVEN 3 leaves it out. For the RAVEN 2 value `'average'` of `multipleGeneScoring`, set both `isozymeScoring` and `complexScoring` to `'average'` in this call. The result equals that of RAVEN 2 for rules that contain only `and` or only `or`.
 
 ## Changes to error and warning identifiers
 
