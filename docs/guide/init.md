@@ -188,6 +188,8 @@ Scoring has two steps. `gene_scores_from_expression` scores the genes, and `scor
 
 The score of a gene is 5·ln(level / reference), clamped to [−5, 10]. The reference level is `threshold` (Python `reference`). With a reference of 1 TPM, all genes above 7.4 TPM score 10 and all genes below 0.37 TPM score −5. A gene at its reference scores zero. A reaction with a score of zero gets −0.1 before the optimisation, which is a weak reason to remove it.
 
+One level for all genes suits models that are built from TPM values one by one, at different times or from few samples, because each model depends on its own sample only. The mean of each gene over the samples suits a question about the differences between the samples. It is set with `arrayData.threshold = mean(arrayData.levels, 2, 'omitnan')` (Python `reference=tpm.mean(axis=1).to_dict()`). Every model then depends on all samples in the table, so the same table is used for each model and reported with the result. A threshold in place of the mean changed 1950 to 3056 reactions of a model, about as many as another cell line ([Expression reference in ftINIT](../parameter-tuning/studies/ftinit-expression-reference.md)).
+
 ::::{python} The example shows the clamp on three genes.
 <!-- run-examples: skip -->
 
@@ -395,7 +397,7 @@ print(sum(1 for result in report if result.passed), "of", len(report), "tasks pa
 :::
 ::::
 
-The result is compared with the template and with the other samples. [Quality control](quality-control.md) covers the structural checks, and the [GEM comparison](https://sysbiochalmers.github.io/Human-GEM-guide/gem_comparison/) of the Human-GEM guide covers the comparison of many extracted models.
+The result is compared with the template and with the other samples. A difference of fewer than about 150 reactions between two models of Human-GEM has no meaning, because two Gurobi builds from the same data with different seeds differ by about 100 to 150 reactions ([Reproducibility of ftINIT](../parameter-tuning/studies/ftinit-determinism.md)). Models that are compared are built with the same solver. [Quality control](quality-control.md) covers the structural checks, and the [GEM comparison](https://sysbiochalmers.github.io/Human-GEM-guide/gem_comparison/) of the Human-GEM guide covers the comparison of many extracted models.
 
 :::{admonition} Troubleshooting
 :class: warning

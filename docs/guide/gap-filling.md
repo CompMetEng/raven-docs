@@ -15,6 +15,17 @@ A draft model has holes: reactions that cannot carry flux because an upstream st
 
 `gapFillTopological` (Python `analyse_topology`) needs no solver. Its seeds are the metabolites of the uptake reactions, and its targets are the metabolites of the objective reaction, unless both are given.
 
+## Choice of function
+
+| Question | Function | Reactions that it adds |
+|---|---|---|
+| What does the model need to grow? | `gapFillMILP` (Python `fill_gaps_milp`) | the smallest set; other blocked reactions stay blocked |
+| What connects the blocked reactions? | `fillGaps` (Python `connect_blocked_reactions`) | few, and a small number of blocked reactions can stay blocked |
+| What connects as many blocked reactions as possible? | `gapFillFastLP` (Python `fill_gaps_fast_lp`) | two to three times as many as were missing in the comparison |
+| What does the model need to perform a task? | `fitTasks` (Python `fill_tasks`) | the reactions that each task needs; not part of the comparison |
+
+The functions were compared on eight curated models from which reactions had been removed ([Comparison of gap-filling methods](../parameter-tuning/studies/gap-filling-methods.md)). On the medium of the model, more than 90 % of the reactions that `gapFillMILP` (Python `fill_gaps_milp`) added were removed ones. The value was 57 to 58 % for `fillGaps` (Python `connect_blocked_reactions`) and 33 to 34 % for `gapFillFastLP` (Python `fill_gaps_fast_lp`). Each added reaction needs a review, so a function that adds more reactions needs more curation.
+
 ## Setup
 
 A gap-filling example needs a draft with holes and a template to fill them from. `smallYeast.yml` is both: its medium is opened, a copy is taken and one reaction is removed from the copy. Gap-filling should add back the reaction that was removed, which can be checked directly.
@@ -241,8 +252,10 @@ draft2 = removeReactions(template, {'HXK'});   % hexokinase
 draft2.id = 'draft2';
 sol = solveLP(draft2);
 fprintf('draft growth %.4f\n', sol.f);
-addedRxns = gapFillMILP(draft2, template);
+[addedRxns, filled] = gapFillMILP(draft2, template);
 fprintf('added: %s\n', strjoin(addedRxns, ', '));
+sol = solveLP(filled);
+fprintf('filled growth %.4f\n', sol.f);
 ```
 
 ```text
@@ -256,6 +269,7 @@ gapFillMILP: solving MILP (157 vars, 52 binary, 157 constraints)...
 [Warning: Solving a MILP with GLPK. This works for small problems, but for larger problems Gurobi is much faster and more reliable; select it with setRavenSolver('gurobi'). Silence this warning with warning('off','RAVEN:glpkMILP').]
 gapFillMILP: added 1 universal reaction(s).
 added: HXK
+filled growth 0.1222
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -278,7 +292,13 @@ filled growth 0.1222
 :::
 ::::
 
-Hexokinase is added back. `gapFillMILP` (Python `fill_gaps_milp`) adds template reactions, and the reactions of the draft keep their bounds, including forced fluxes such as the ATP maintenance. A draft reaction that runs in the wrong direction is therefore not reversed to close a gap. It is a curation finding: the bounds are corrected in the draft ([Editing an existing model](editing.md)) and the filling is repeated.
+Hexokinase is added back, and the model grows. The growth of the filled model is calculated after every filling, because a filled model does not always grow. The solver accepts a small flux through a reaction that it does not select, and this flux can cover the demand for a trace component of the biomass.
+
+:::{difference} Python tests the growth of the filled model and MATLAB does not
+`fill_gaps_milp` returns the status `not_restored` when the filled model does not grow. `gapFillMILP` has no such test. In the comparison, 84 % of the models filled in MATLAB and 66 % of those filled in Python grew on their own medium.
+:::
+
+`gapFillMILP` (Python `fill_gaps_milp`) adds template reactions, and the reactions of the draft keep their bounds, including forced fluxes such as the ATP maintenance. A draft reaction that runs in the wrong direction is therefore not reversed to close a gap. It is a curation finding: the bounds are corrected in the draft ([Editing an existing model](editing.md)) and the filling is repeated.
 
 ## Filling towards a task
 
