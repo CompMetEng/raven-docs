@@ -102,7 +102,7 @@ A row whose name matches nothing in the model adds a new entity. The identifier 
 
 The prefixes are the arguments `metPrefix` (Python `met_id_prefix`) and `rxnPrefix` (Python `rxn_id_prefix`). The defaults are `M_` and `R_`, the BiGG convention. A model derived from yeast-GEM uses `s_` and `r_`, and other prefixes give a model with two identifier schemes.
 
-Adding a reaction needs both reaction tables. The row in the reactions table holds the bounds, the gene rule and the annotation. The rows in the coefficients table hold the stoichiometry, one row per metabolite, negative for substrates and positive for products, linked by `rxnIdx`. A metabolite named there must be in the model or in the metabolites table of the same call. Otherwise the function raises an error (`RAVEN:badInput`, Python `ValueError`) and does not change the model.
+Adding a reaction needs both reaction tables. The row in the reactions table holds the bounds, the gene rule and the annotation. The rows in the coefficients table hold the stoichiometry, one row per metabolite, negative for substrates and positive for products, linked by `rxnIdx`. A metabolite named there must be in the model or in the metabolites table of the same call. Otherwise the function raises `RAVEN:badInput` (Python `ValueError`) and does not change the model.
 
 :::{admonition} Blank cells
 :class: warning

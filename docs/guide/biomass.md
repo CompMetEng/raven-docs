@@ -96,7 +96,7 @@ print(len(config.components), "components configured")
 :::
 ::::
 
-The component `name` has different roles in the two toolboxes. MATLAB returns the fractions as a struct keyed by the name, so the name is a valid field name and contains no space, and the lipid backbone is `lipidBackbone` in the configuration. `scaleBiomassPseudoreaction` (Python `rescale_pseudoreaction`) uses the name to identify the metabolite that the pseudoreaction produces and leaves it unscaled, so the name matches the wording of the model. In MATLAB, a name that differs from the metabolite name, such as `lipidBackbone`, leaves the product unprotected unless the component has the field `metabolite_name` with the name of the metabolite. `pseudoreaction_name` locates the reaction in both toolboxes, with the same string.
+The component `name` has different roles in the two toolboxes. In MATLAB, the fractions are returned as a struct keyed by the name, so the name is a valid field name and contains no space, and the lipid backbone is `lipidBackbone` in the configuration. In Python, the name is free text, such as `lipid backbone`. `scaleBiomassPseudoreaction` (Python `rescale_pseudoreaction`) uses the name to identify the metabolite that the pseudoreaction produces and leaves it unscaled, so the name matches the wording of the model. In MATLAB, a name that differs from the metabolite name, such as `lipidBackbone`, leaves the product unprotected unless the component has the field `metabolite_name` with the name of the metabolite. `pseudoreaction_name` locates the reaction in both toolboxes, with the same string.
 
 `mass_strategy` defines how the substrates of a pseudoreaction become grams:
 

@@ -270,7 +270,7 @@ A result of `0` means that no curation problem was found.
 :::
 ::::
 
-`checkModelStruct` makes the checks of `check_model` and further checks of the fields of the struct. A model without findings in `check_model` can therefore have findings in `checkModelStruct`.
+In MATLAB, `checkModelStruct` makes the checks of the Python function `check_model` and further checks of the fields of the struct. A model without findings in `check_model` can therefore have findings in `checkModelStruct`.
 
 ## Sorting identifiers
 
