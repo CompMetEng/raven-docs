@@ -66,7 +66,7 @@ The first run downloads the binaries of the minimal set that the installation do
 - The import and export lines under `Model import and export` must end in `Pass`.
 - The line `Set RAVEN solver` must name a solver. `Not installed` is normal for the other solvers, and `Fail` is normal for `cobra` when the COBRA Toolbox is not initialised.
 - `Not installed` lines for BLAST+, DIAMOND and HMMER are normal after a plain `checkRaven` of a source archive or git clone. `checkRaven(false, 'full')` downloads these tools, and so does the first function that needs them.
-- The last line, `*** checkRaven complete ***`, also appears when there are warnings, so read the lines above it.
+- The last line, `*** checkRaven complete ***`, also appears when there are warnings, so read the lines above it. It is missing when another RAVEN version is on the MATLAB path: `checkRaven` then stops with an error and prints the steps to keep one version ([Two RAVEN versions](#two-raven-versions)).
 
 A successful run prints output of this form. The sample leaves out most lines and sections, and the solver section depends on the solvers that are installed and stored.
 
@@ -89,9 +89,22 @@ A successful run prints output of this form. The sample leaves out most lines an
 
 `checkRaven(false, 'full')` downloads every binary for the platform, and `checkRaven(false, 'none')` neither downloads nor tests binaries; a function that needs a missing one downloads it later ([Fetching before first use](data-and-binaries.md#fetching-before-first-use)). `checkRaven` never stops with an error because of a binary. A binary that cannot be downloaded or does not work gives a warning that names three remedies, which [If a check fails](index.md#if-a-check-fails) lists.
 
-MATLAB can report that it could not save the path, which is common on shared or managed installations without write access to the `pathdef.m` of MATLAB. In that case, add the line `addpath(genpath('<RAVEN folder>'))` to the file `startup.m` in the folder that the MATLAB command `userpath` prints. MATLAB runs this file at every start, and the shared path file stays unchanged. The function `addRavenToUserPath` writes the RAVEN folders to this file and keeps its other lines.
+MATLAB can report that it could not save the path, which is common on shared or managed installations without write access to the `pathdef.m` of MATLAB. In that case, run `addRavenToUserPath`. The function writes the RAVEN folders to the file `startup.m` in the folder that the MATLAB command `userpath` prints, and keeps the other lines of the file. MATLAB runs this file at every start, and the shared path file stays unchanged. An Add-On needs no saved path.
 
 [If a check fails](index.md#if-a-check-fails) lists more cases.
+
+---
+
+## Two RAVEN versions
+
+RAVEN 2 and RAVEN 3 have functions with the same names, so only one of them can be used at a time. `checkRaven` stops in two cases:
+
+| Error | Meaning | What to do |
+|---|---|---|
+| `RAVEN:multipleVersions` | Another RAVEN folder or Add-On is on the MATLAB path | Follow the steps that `checkRaven` prints above the error. They name the version and folder of each installation, and the commands to keep RAVEN 3 or to return to RAVEN 2 |
+| `RAVEN:mixedInstallation` | The folder of RAVEN 3 also holds another RAVEN version, for example because an archive was extracted over an old folder | Extract RAVEN 3 in a new, empty folder and run `checkRaven` there. The MATLAB path was not changed |
+
+`removeRavenFromPath('<RAVEN folder>')` removes one installation from the path and deletes no files. An Add-On returns to the path at the next start of MATLAB until it is uninstalled. GECKO 4 needs RAVEN 3, and GECKO 3 needs RAVEN 2.
 
 ---
 
@@ -110,7 +123,7 @@ MATLAB can report that it could not save the path, which is common on shared or 
 
 | Method | How to remove |
 |---|---|
-| Add-Ons manager | Remove RAVEN from the list under Add-Ons, then Manage Add-Ons. A following call of `checkRaven` should report an unrecognised-function error, which confirms that RAVEN is off the path |
+| Add-Ons manager | Uninstall RAVEN Toolbox under Add-Ons, then Manage Add-Ons (from MATLAB R2025a: the Add-Ons panel). A following call of `checkRaven` should report an unrecognised-function error, which confirms that RAVEN is off the path |
 | Source archive, git clone and full package | In MATLAB, run `which checkRaven` to locate the RAVEN folder, and `removeRavenFromPath('<RAVEN folder>')` to remove it from the MATLAB path. Then delete the folder from disk |
 
 ---
@@ -126,7 +139,7 @@ MATLAB can report that it could not save the path, which is common on shared or 
 setRavenSolver('gurobi');
 ```
 
-The choice is a MATLAB preference, which every RAVEN folder of the MATLAB installation shares and which later sessions use. `setRavenSolver('gurobi', 'persist', false)` selects the solver for the current session only and leaves the stored preference unchanged. When the interface of a stored HiGHS, GLPK or SCIP is not on the MATLAB path, the first solve downloads it. For a stored Gurobi, the first solve stops with a message that names `checkRaven` and `setRavenSolver`.
+The choice is a MATLAB preference, which every RAVEN folder of the MATLAB installation shares and which later sessions use. `setRavenSolver('gurobi', 'persist', false)` selects the solver for the current session only and leaves the stored preference unchanged. When the interface of the stored solver is not on the MATLAB path, the first solve downloads it for HiGHS, GLPK and SCIP. For Gurobi, it stops with a message that names `checkRaven` and `setRavenSolver`.
 
 ### Gurobi
 

@@ -62,9 +62,10 @@ RAVEN runs in MATLAB (the RAVEN toolbox) and in Python (the package raven-toolbo
 |---|---|
 | A binary could not be downloaded | `checkRaven` gives a warning and still ends with `*** checkRaven complete ***`. Run `downloadRavenBinaries` and read the reason that it reports; or download the asset for the platform from the [toolbox-assets releases](https://github.com/CompMetEng/toolbox-assets/releases) into `src/external/` of the RAVEN folder; or use the full package |
 | There is no internet on the machine | The same three remedies; see [Working offline](data-and-binaries.md#working-offline) |
-| MATLAB could not save the path | Add `addpath(genpath('<RAVEN folder>'))` to the file `startup.m`; see [Verify](raven.md#verify) |
+| MATLAB could not save the path | Run `addRavenToUserPath`; see [Verify](raven.md#verify) |
 | The folder cannot be written | See [Working offline](data-and-binaries.md#working-offline) |
-| `checkRaven` reports that another RAVEN version is on the MATLAB path | Its functions can conflict with those of RAVEN 3. Remove it with the command that `checkRaven` prints, or in the Add-On Manager when it is an Add-On, and restart MATLAB |
+| `checkRaven` stops with `RAVEN:multipleVersions` or `RAVEN:mixedInstallation` | Another RAVEN version is on the MATLAB path or in the RAVEN folder; see [Two RAVEN versions](raven.md#two-raven-versions) |
+| A function stops because it could not provide a binary | The function tried to download it. The error names the item and the reason; use the same three remedies |
 | Gurobi does not pass | Fix the installation of Gurobi and run `checkRaven`, or select another solver with `setRavenSolver` |
 
 ### Python
