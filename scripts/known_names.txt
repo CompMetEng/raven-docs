@@ -188,6 +188,7 @@ yaml_roundtrip_smallyeast      # raven-gecko-parity scenario name, not a functio
 
 # -- tuned-parameters.md: raven-toolbox arguments named across the reference table --
 replace_max_bound              # random_sampling argument
+min_flux_width                # random_sampling argument
 loopless_good_reactions        # random_sampling argument
 min_flux                       # random_sampling argument
 max_attempts                   # random_sampling argument

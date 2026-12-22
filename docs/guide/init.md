@@ -6,19 +6,11 @@ The workflow uses Human-GEM and the RNA-seq data that Human-GEM provides, in bot
 
 ## Choice of method
 
-ftINIT is the recommended method and replaces the legacy method tINIT. The workflow uses ftINIT.
-
-tINIT (`getINITModel`) reproduces a model that was built with it. It is supported and remains in RAVEN.
-
-In MATLAB, tINIT issues the notice `RAVEN:legacyMethod` once per session, which states that the method is not intended for new work, and `warning('off','RAVEN:legacyMethod')` silences the notice.
-
-tINIT exists in MATLAB. RAVEN includes it for the models that were built with it. raven-toolbox has no such installed base and includes ftINIT, so a tINIT model is reproduced in MATLAB.
+ftINIT is the recommended method. The legacy method tINIT (`getINITModel`) exists in MATLAB only and reproduces models that were built with it. It gives the notice `RAVEN:legacyMethod` once per session, which `warning('off','RAVEN:legacyMethod')` silences.
 
 ## Reference run
 
-The outputs that use Human-GEM come from runs made by hand. The [Executed examples](executed-examples.md) workflow runs the other guide pages again whenever a guide page, the example data, the runner, the workflow or a submodule changes, and once a week. It does not run the outputs that need Human-GEM, because preparing Human-GEM took 47 minutes in MATLAB and 37 minutes in Python, and the MATLAB run produced an artefact of 174 MB, which a documentation build should not attempt. The numbers come from one run (Human-GEM `main` at commit `6812be2a`, RAVEN commit `2d0630e3`, raven-toolbox commit `94f39407`, Gurobi (MATLAB links the 13.0.1 module library; Python most likely loads the library of gurobipy 13.0.3), four cores, 2026-10-30) and are quoted with their wall-clock times for planning. The printed output of the scoring, extraction and task-check blocks comes from a second run with the same Human-GEM commit, RAVEN commit `9b51f83`, raven-toolbox commit `ff4c3ad` and Gurobi 13.0.1 (2026-11-24).
-
-The [Human-GEM guide](https://sysbiochalmers.github.io/Human-GEM-guide/gem_extraction/) presents the same workflow in MATLAB, including the comparison of the extracted models. It is maintained together with the model.
+The outputs that use Human-GEM come from runs made by hand in October and November 2026, with Human-GEM commit `6812be2a`, Gurobi 13.0.1 and four cores. In Python, the Gurobi library is most likely the one of gurobipy 13.0.3. Preparation took 47 minutes in MATLAB and 37 minutes in Python, so the workflow that runs the examples ([About the examples](executed-examples.md)) does not repeat it. The [Human-GEM guide](https://sysbiochalmers.github.io/Human-GEM-guide/gem_extraction/) presents the same workflow in MATLAB and compares the extracted models.
 
 ## Functions
 
@@ -53,7 +45,7 @@ git clone --depth=1 https://github.com/SysBioChalmers/Human-GEM.git
 | `data/metabolicTasks/metabolicTasks_Essential.txt` | 57 tasks that the extracted model must pass |
 | `data/datasets/Hart2015_RNAseq.txt` | TPM for five cell lines: DLD1, GBM, HCT116, HELA, RPE1 |
 
-Both extractions are mixed-integer problems. On Human-GEM, GLPK completed a benchmark extraction with raven-toolbox in 2182 s with a time-limited result (Jaccard 0.892 against Gurobi), so Gurobi should be set up first ([Solvers and configuration](solvers.md)). That benchmark ([ftINIT on different solvers](../parameter-tuning/studies/init-solver-benchmark.md)) used Human-GEM `38567ab8` (cleaned), prepared without a task list and with scaled stoichiometry, series `1+1` and `time_limit=900`. The input differs from the `6812be2a` template with task preparation used here.
+Both extractions are mixed-integer problems. Without Gurobi, both toolboxes use HiGHS by default. Its run time on Human-GEM has not been measured. On Human-GEM, GLPK completed a benchmark extraction with raven-toolbox in 2182 s with a time-limited result (Jaccard 0.892 against Gurobi), so Gurobi should be set up first ([Solvers and configuration](solvers.md)). That benchmark ([ftINIT on different solvers](../parameter-tuning/studies/init-solver-benchmark.md)) used Human-GEM `38567ab8` (cleaned), prepared without a task list and with scaled stoichiometry, series `1+1` and `time_limit=900`. The input differs from the `6812be2a` template with task preparation used here.
 
 The scheduled runs of a series have their own time limits. The limits are 120 s and 5000 s, plus a first run of 5 s in the last step of `1+1` and `2+1`, and 10000 s for `full`, which runs once.
 
@@ -232,7 +224,7 @@ fprintf('levels: %s\n', strjoin(hpaData.levels, ', '));
 levels: High, Low, Medium, Not detected
 ```
 
-`parseHPA` returns a struct. `genes` and `geneNames` hold the Ensembl identifiers and the symbols. `tissues` and `celltypes` are parallel arrays with one entry per combination of tissue and cell type. `gene2Level` is a sparse matrix of genes by combination, and its values are indices into `levels`. A level is therefore read in two steps, the same indirection that `model.metComps` uses in [Model structure and identifiers](model-structure.md).
+`parseHPA` returns a struct. `genes` and `geneNames` hold the Ensembl identifiers and the symbols. `tissues` and `celltypes` are parallel arrays with one entry per combination of tissue and cell type. `gene2Level` is a sparse matrix of genes by combination, and its values are indices into `levels`.
 
 The argument `version` is accepted and ignored, because the format is inferred from the column headers. `hpaData` is what `ftINIT` takes as its fourth positional argument, instead of or together with `transcrData`.
 :::
@@ -259,10 +251,6 @@ levels: ['High', 'Low', 'Medium', 'Not detected']
 `parse_hpa` returns an `HPAData` that wraps a pandas DataFrame in `.df`, with one row per gene, tissue and cell type and the columns `gene_id`, `gene_name`, `tissue`, `celltype`, `level` and `reliability`. Ordinary grouping and filtering apply before anything becomes a score. `tissues()` and `celltypes()` return the corresponding lists.
 :::
 ::::
-
-:::{difference} MATLAB returns parallel arrays and Python returns a table
-The parallel arrays and the sparse index matrix of MATLAB answer the question for the level of gene i in combination j directly, and the DataFrame answers which rows belong to a tissue. Neither holds information that the other lacks.
-:::
 
 ### Levels to numbers
 
@@ -386,61 +374,10 @@ remaining]
 PASS: [GR] Growth on Ham's media (biomass production)
 PASS: [BS] Heme biosynthesis
 PASS: [BS] FAD synthesis from riboflavin
-PASS: [BS] Coenzyme A synthesis from pantothenate
-PASS: [BS] Thiamin phosphorylation to TPP
-PASS: [BS] Phosphatidylinositol de novo synthesis
-PASS: [BS] Phosphatidylserine de novo synthesis
-PASS: [BS] Phosphatidylethanolamine de novo synthesis
-PASS: [BS] Phosphatidylcholine de novo synthesis
-PASS: [SU] Inositol uptake
-PASS: [SU] Choline uptake
-PASS: [SU] Uptake and beta oxidation of all NEFAs
-PASS: [SU] Beta oxidation of unsaturated fatty acid (n-6) 
-PASS: [SU] Beta oxidation of unsaturated fatty acid (n-9) 
-PASS: [SU] Beta oxidation of odd-chain FA
-PASS: [SU] Beta oxidation of long-chain FA
-PASS: [SU] Beta oxidation of saturated FA
-PASS: [ER] Ubiquinol-to-ATP
-PASS: [ER] Ubiquinol-to-proton
-PASS: [ER] Krebs cycle NADH
-PASS: [ER] Oxidative decarboxylation
-PASS: [ER] Oxidative phosphorylation
-PASS: [BS] Protein synthesis from AAs
-PASS: [BS] Cholesterol de novo synthesis
-PASS: [IC] Mitochondrial succinyl-CoA de novo synthesis
-PASS: [IC] Ribose 5-phosphate de novo synthesis
-PASS: [IC] Pyruvate de novo synthesis
-PASS: [IC] Phosphoenolpyruvate de novo synthesis
-PASS: [IC] Mitochondrial oxaloacetate de novo synthesis
-PASS: [IC] Glucose 6-phosphate de novo synthesis
-PASS: [IC] Glyceraldehyde 3-phosphate de novo synthesis
-PASS: [IC] Fructose 6-phosphate de novo synthesis
-PASS: [IC] Erythrose 4-phosphate de novo synthesis
-PASS: [IC] Mitochondrial AKG de novo synthesis
-PASS: [IC] Mitochondrial acetyl-CoA de novo synthesis
-PASS: [IC] Glycerate 3-phosphate  de novo synthesis
-PASS: [SU] Valine uptake
-PASS: [SU] Tryptophan uptake
-PASS: [SU] Threonine uptake
-PASS: [SU] Phenylalanine uptake
-PASS: [SU] Methionine uptake
-PASS: [SU] Lysine uptake
-PASS: [SU] Leucine uptake
-PASS: [SU] Isoleucine uptake
-PASS: [SU] Histidine uptake
-PASS: [BS] dTTP de novo synthesis
-PASS: [BS] dGTP de novo synthesis
-PASS: [BS] dCTP de novo synthesis
-PASS: [BS] dATP de novo synthesis
-PASS: [BS] UTP de novo synthesis
-PASS: [BS] GTP de novo synthesis
-PASS: [BS] CTP de novo synthesis
-PASS: [BS] ATP de novo synthesis
-PASS: [ER] Aerobic rephosphorylation of UTP
-PASS: [ER] Aerobic rephosphorylation of CTP
-PASS: [ER] Aerobic rephosphorylation of GTP
-PASS: [ER] Aerobic rephosphorylation of ATP from glucose
+...
 ```
+
+The full report lists 57 tasks, and all 57 pass. The output above shows its first lines.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -467,7 +404,7 @@ The result is compared with the template and with the other samples. [Quality co
 
 - The identifiers do not match. Human-GEM and `Hart2015_RNAseq.txt` both use ENSEMBL identifiers, so the workflow has no mapping step. Expression data with symbols or systematic names needs a mapping. A few genes are scored and checked against the floor before the preparation of 37 to 47 minutes starts.
 - The template is prepared again for every sample. The preparation depends on the template and the tasks. It is done once, saved and reused, which is possible because preparation and extraction are separate.
-- Gurobi is not available. Both extractions are mixed-integer problems. On Human-GEM, GLPK completed a benchmark extraction with raven-toolbox in 2182 s with a time-limited result (Jaccard 0.892 against Gurobi; Human-GEM `38567ab8` prepared without a task list and with scaled stoichiometry, series `1+1`, `time_limit=900`, a different input from the one in this workflow).
+- Gurobi is not available. Both extractions are mixed-integer problems, and the GLPK benchmark in [Setup](#setup) shows the cost.
 - The task list is missing. Without a task list there is nothing to repair against, and the extraction can remove capabilities that were never checked.
 :::
 
