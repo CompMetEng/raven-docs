@@ -158,8 +158,6 @@ bounds: (0.0, 1000.0) genes: YFR053C
 ```
 
 A dictionary can also have the key `bounds`, which holds the bounds of the reaction. `<=>` is reversible, and `-->`, `->` and `=>` are irreversible.
-
-A gene named in the rule is created without a separate step and without a message. `allow_new_genes` and `allow_new_mets` should be set to `False` once the metabolites and genes of the model are defined.
 :::
 ::::
 
@@ -247,7 +245,7 @@ HEX1 flux: 1000.00
 :::{admonition} Troubleshooting
 :class: warning
 
-- A typo creates a gene or a metabolite. The defaults differ: in Python, `add_reactions_from_equations` creates unknown genes, and unknown metabolites when `compartment` is given. In MATLAB, `addRxns` raises a `RAVEN:badInput` error unless `allowNewMets` and `allowNewGenes` are set. In Python, `allow_new_mets=False` and `allow_new_genes=False` are set once everything is defined.
+- In Python, a typo in a gene rule creates a gene, and a typo in a metabolite creates a metabolite when `compartment` is given. Set `allow_new_genes=False` and `allow_new_mets=False` once everything is defined.
 - The model has no exchange reactions. Nothing is taken up or secreted, so growth is zero and no error explains it.
 - The model has no external compartment. In Python, `add_boundary` cannot determine one and raises an error. In MATLAB, `addExchangeRxns` adds exchange reactions for internal metabolites without a warning, which opens the model to the uptake and secretion of intermediates.
 :::

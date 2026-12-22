@@ -63,7 +63,7 @@ end
 
 `report.ok` holds the verdict of each task and is true for both tasks.
 
-`checkTasks` prints its verdicts unless `printOutput` is off, as here, and `printOnlyFailed` limits the print-out to the failures. The verdicts in `report` form a structure that a test can use.
+`checkTasks` prints its verdicts unless `printOutput` is off, as here, and `printOnlyFailed` limits the print-out to the failures.
 
 The parsed tasks passed as `taskStructure` make the second argument, the task file, unnecessary. `runParallel` evaluates the tasks in parallel workers. It defaults to `false`, because starting a pool takes longer than a short task list saves, and it matters for a genome-scale list.
 :::
@@ -93,7 +93,7 @@ for result in check_tasks(model, tasks, close_boundaries=True):   # see Task-def
 :::
 ::::
 
-Both tasks pass, for opposite reasons: `GROWTH` had to pass and did, and `LEAK` had to fail and did.
+Both tasks pass: `GROWTH` is feasible and `LEAK` is infeasible, as required.
 
 ## Task-defined medium
 
@@ -159,7 +159,7 @@ for close in (False, True):
 :::
 ::::
 
-The tasks differ in the CO₂ output. With the exchange reactions of the model open, both are feasible, because the carbon leaves through `co2OUT` of the model whatever the task says. With them closed, the task without CO₂ is infeasible. A task list written for one reading gives different answers under the other, so the boundary that the list was curated against is checked.
+The tasks differ in the CO₂ output. With the exchange reactions of the model open, both are feasible, because the carbon leaves through `co2OUT` of the model whatever the task says.
 
 ## Task-essential reactions
 
@@ -201,34 +201,7 @@ print(sorted(result.reactions)[:5])
 
 ## Failing tasks
 
-A failing task is a gap, something that the model should be able to do and cannot. Both toolboxes add reactions from a template until the task passes, which is [Gap-filling](gap-filling.md) applied to tasks. Given the tasks and a source of reactions, `fitTasks` (Python `fill_tasks`) adds the reactions of lowest cost that make each task feasible again.
-
-::::{tab-set}
-:::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
-
-<!-- run-examples: skip -->
-
-```matlab
-template = readYAMLmodel('smallYeast.yml');   % where the reactions come from
-[outModel, addedRxns] = fitTasks(model, template, [], 'taskStructure', tasks);
-```
-:::
-:::{tab-item} 🐍 Python
-:sync: python
-
-<!-- run-examples: skip -->
-
-```python
-from raven_toolbox.init import fill_tasks
-
-template = read_yaml_model("smallYeast.yml")   # where the reactions come from
-result = fill_tasks(model, template, tasks)
-```
-
-`result.added_reactions` lists the added reactions, and `result.model` is the filled model. `fill_tasks` is the gap-filling step of the ftINIT pipeline and is imported from `raven_toolbox.init`.
-:::
-::::
+A failing task is a gap when the task itself is correct. [Gap-filling](gap-filling.md#filling-towards-a-task) adds reactions from a template until the task passes.
 
 :::{admonition} Troubleshooting
 :class: warning

@@ -13,7 +13,7 @@ A draft model has holes: reactions that cannot carry flux because an upstream st
 | `gapFillTopological` | `analyse_topology` | connectivity without solving an LP |
 | `fitTasks` | `fill_tasks` | fill until a task passes ([Metabolic tasks](tasks.md)) |
 
-`gapFillTopological` (Python `analyse_topology`) takes its defaults from the model. The seeds are the metabolites of every reaction that has substrates alone and a negative lower bound, or products alone and a positive upper bound, whatever the number of metabolites. When the model has no such reaction, the function warns that there is no seed. Reactions without substrates fire in the scope computation whatever their bounds, so closing an uptake reaction does not remove its metabolite from the scope. The targets are the substrates and products of the first objective reaction. Without targets, a model without an objective reaction raises `RAVEN:badInput` (Python `ValueError`).
+`gapFillTopological` (Python `analyse_topology`) needs no solver. Its seeds are the metabolites of the uptake reactions, and its targets are the metabolites of the objective reaction, unless both are given.
 
 ## Setup
 
@@ -99,7 +99,7 @@ print(sorted(blocked)[:5])
 
 ## Connectivity gap-filling
 
-Connectivity gap-filling is structural. It finds the template reactions that let a blocked reaction carry flux when they are added to the draft. It uses no objective and no growth, and it considers connectivity.
+Connectivity gap-filling is structural. It finds the template reactions that let a blocked reaction carry flux. It does not consider growth.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -116,8 +116,6 @@ fprintf('%d added: %s\n', numel(addedRxns), strjoin(addedRxns, ', '));
 [Warning: Solving a MILP with GLPK. This works for small problems, but for larger problems Gurobi is much faster and more reliable; select it with setRavenSolver('gurobi'). Silence this warning with warning('off','RAVEN:glpkMILP').]
 1 added: ADH1
 ```
-
-With GLPK, `fillGaps` warns that Gurobi is recommended (`setRavenSolver('gurobi')`).
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -133,20 +131,16 @@ print(f"{len(result.added_reactions)} added: "
 ```text
 1 added: ADH1
 ```
-
-`connect_blocked_reactions` runs on the GLPK that is included with cobrapy.
 :::
 ::::
 
-Both toolboxes return the reaction that was removed, and this identity is the result to report. `fillGaps` (Python `connect_blocked_reactions`) solves a MILP. It also returns the newly connected reactions and the reactions that it does not connect. For these two lists, a reaction counts as blocked when its flux cannot exceed 1, and the limit in the check of the holes is 1e-6. With the glucose uptake of 1 in this example, both lists therefore contain reactions that carry a smaller flux in the draft. In Python, `threshold=1e-6` gives `ethOUT` as newly connected and `ethIN` as not connected, which are the two reactions that the check of the holes finds.
-
-In MATLAB, the numbers of these reactions from `fillGaps` are not stable. Two CI runs on identical input reported 11 and 9 newly connected reactions. Several reactions of the draft have a maximum flux of exactly 1, which is the limit itself.
+Both toolboxes return the reaction that was removed, and this identity is the result to report. `fillGaps` (Python `connect_blocked_reactions`) solves a MILP. It also returns the newly connected reactions and the reactions that it does not connect. For these two lists, a reaction counts as blocked when its flux cannot exceed 1, and the limit in the check of the holes is 1e-6. With the glucose uptake of 1 in this example, both lists therefore contain reactions that carry a smaller flux in the draft. In Python, `threshold=1e-6` gives `ethOUT` as newly connected and `ethIN` as not connected, which are the two reactions that the check of the holes finds. Several reactions of the draft have a maximum flux of exactly 1, which is the limit itself.
 
 `allowNetProduction` (Python `allow_net_production`) sets how strict the test is. A reaction can be blocked because a substrate is unavailable or because a product has nowhere to go. With net production allowed, the first case counts. Turning it off asks the harder question and usually adds more reactions.
 
 ## LP formulation
 
-In MATLAB, `fillGaps` takes a cell array of template models or a model structure, and `gapFillFastLP` and `gapFillMILP` take one struct. A cell array passed to these two fails with `Dot indexing is not supported for variables of this type`.
+In MATLAB, `fillGaps` takes a cell array of templates, and `gapFillFastLP` and `gapFillMILP` take one model.
 
 `gapFillFastLP` (Python `fill_gaps_fast_lp`) (fastGapFill and its `swift` variant) solves one LP per blocked reaction. Each LP of the default variant forces a flux through that reaction and minimises a sum of absolute fluxes. In MATLAB, the sum covers all other reactions of the merged model. In Python, it covers the template reactions. The set over all LPs can be larger than the smallest set of template reactions. The method is fast and scales to a genome-scale draft.
 
@@ -161,7 +155,7 @@ fprintf('%d reactions added\n', numel(addedRxns));
 
 ```text
 gapFillFastLP: 2 blocked reaction(s) found in draft model.
-[Warning: The following reaction IDs in smallYeast are already present in the model and were renamed: Old: acOUT New: acOUT_smallYeast Old: biomassOUT New: biomassOUT_smallYeast Old: co2OUT New: co2OUT_smallYeast Old: ethOUT New: ethOUT_smallYeast Old: glyOUT New: glyOUT_smallYeast Old: glcIN New: glcIN_smallYeast Old: o2IN New: o2IN_smallYeast Old: ethIN New: ethIN_smallYeast Old: HXK New: HXK_smallYeast ...and 43 more]
+[Warning: ... were renamed: ...]
 
 gapFillFastLP: 1 reaction(s) cannot be rescued by the universal database.
 gapFillFastLP: 1/2 blocked reaction(s) are rescuable; running fast...
@@ -203,7 +197,7 @@ fprintf('%d reactions added\n', numel(addedRxns));
 ```
 
 ```text
-[Warning: The following reaction IDs in smallYeast are already present in the model and were renamed: Old: acOUT New: acOUT_smallYeast Old: biomassOUT New: biomassOUT_smallYeast Old: co2OUT New: co2OUT_smallYeast Old: ethOUT New: ethOUT_smallYeast Old: glyOUT New: glyOUT_smallYeast Old: glcIN New: glcIN_smallYeast Old: o2IN New: o2IN_smallYeast Old: ethIN New: ethIN_smallYeast Old: HXK New: HXK_smallYeast ...and 43 more]
+[Warning: ... were renamed: ...]
 
 gapFillMILP: merged model has 52 mets, 105 rxns (52 draft, 52 universal).
 gapFillMILP: 52 database candidates.
@@ -213,8 +207,6 @@ gapFillMILP: solving MILP (157 vars, 52 binary, 157 constraints)...
 gapFillMILP: added 0 universal reaction(s).
 0 reactions added
 ```
-
-With GLPK, RAVEN warns and recommends Gurobi.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -253,7 +245,7 @@ fprintf('added: %s\n', strjoin(addedRxns, ', '));
 
 ```text
 draft growth 0.0000
-[Warning: The following reaction IDs in smallYeast are already present in the model and were renamed: Old: acOUT New: acOUT_smallYeast Old: biomassOUT New: biomassOUT_smallYeast Old: co2OUT New: co2OUT_smallYeast Old: ethOUT New: ethOUT_smallYeast Old: glyOUT New: glyOUT_smallYeast Old: glcIN New: glcIN_smallYeast Old: o2IN New: o2IN_smallYeast Old: ethIN New: ethIN_smallYeast Old: PGI New: PGI_smallYeast ...and 43 more]
+[Warning: ... were renamed: ...]
 
 gapFillMILP: merged model has 52 mets, 105 rxns (52 draft, 52 universal).
 gapFillMILP: 52 database candidates.
@@ -288,7 +280,7 @@ Hexokinase is added back. `gapFillMILP` (Python `fill_gaps_milp`) adds template 
 
 ## Filling towards a task
 
-Connectivity gap-filling asks whether a reaction can carry flux. The question whether the model can perform a function, such as growing or producing a compound, is answered by filling against a task list.
+Connectivity gap-filling asks whether a reaction can carry flux. The question whether the model can perform a function, such as growing or producing a compound, is answered by filling against a task list. The example uses `draft2`, which lacks hexokinase.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -296,13 +288,16 @@ Connectivity gap-filling asks whether a reaction can carry flux. The question wh
 
 ```matlab
 tasks = parseTaskList('tasks.txt');
-[outModel, addedRxns] = fitTasks(draft, template, [], 'taskStructure', tasks);
+[outModel, addedRxns] = fitTasks(draft2, template, [], 'taskStructure', tasks);
+fprintf('added: %s\n', strjoin(template.rxns(any(addedRxns, 2)), ', '));
 ```
 
 ```text
 [Warning: Exchange metabolites should normally not be removed from the model when using checkTasks. Inputs and outputs are defined in the task file instead. Use importModel(file,false) to import a model with exchange metabolites remaining]
-[GROWTH] Growth on glucose: Added 0 reaction(s), 0 reactions added in total
+[Warning: Solving a MILP with GLPK. This works for small problems, but for larger problems Gurobi is much faster and more reliable; select it with setRavenSolver('gurobi'). Silence this warning with warning('off','RAVEN:glpkMILP').]
+[GROWTH] Growth on glucose: Added 1 reaction(s), 1 reactions added in total
 [Warning: "[LEAK] Biomass from nothing" is set as SHOULD FAIL. Such tasks cannot be modelled using this approach and the task is therefore ignored]
+added: HXK
 ```
 
 `rxnScores` accepts negative scores and maximises their sum, so a reaction with a score closer to zero is cheaper to add. `gapFillMode` selects the back-end: `'merge'` combines the reference model with the draft for every task, and `'preMerged'` expects a reference that already contains the draft, which is the form that ftINIT passes.
@@ -315,12 +310,12 @@ from raven_toolbox.init import fill_tasks
 from raven_toolbox.tasks import parse_task_list
 
 tasks = parse_task_list("tasks.txt")
-result = fill_tasks(draft, template, tasks)
+result = fill_tasks(draft2, template, tasks)
 print(f"added: {result.added_reactions}, failed: {result.failed_tasks}")
 ```
 
 ```text
-added: [], failed: []
+added: ['HXK'], failed: []
 ```
 
 A task with `SHOULD FAIL` is ignored.

@@ -203,7 +203,7 @@ blocked: ['ACO', 'ACS', 'ADH1', 'ADH2', 'ALD6']
 `haveFlux` returns a logical vector that is true for each reaction that can carry flux. `find_blocked_reactions` returns the identifiers of the reactions that cannot carry flux. The two results are complementary: in the example, 2 reactions are active and 52 are blocked in both languages.
 :::
 
-`smallYeastBad` has glucose and oxygen uptake open. The same test on `smallYeast` with that medium finds 52 of 53 reactions active, and the 52 blocked reactions here are blocked by the errors that the other checks find. The two reactions that carry flux, `SDH` and `FRDS2`, are the reverse of each other and form a cycle ([Loops in flux ranges](fva.md#loops-in-flux-ranges)).
+`smallYeastBad` has glucose and oxygen uptake open. The same test on `smallYeast` with that medium finds 52 of 53 reactions active, and the 52 blocked reactions here are blocked by the errors that the other checks find. With the coefficient of `F16P_c` in `PFK` corrected, 53 of the 54 reactions carry flux, so one error can block most of the network. The two reactions that carry flux, `SDH` and `FRDS2`, are the reverse of each other and form a cycle ([Loops in flux ranges](fva.md#loops-in-flux-ranges)).
 
 ## Mass from nothing
 
@@ -273,8 +273,6 @@ one leak: ['F6P_c', 'GP_c', 'PYR_c']
 `findLeakMetabolite` (Python `find_leak_metabolite`) finds one leak with the smallest total flux, and `minNrFluxes` (Python `min_nr_fluxes`) minimises the number of reactions instead. The leak is a starting point. The function closes nothing, so it receives the closed copy. The direction `'consume'` finds a metabolite that disappears in the closed model.
 
 `gapReport` (Python `gap_report`) closes the boundary reactions itself. When the model is infeasible with its own bounds or with the closed boundary, the function stops with an error that names the reactions with a forced flux. ATP maintenance should be set to zero before the call.
-
-`gapFillTopological` (Python `analyse_topology`) answers the connectivity part of the question without solving a linear program, and it requires a template model. Without `seeds`, the seeds are the metabolites of every reaction that has substrates alone and a negative lower bound or products alone and a positive upper bound. Without `targets`, the targets are the metabolites of the first objective reaction. A model without an objective reaction and without `targets` raises `RAVEN:badInput` (Python `ValueError`).
 
 :::{admonition} Outlets for by-products in leak tests
 :class: note
