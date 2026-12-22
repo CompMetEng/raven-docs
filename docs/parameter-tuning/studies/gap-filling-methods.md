@@ -19,11 +19,11 @@ Reactions were removed from curated BiGG models, and each method filled the gaps
 | `reference` / `connect_blocked_reactions` | open | MATLAB | 32 | 0 | 94 | 0.6 | 78 | 100 |
 | `reference` / `connect_blocked_reactions` | open | Python | 32 | 0 | 94 | 0.6 | 79 | 100 |
 | `fastLP` / `fill_gaps_fast_lp` | of the model | MATLAB | 64 | 0 | 99 | 2.4 | 34 | 98 |
-| `fastLP` / `fill_gaps_fast_lp` | of the model | Python | 64 | 0 | 100 | 2.9 | 30 | 100 |
+| `fastLP` / `fill_gaps_fast_lp` | of the model | Python | 64 | 0 | 100 | 2.5 | 33 | 100 |
 | `fastLP` / `fill_gaps_fast_lp` | open | MATLAB | 32 | 0 | 100 | 2.2 | 37 | 100 |
-| `fastLP` / `fill_gaps_fast_lp` | open | Python | 32 | 0 | 100 | 2.5 | 34 | 100 |
+| `fastLP` / `fill_gaps_fast_lp` | open | Python | 32 | 0 | 100 | 2.2 | 37 | 100 |
 | `gapFillMILP` / `fill_gaps_milp` | of the model | MATLAB | 56 | 0 | 73 | 0.3 | 92 | 84 |
-| `gapFillMILP` / `fill_gaps_milp` | of the model | Python | 56 | 0 | 69 | 0.3 | 94 | 68 |
+| `gapFillMILP` / `fill_gaps_milp` | of the model | Python | 56 | 0 | 67 | 0.3 | 94 | 66 |
 | `gapFillMILP` / `fill_gaps_milp` | open | MATLAB | 32 | 0 | 64 | 0.1 | 94 | 100 |
 | `gapFillMILP` / `fill_gaps_milp` | open | Python | 32 | 0 | 58 | 0.1 | 95 | 94 |
 
@@ -56,4 +56,4 @@ A bound of 0 stays 0. A draft without uptake reactions for its nutrients has eve
 
 ## Set-up
 
-The models are iML1515, iYO844, iMM904, iJN1463, iEK1008, iHN637, iCN900 and iIT341. Reactions were removed at random, or as the reactions that a random set of deleted genes disables, with four replicates each. The models had their own medium, or all exchange reactions open. RAVEN `72e81e5` and raven-toolbox `0a60750` with Gurobi received the same problems. The scripts are in [`scripts/parameter_tuning/gapfilling/`](https://github.com/CompMetEng/raven-docs/tree/develop/scripts/parameter_tuning/gapfilling).
+The models are iML1515, iYO844, iMM904, iJN1463, iEK1008, iHN637, iCN900 and iIT341. Reactions were removed at random, or as the reactions that a random set of deleted genes disables, with four replicates each. The models had their own medium, or all exchange reactions open. RAVEN `72e81e5` and raven-toolbox `e515990` with Gurobi received the same problems. The scripts are in [`scripts/parameter_tuning/gapfilling/`](https://github.com/CompMetEng/raven-docs/tree/develop/scripts/parameter_tuning/gapfilling).

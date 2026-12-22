@@ -159,8 +159,8 @@ gapFillFastLP: 2 blocked reaction(s) found in draft model.
 
 gapFillFastLP: 1 reaction(s) cannot be rescued by the universal database.
 gapFillFastLP: 1/2 blocked reaction(s) are rescuable.
-gapFillFastLP: added 4 reaction(s) from universal database.
-4 reactions added
+gapFillFastLP: added 5 reaction(s) from universal database.
+5 reactions added
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -174,7 +174,7 @@ print(f"{len(result.added_reactions)} reactions added")
 ```
 
 ```text
-1 reactions added
+2 reactions added
 ```
 :::
 ::::
@@ -182,7 +182,7 @@ print(f"{len(result.added_reactions)} reactions added")
 `gapFillFastLP` (Python `fill_gaps_fast_lp`) merges the whole template into the draft and renames every identifier that the draft already has. The MATLAB function lists the renamed identifiers in a warning. The merged model therefore holds a second copy of the reactions of the draft, with the suffix `_smallYeast` here. A flux through a reaction and through its copy have the same cost, so the LP has alternative optima and the solver selects one. `ADH1` is in every result, and an added reaction with the suffix is a copy of a reaction that the draft already has.
 
 :::{difference} The number of added reactions depends on the toolbox and the solver
-In this example, `gapFillFastLP` adds 4 reactions with GLPK, 8 with Gurobi and 15 with HiGHS. `fill_gaps_fast_lp` adds 1 reaction with GLPK, 8 with Gurobi and 7 with HiGHS.
+In this example, `gapFillFastLP` adds 5 reactions with GLPK, 8 with Gurobi and 15 with HiGHS. `fill_gaps_fast_lp` adds 2 reactions with GLPK, 14 with Gurobi and 15 with HiGHS.
 :::
 
 ## MILP formulation
