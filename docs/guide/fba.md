@@ -11,7 +11,7 @@ Flux balance analysis (FBA) sets an objective, limits the uptake rates, solves t
 | `printFluxes` | `Model.summary` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | show the fluxes that carry material |
 | `solveLP` (`minFlux`) | `pfba` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | select a parsimonious solution among the optima |
 
-Every Python simulation step on this page comes from cobrapy and has the {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` badge in the functions table. In MATLAB, `solveLP` does not need the COBRA Toolbox or any other package outside RAVEN.
+In MATLAB, `solveLP` does not need the COBRA Toolbox or any other package outside RAVEN.
 
 ## Setup
 
@@ -72,7 +72,7 @@ growth:    0.0809 /h
 
 `optimize` maximises by default and returns a `Solution`, whose `fluxes` is a pandas Series indexed by reaction identifier.
 
-The objective is printed as a difference of two terms, because cobrapy gives every reaction a forward and a reverse variable, both non-negative, and reports the net flux as forward minus reverse. The suffix of the reverse variable is a hash and differs between models. The expression is split, and the reaction is not. `r_2111` remains one reaction, and `solution.fluxes['r_2111']` is its net flux.
+The objective is printed as a difference of two terms, because cobrapy gives every reaction a forward and a reverse variable, both non-negative, and reports the net flux as forward minus reverse. `r_2111` remains one reaction, and `solution.fluxes['r_2111']` is its net flux.
 :::
 ::::
 
@@ -158,7 +158,7 @@ growth on 10 mmol glucose: 0.8370 /h
 :::
 ::::
 
-The upper bound of `1000` on the same reaction is the convention of the model for an unbounded flux, and it allows glucose secretion, which the model has no reason to use. A bound is one half of a pair, and the half that faces the direction of interest limits the result. [Growth media and conditions](media.md) sets all bounds of a medium at once and covers the opposite sign convention of `model.medium` in cobrapy.
+[Growth media and conditions](media.md) sets all bounds of a medium at once and covers the opposite sign convention of `model.medium` in cobrapy.
 
 ## Temporary changes
 
@@ -173,7 +173,6 @@ modelKO = setParam(model, 'eq', 'r_1992', 0);   % close oxygen uptake
 solKO = solveLP(modelKO);
 fprintf('anaerobic: %.4f /h\n', solKO.f);
 
-% `model` itself is untouched -- MATLAB copied it on assignment
 sol = solveLP(model);
 fprintf('back to aerobic: %.4f /h\n', sol.f);
 ```
@@ -183,7 +182,7 @@ anaerobic: 0.0000 /h
 back to aerobic: 0.0809 /h
 ```
 
-`'eq'` sets both bounds, so one call closes the reaction in both directions. MATLAB structs are value types, so `modelKO` is a copy from the assignment, and `model` cannot be reached through it.
+`'eq'` sets both bounds, so one call closes the reaction in both directions.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -201,7 +200,7 @@ anaerobic: -0.0000 /h
 back to aerobic: 0.0809 /h
 ```
 
-Without `with`, the bound change would remain, and every later result of the examples would be an anaerobic result. The block undoes the edits that cobrapy records: bounds, the objective, added or removed reactions and metabolites, stoichiometry changed with `add_metabolites`, gene rules and gene knockouts. Plain attribute edits are not recorded and remain after the block. These are names, formulas, charges, `subsystem`, the model identifier and the contents of `annotation` and `notes`. They are made on `model.copy()`.
+Without `with`, the bound change would remain, and every later result of the examples would be an anaerobic result. The block undoes changes of bounds, objective, reactions, stoichiometry and gene rules. It does not undo changes of names, formulas, charges, `subsystem` and annotation, so make those on `model.copy()`.
 
 The minus sign on the zero in the output is solver noise.
 :::
@@ -300,11 +299,11 @@ growth:     0.0809 /h
 total flux: 100.6
 ```
 
-`pfba` minimises the sum of absolute fluxes. `fraction_of_optimum` relaxes the objective before the flux is minimised, so `0.95` gives the smallest total flux at 95 % of the optimum.
+`pfba` minimises the sum of absolute fluxes. `fraction_of_optimum` relaxes the objective before the flux is minimised, so `0.95` gives the smallest total flux at 95 % of the optimum. `loopless_solution` returns an optimum without thermodynamically infeasible loops.
 :::
 ::::
 
-The growth rate does not change, and the total flux is the smallest that achieves it. The number of active reactions varies between solves, because pFBA fixes the total flux and leaves open which reactions carry it. A test on that number fails intermittently.
+The growth rate does not change, and the total flux is the smallest that achieves it. The set of active reactions can differ between solvers, because several sets can have the same total flux.
 
 :::{admonition} Troubleshooting
 :class: warning
@@ -312,8 +311,7 @@ The growth rate does not change, and the total flux is the smallest that achieve
 - The status is `-1` (Python `infeasible`). A constraint is too tight, most often a closed uptake or a bound with the wrong sign. [Growth media and conditions](media.md) covers the media.
 - The solve succeeds and growth is zero. The model is feasible and its optimum is zero, because a nutrient is missing or a gap blocks the biomass pseudoreaction.
 - The same model gives different flux distributions. Alternative optima exist. pFBA selects one, and flux variability analysis (FVA) compares ranges of fluxes.
-- `sol.f` is read as a negated objective. RAVEN minimises `-c'x` internally and negates the result before returning it, so `sol.f` is the growth rate itself.
-- The coefficients of a model span many orders of magnitude. Badly scaled stoichiometry makes the optimum differ between solvers. In MATLAB, `params.maxRatio` of `solveLP` splits every reaction whose coefficients span a larger ratio through auxiliary metabolites before solving, and the feasible region does not change.
+- The optimum differs between solvers for a badly scaled model. In MATLAB, the option `maxRatio` of `solveLP` splits such reactions ([Solution objects](solvers.md#solution-objects)).
 :::
 
 ## See also

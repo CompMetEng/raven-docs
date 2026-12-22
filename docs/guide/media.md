@@ -1,6 +1,6 @@
 # Growth media and conditions
 
-A flux balance analysis (FBA) result applies to one medium. The medium is the set of open exchange reactions and the width of their bounds. A condition stores a medium as reviewable data, where a script of bound-setting calls hides it.
+A flux balance analysis (FBA) result applies to one medium. The medium is the set of open exchange reactions and the width of their bounds.
 
 ## Functions
 
@@ -56,9 +56,8 @@ end
   r_4600  Ca(2+) exchange                1000.0
 ```
 
-`getExchangeRxns` identifies an exchange reaction by its stoichiometry (a reaction without substrates or without products), so it does not depend on a naming convention. `reactionType` selects a subset. The values `'uptake'`, `'excrete'`, `'reverse'` and `'blocked'` classify a reaction by what its bounds permit. The values `'in'` and `'out'` classify by the side of the boundary metabolite and ignore the bounds.
+`getExchangeRxns` finds the reactions without substrates or without products. `reactionType` selects a subset by what the bounds permit: `'uptake'`, `'excrete'`, `'reverse'` or `'blocked'`. The open exchanges of yeast-GEM can also secrete, so they are `'reverse'`, and the medium is the selection `model.lb < 0`.
 
-The filter in the code and `'uptake'` answer different questions. `'uptake'` returns the reactions that can take up and cannot secrete. The open exchange reactions in yeast-GEM can also secrete and are classified `'reverse'`. The medium is the selection `model.lb < 0`.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -94,14 +93,12 @@ for rxn_id, uptake in sorted(model.medium.items()):
   r_4600  Ca(2+) exchange                1000.0
 ```
 
-`model.medium` is a dictionary of `{exchange identifier: maximum uptake rate}`. The rate is a positive number, and cobrapy flips the sign, so an entry of `1.0` means a lower bound of `-1.0`. The dictionary lists the open exchange reactions, and the loop prints 16 of 270 reactions.
+`model.medium` is a dictionary of `{exchange identifier: maximum uptake rate}`. The rate is a positive number, and cobrapy flips the sign, so an entry of `1.0` means a lower bound of `-1.0`.
 :::
 ::::
 
-The medium of yeast-GEM has 16 open exchange reactions. Every one of them also has an upper bound of 1000, so it can secrete as well.
-
 :::{difference} MATLAB counts 273 exchange reactions and Python counts 270
-Both counts are correct. cobrapy sorts reactions with a single metabolite into `exchanges`, `demands` and `sinks`, and `getExchangeRxns` returns all of them. In yeast-GEM the difference is three reactions, `r_2111` (growth) and the sinks `r_4062` and `r_4064`, so MATLAB reports 273 where `model.exchanges` reports 270.
+cobrapy sorts reactions with a single metabolite into `exchanges`, `demands` and `sinks`, and `getExchangeRxns` returns all of them. In yeast-GEM the difference is three reactions, `r_2111` (growth) and the sinks `r_4062` and `r_4064`, so MATLAB reports 273 where `model.exchanges` reports 270.
 :::
 
 ## Changing one nutrient
@@ -142,7 +139,7 @@ print(glucose.bounds, "->", f"{model.slim_optimize():.4f} /h")
 
 ## Defining a whole medium
 
-`setExchangeBounds` (Python `model.medium`) sets a whole medium and closes every uptake that is not listed, which suits an exact recipe. The examples close every uptake and then apply the medium of the model with more glucose.
+`setExchangeBounds` (Python `model.medium`) sets a whole medium and closes every uptake that is not listed, which suits an exact recipe. The examples close every uptake, open only glucose and oxygen, and then apply the medium of the model with more glucose.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -155,20 +152,24 @@ modelClosed = setParam(model, 'lb', model.rxns(exchIdx), 0);
 sol = solveLP(modelClosed);
 fprintf('growth with nothing to eat: %.4f /h\n', sol.f);
 
-% the shipped recipe, with more glucose
-model = setParam(model, 'lb', 'r_1714', -10);
+% only glucose and oxygen; every other uptake is closed
+modelTwo = setExchangeBounds(model, 'mets', {'D-glucose', 'oxygen'}, 'lb', [-10 -1000]);
+sol = solveLP(modelTwo);
+fprintf('glucose and oxygen alone:  %.4f /h\n', abs(sol.f));
+
 sol = solveLP(model);
 fprintf('complete medium:           %.4f /h\n', sol.f);
 ```
 
 ```text
 growth with nothing to eat:  /h
+glucose and oxygen alone:  0.0000 /h
 complete medium:           0.8370 /h
 ```
 
 The first line prints no number. `solveLP` returns an empty array in `sol.f` and sets `sol.stat` to `-1`, and `fprintf` prints nothing for an empty argument.
 
-The example edits single bounds with `setParam`. `setExchangeBounds` takes metabolite names, sets their exchange bounds, and with the default `closeOthers` closes every other uptake. `mediaOnly` restricts it to the extracellular compartment, which leaves intracellular sink reactions unchanged.
+`setExchangeBounds` takes metabolite names, sets their exchange bounds, and with the default `closeOthers` closes every other uptake. `mediaOnly` restricts it to the extracellular compartment, which leaves intracellular sink reactions unchanged.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -199,7 +200,7 @@ The three results are three different states. `nan` means that the problem had n
 :::
 ::::
 
-With every uptake closed, the linear programme (LP) is infeasible, which is a different state from an optimum of zero. The cause is the maintenance reaction `r_4046`, which must carry a flux of 0.7 and has no energy source. In MATLAB the growth rate is then empty, and in Python it is `nan`. The status of the solve is checked before the value is read ([Simulating growth with FBA](fba.md)).
+With every uptake closed, the linear programme (LP) is infeasible, which is a different state from an optimum of zero. The cause is the maintenance reaction `r_4046`, which must carry a flux of 0.7 and has no energy source. The status of the solve is checked before the value is read ([Simulating growth with FBA](fba.md)).
 
 Glucose and oxygen are not sufficient for growth. yeast-GEM also needs nitrogen, phosphate, sulphate and several ions.
 
@@ -233,7 +234,7 @@ bounds:
 
 The schema has five parts: an optional `prelude` that resets the exchange reactions, an optional edit of the cofactor pseudoreaction, an optional change of the biomass stoichiometry, a list of `bounds` per reaction and an `expected_uptake_count`, which triggers a warning when it differs from the number of `bounds` entries with a lower bound of -1000.
 
-Removing a metabolite from the cofactor pseudoreaction leaves its charge unbalanced, and `charge_balance_met` names the metabolite whose coefficient absorbs the difference. Both toolboxes recompute the coefficient and do not store it, so the file states the intent.
+Removing a metabolite from the cofactor pseudoreaction leaves its charge unbalanced, and `charge_balance_met` names the metabolite whose coefficient absorbs the difference. Both toolboxes recompute the coefficient and do not store it.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -273,7 +274,7 @@ anaerobic growth: 0.1615 /h
 :::
 ::::
 
-The growth rate of 0.1615 /h compares with the 0.8370 /h that the same model reached aerobically in [Defining a whole medium](#defining-a-whole-medium). Both are on 10 mmol glucose, because the condition is applied to the model as that section left it. Fermentation yields much less ATP per glucose than respiration, and the ratio of the two growth rates is the comparison.
+The growth rate of 0.1615 /h compares with the 0.8370 /h that the same model reached aerobically in [Defining a whole medium](#defining-a-whole-medium). Both are on 10 mmol glucose, because the condition is applied to the model as that section left it. Growth is 5.2 times lower, because fermentation yields much less ATP per glucose than respiration.
 
 ## Minimal medium
 
@@ -346,11 +347,11 @@ r_4597     0.001
 r_4600     0.000
 ```
 
-The values are uptake rates. A zero is a component that the solution needs at a rate below the printed precision and is no component that the solution does without. `minimize_components=True` solves the MILP for the number of components, which also runs on GLPK. It returns the import fluxes of one feasible solution, which define the medium, and the rates are not minimal. Values close to the solver tolerance count as zero, and with Gurobi the answer for this model contains a heme a uptake of 1e-6. An integer value returns alternative media as columns.
+The values are uptake rates. A zero is an uptake below the printed precision, and the component is still needed. `minimize_components=True` solves the MILP for the number of components, which also runs on GLPK. It returns the import fluxes of one feasible solution, which define the medium, and the rates are not minimal. An integer value returns alternative media as columns.
 :::
 ::::
 
-The example keeps the same 14 of the 16 open uptakes in both languages. Water and H+ are dropped because other reactions supply them.
+The example keeps the same 14 of the 16 open uptakes in both languages. Water and H+ are dropped, because the model produces more of both than it uses.
 
 :::{admonition} Troubleshooting
 :class: warning
@@ -359,7 +360,6 @@ The example keeps the same 14 of the 16 open uptakes in both languages. Water an
 - The model is feasible after setting a medium and does not grow. An essential nutrient is closed. Reopen the components one at a time, or run `getMinimalMedium` (Python `minimal_medium`) on the working model and compare.
 - The signs of two conventions are mixed. For an exchange written `metabolite <=>`, as in yeast-GEM, uptake is a negative flux, and `model.medium` of cobrapy takes positive numbers. Both are correct, and mixing them gives wrong bounds.
 - The model grows without a carbon source. A reaction usually produces carbon from nothing. [Quality control](quality-control.md) describes the diagnosis with `canExchange` (Python `gap_report`).
-- A result cannot be reproduced. A medium defined inside a script differs between users who edit the script. A condition file is data, and a text difference shows its changes.
 :::
 
 ## See also
