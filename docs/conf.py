@@ -192,11 +192,11 @@ html_theme_options = {
         "image_dark": "_static/raven-logo-white.png",
     },
     "announcement": (
-        "Pre-release RAVEN <strong>3.0.0b3</strong>: the API may change before 3.0.0. "
-        'Stable: RAVEN <strong>2.11.4</strong>, a MATLAB Add-On. '
-        '<a href="https://github.com/SysBioChalmers/RAVEN/wiki">RAVEN 2 documentation</a> '
+        "RAVEN <strong>3.0.0</strong> and raven-toolbox <strong>3.0.0</strong>. "
+        "Scripts for RAVEN 2 need changes: "
         '<a href="{upgrade}">Upgrade from RAVEN 2</a> '
-        '<a href="{release_notes}">Release notes</a>'
+        '<a href="{release_notes}">Release notes</a> '
+        '<a href="https://github.com/SysBioChalmers/RAVEN/wiki">RAVEN 2 documentation</a>'
     ),
 }
 

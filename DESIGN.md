@@ -77,12 +77,12 @@ published on Read the Docs.
 
 The home page has one sentence that names both languages, and then four sections with these headings, in this order:
 
-- **Installation.** The shortest way to install in each language, MATLAB first, and a link to *Install and upgrade*. The commands install the documented release.
+- **Installation.** The shortest way to install in each language, MATLAB first, and a link to *Install and upgrade*. The MATLAB toolbox is installed with the Add-Ons manager and the Python package from PyPI.
 - **Where to start.** One line for each of three readers: new to these models, coming from RAVEN 2, reviewing a result.
 - **All tasks.** A link to every page of the guide, by group. The directive `{task-list} guide/index` (`docs/_ext/task_list.py`) makes the list from the toctrees of the guide index, so the list and the sidebar have the same groups.
 - **Help.** Links to the discussions and the issues of both repositories.
 
-It has no cards, no example, no papers, no licence text and no DOI. The banner names the documented version, that it is a pre-release, and the stable version with the way to install it and its documentation (the wiki of SysBioChalmers/RAVEN), and links the upgrade page and the release notes.
+It has no cards, no example, no papers, no licence text and no DOI. The banner names the documented version and links the upgrade page, the release notes and the documentation of RAVEN 2 (the wiki of SysBioChalmers/RAVEN).
 
 ### 4.2 Install and upgrade
 

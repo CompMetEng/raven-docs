@@ -10,27 +10,27 @@
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
 
-Download [the archive of the tag 3.0.0b3](https://github.com/CompMetEng/RAVEN/archive/refs/tags/3.0.0b3.zip) and extract it to any folder. Git is not needed. In MATLAB, run `pathtool`, choose Add Folder, select the RAVEN folder and choose Save. Then run:
+In MATLAB, open the Home tab and select Add-Ons, then Get Add-Ons. Search for RAVEN Toolbox and select Add, then Add to MATLAB. Then run:
 
 ```matlab
 checkRaven
 ```
 
-The first run downloads the files that RAVEN needs, so it needs internet access. [Verify](installation/raven.md#verify) explains the output. The Add-Ons manager installs RAVEN 2.x and not the documented release ([Add-Ons manager](installation/raven.md#add-ons-manager)).
+`checkRaven` tests the installation and selects a solver. [Verify](installation/raven.md#verify) explains the output.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
 
 ```bash
-pip install "raven-toolbox>=3.0.0b1"
+pip install raven-toolbox
 python -c "import raven_toolbox; print(raven_toolbox.__version__)"
 ```
 
-The second command prints the installed version. The version specifier selects the newest release of raven-toolbox 3. Without it, `pip install raven-toolbox` selects the older release 0.4.0.
+The second command prints the installed version.
 :::
 ::::
 
-[Install and upgrade](installation/index.md) describes the installation with git, the offline package, the solvers and the checks.
+[Install and upgrade](installation/index.md) describes the other installation methods, the offline package, the solvers and the checks.
 
 ## Where to start
 
