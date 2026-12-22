@@ -1,0 +1,6 @@
+{# The source repositories in the header, by name. conf.py lists them as icon_links. #}
+<p class="repositories"><i class="fa-brands fa-github" aria-hidden="true"></i> <span>GitHub:</span>
+  {%- for link in theme_icon_links %}
+  <a href="{{ link.url }}" title="{{ link.name }}" aria-label="{{ link.name }}">{{ link.url.split("/")[-1] }}</a>
+  {%- endfor %}
+</p>
