@@ -134,7 +134,17 @@ A sampled mean describes the shape of the feasible space and does not predict an
 
 ## Choosing a method
 
-RAVEN has a further method, `crhmc`, which is shown in [Sampling with CRHMC](#sampling-with-crhmc). It is the default method in MATLAB, and the default in Python is `achr`. [Comparing sampling methods](sampling-methods.md) compares the methods.
+RAVEN has a further method, `crhmc`, which is shown in [Sampling with CRHMC](#sampling-with-crhmc). It is the default method in MATLAB, and the default in Python is `achr`.
+
+The choice depends on the size of the model. The three methods were measured in MATLAB with 1 core per run, and [Comparing sampling methods](sampling-methods.md) has the numbers. A split R-hat below 1.01 means that independent runs agree.
+
+| Model | Result | Method |
+|---|---|---|
+| Small (53 reactions) | All three methods had a split R-hat below 1.01 and gave the same distribution | Any |
+| Genome-scale and context-specific (4105 and 7261 reactions) | `crhmc` alone had a split R-hat below 1.01 | `crhmc` |
+| Enzyme-constrained (8010 reactions) | No method had a split R-hat below 1.01. It was 1.017 for `crhmc` and 10.2 for `achr`, and `chrr` did not finish its rounding | `crhmc`, with a longer run |
+
+In Python, `achr` and `chrr` are available. On yeast-GEM, four `achr` chains of 300 samples did not agree for 50.7 % of the scored reactions (R-hat above 1.1, [Flux sampling convergence and settings](../parameter-tuning/studies/sampling-convergence-calibration.md)). Several runs with different seeds show whether a sample is reliable.
 
 `achr` and `chrr` both draw the near-uniform interior distribution. `randomObjective` (Python `random_objective`) maximises a small random objective each time, so it returns vertices, while the samples of `achr` and `chrr` are interior points. FBA also gives vertices, so this method surveys alternative optima and does not describe the space.
 

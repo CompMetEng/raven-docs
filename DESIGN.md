@@ -143,7 +143,7 @@ them; the prose is identical, and side by side a reader sees where raven-toolbox
 because cobrapy already covers it. Two parallel trees would double the
 maintenance and drift.
 
-Twenty-four numbered pages are written: getting started, model structure, I/O,
+Twenty-four numbered pages are written, in six groups (Foundations, Simulation, Building and curating, Reconstruction, Analysis and repair, Comparing and engineering). The guide index and the sidebar use the same groups. The pages are: getting started, model structure, I/O,
 FBA, media and conditions, solvers, comparison with measured conditions, building, editing, quality control,
 tINIT/ftINIT, deletions, tasks, gap-filling, flux variability, sampling,
 combining and simplifying, comparison, homology reconstruction and KEGG
@@ -236,7 +236,7 @@ Generated from source, organised so each function is shown for both languages.
 ### 4.7 Navigation, footer, links and citations
 
 - **Root toctree.** Installation, Guide, API reference, Migration, Citations, Parameter tuning, Release notes, Maintenance. The navbar label of `migrate.md` is "Migration".
-- **Guide index.** The purpose, then the table of pages, then notes (example data). It carries no admonition about the release state and no statement about pages that do not exist. The text on executed examples and on the cobrapy badge is on their own pages, in the *Background* group of the guide with the YAML format and the example data.
+- **Guide index.** The purpose, then the table of pages, then notes (example data). It carries no admonition about the release state and no statement about pages that do not exist. The text on executed examples and on the cobrapy badge is on their own pages, in the *Data and examples* group of the guide with the example data. The YAML format is listed with the API reference.
 - **Footer.** One line on every page: the lab link (`https://www.kerkhovenlab.eu`) with its mark `docs/_static/lab-favicon.svg`, and a link to the sibling site (gecko-docs) with its icon. The footer holds nothing else; source, licence, DOI, help and citations stay on one page each.
 - **Links to the sibling site.** Through the intersphinx inventory of gecko-docs. `conf.py` adds the inventory only when it can be fetched; a site that is not reachable leaves a note in the log and does not fail the strict build.
 - **Citations.** `references.md` holds the papers and a short paragraph on citation: the Python package raven-toolbox with its version, and RAVEN 3 with the RAVEN 2.0 paper.

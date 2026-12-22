@@ -19,13 +19,16 @@ The reference is split into **two parallel trees**, one per language, each
 organised by the toolbox's own module layout and each function shown with its
 signature, parameters and returns:
 
-- **MATLAB API (RAVEN)**: one page per category (`Reconstruction`,
+- **[MATLAB API (RAVEN)](matlab/index.md)**: one page per category (`Reconstruction`,
   `Manipulation`, `Input / output`, …).
-- **Python API (raven-toolbox)**: one page per package, mirroring the same
+- **[Python API (raven-toolbox)](python/index.md)**: one page per package, mirroring the same
   categories.
 - **[MATLAB vs Python](../matlab-vs-python.md)**: a third page pairing every
   function that exists in both, generated at build time from both toolboxes'
   sources.
+
+The [YAML file format](../yaml-format.md) page describes the model file that both
+toolboxes read and write.
 
 Every page opens with a *Functions* table, followed by the full
 help for each function.
@@ -65,4 +68,5 @@ Use the navigation to browse either tree, or start from the
 matlab/index
 python/index
 ../matlab-vs-python
+../yaml-format
 ```

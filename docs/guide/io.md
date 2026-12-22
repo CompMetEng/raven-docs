@@ -1,6 +1,6 @@
 # Reading and writing models
 
-The page covers reading and writing of SBML, RAVEN YAML and Excel files, and writing of the directory layout of a Git-maintained model repository.
+The page covers reading and writing of SBML, RAVEN YAML and Excel files, and writing of the directory layout of a Git-maintained model repository. [YAML file format](../yaml-format.md) describes the content of a YAML model file.
 
 ## Functions
 
