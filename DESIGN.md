@@ -111,23 +111,7 @@ Explain the relationship between the two implementations:
 - As a result there are **MATLAB-only functions**, many of which are not ported
   because cobrapy already covers that functionality.
 
-Then a **mapping table**: MATLAB function name (left) ↔ Python function name
-(right). Conventions:
-
-- Each function name links to its entry in the [API reference](#46-api-reference).
-- Where no raven-toolbox function exists because cobrapy provides the
-  equivalent, link to the **cobrapy** function instead and mark it with a small
-  **cobrapy** indicator (icon/badge) to show it is an external cobrapy function.
-  cobrapy API index: <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>.
-- **Maintenance:** the RAVEN ↔ raven-toolbox pairs are **auto-generated** from
-  the API data (by normalised name); the **cobrapy-alternative rows are
-  hand-curated** (a maintained list of MATLAB-only functions → cobrapy links).
-
-| MATLAB (RAVEN) | Python (raven-toolbox) |
-|---|---|
-| `importModel` | `import_model` |
-| `solveLP` | `solve_lp` |
-| … | … (cobrapy) |
+The generated page `docs/find-a-function.md` holds the names. It is described in [4.6](#46-api-reference).
 
 ### 4.4 Guides
 
@@ -234,6 +218,9 @@ Generated from source, organised so each function is shown for both languages.
 - **MATLAB**: functions organised **by subfolder** (RAVEN's modular
   categories: `reconstruction`, `manipulation`, `analysis`, …).
 
+- **Entry of a function.** Below the summary are up to three lines: the counterpart in the other language (with the difference in the result, or the reason why there is none), the guide pages, and the source file at the commit from which the page is generated. The guide pages are those whose table *Functions* names the function. A function that no such table names gets at most four pages that use it. The lines are the same in every state of the switch, because an entry has no state for both languages.
+- **Find a function.** `docs/find-a-function.md` is generated with the entries and replaces the page "MATLAB vs Python". It has four tables: functions in both languages, in MATLAB only, in Python only, and the names of RAVEN 2 that changed. A field above them filters all four; without JavaScript the page shows the full tables. The pairs that do not follow from the names, the cobrapy counterparts and the reasons for functions without a counterpart are in `scripts/curated_pairs.yml`, and the names of RAVEN 2 are in `scripts/former_names.yml`. The build stops when a name in these files does not match the source.
+
 ### 4.7 Navigation, footer, links and citations
 
 - **Root toctree.** Installation, Guide, API reference, Migration, Citations, Parameter tuning, Release notes, Maintenance. The navbar label of `migrate.md` is "Migration".
@@ -323,3 +310,4 @@ into the relevant section above.)*
 - **Landing page, navigation and footer.** The home page has the sections of §4.1 and no paper, citation, licence or source code text; `references.md` holds the papers, the citation paragraph and the licence. Installation is at the root of the sidebar, the navbar label is "Migration", the guide index follows the order of §4.7, and the footer holds the lab link and the sibling site. Links to gecko-docs go through its intersphinx inventory, which a missing site does not turn into a build failure. The Troubleshooting form (admonition) and the "Purpose" column of the function tables are kept.
 - **Site style (2026-12-22).** The text is set in STIX Two Text; menus, tables and the function entries are set in Source Sans 3, and code in Inconsolata. The fonts are stored in `docs/_static/fonts`. The header is `#14335E` in light mode and `#132A4A` in dark mode with white text. Links and the current entry are `#1A4888` (dark mode `#7FB2EC`), and strings in code have the colour of the other site. All other text is black or grey, and warnings have an amber line and a triangle. A linked function name is a link in the code font; code without a link has no colour and no box. Tables have three rules and columns that follow their content. A long line of code continues on the next line with an arrow in the margin, and a printed table scrolls. An output block that follows a code block has the label "Output". The banner is one line. The header has the search field, the colour mode and the two repositories by name. Between 960 and 1079 px of window width it leaves out the repositories, because the menu takes the room. The footer shows the icon of the other site in white in dark mode. `custom.css` is the same in raven-docs and gecko-docs except for the block of project colours and the workflow diagrams, which gecko-docs adds, and `docs/_ext/site_style.py` is the same in both.
 - **Switch between MATLAB and Python (2026-12-22).** The header has one button with the names MATLAB and Python. Both names are highlighted when the page shows both languages, and a click changes from both to MATLAB, to Python and to both again. Both are shown until the reader chooses. After a choice, the example in the other language is one closed line below the shown example, and a name written as "`name` (Python `name`)" is shown as one name. `docs/_static/language-sync.js` stores the choice in `localStorage` under `docs-language`, so it holds on the next pages, in other browser tabs and on later visits; `?lang=matlab`, `?lang=python` or `?lang=both` in an address shows a page in that language and does not change the stored choice. This replaces the tabs at each example.
+- **Find a function (2026-12-22).** One page lists every function name of both toolboxes, the cobrapy counterparts and the names of RAVEN 2 that changed. The address of the page "MATLAB vs Python" redirects to it. The details of the RAVEN 2 names stay on "Structure, removals and renames".

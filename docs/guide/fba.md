@@ -318,4 +318,4 @@ The growth rate does not change, and the total flux is the smallest that achieve
 
 - [Getting started](getting-started.md): loading and inspecting a model.
 - [Growth media and conditions](media.md): the meaning of the exchange bounds and the definition of a medium.
-- [MATLAB vs Python](../matlab-vs-python.md): the full function mapping.
+- [Find a function](../find-a-function.md): every function with its counterpart in the other language.

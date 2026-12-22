@@ -8,7 +8,7 @@ Some features belong to raven-toolbox alone, and some belong to RAVEN alone. The
 
 A raven-toolbox model is a `cobra.Model`. Every function of cobrapy and of cobrapy-based packages applies to it without conversion. RAVEN uses a MATLAB struct as the model.
 
-cobrapy provides flux balance analysis (FBA), flux variability analysis (FVA), knockouts and media handling. For the functions of RAVEN that cobrapy covers, the page [MATLAB vs Python](../matlab-vs-python.md) gives a cobrapy entry (see [Name differences](../raven3-vs-raven-toolbox.md#name-differences)). The function `setExchangeBounds` has two rows in the mapping: `set_exchange_bounds` in raven-toolbox and `cobra.Model.medium` in cobrapy.
+cobrapy provides flux balance analysis (FBA), flux variability analysis (FVA), knockouts and media handling. For the functions of RAVEN that cobrapy covers, the page [Find a function](../find-a-function.md) gives a cobrapy entry (see [Name differences](../raven3-vs-raven-toolbox.md#name-differences)). The function `setExchangeBounds` has two counterparts: `set_exchange_bounds` in raven-toolbox and `cobra.Model.medium` in cobrapy.
 
 ### KEGG artefact generation
 
@@ -40,4 +40,4 @@ The function `ravenCobraWrapper` converts a model in memory between the RAVEN st
 
 ### Functions without a Python counterpart
 
-Three functions have no replacement in Python: `getTransportRxns`, `runRobustnessAnalysis` and `runSimpleOptKnock`. The table "Deliberately not ported" on the [MATLAB vs Python](../matlab-vs-python.md) page is the reference.
+Three functions have no replacement in Python: `getTransportRxns`, `runRobustnessAnalysis` and `runSimpleOptKnock`. The table [In MATLAB only](../find-a-function.md#in-matlab-only) lists all functions without a counterpart.

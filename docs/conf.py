@@ -30,6 +30,7 @@ extensions = [
 redirects = {
     "guide/cobrapy": "guide/executed-examples#cobrapy",
     "protocol/reconstruction": "protocol/index",
+    "matlab-vs-python": "find-a-function",
 }
 
 # cobrapy's inventory, which scripts/autolink.py uses to link cobrapy names on
@@ -56,6 +57,10 @@ def _inventory_reachable(base: str) -> bool:
 if _inventory_reachable("https://gecko-docs.readthedocs.io/en/latest/"):
     intersphinx_mapping["gecko"] = ("https://gecko-docs.readthedocs.io/en/latest/", None)
 suppress_warnings = ["intersphinx.external"]
+
+# The API pages link every function to its source file. The generator takes the
+# files from the submodules, so the weekly check does not request 594 of them.
+linkcheck_ignore = [r"https://github\.com/CompMetEng/[\w-]+/blob/"]
 
 source_suffix = {".md": "markdown"}
 root_doc = "index"
@@ -202,5 +207,11 @@ def setup(app):
                 "{release_notes}", context["pathto"]("release-notes/index")
             ).replace("{upgrade}", context["pathto"]("raven3-migration"))
 
+    def add_filter(app, pagename, templatename, context, doctree):
+        """Load the filter of the tables on the page Find a function."""
+        if pagename == "find-a-function":
+            app.add_js_file("find-a-function.js")
+
     app.connect("html-page-context", link_release_notes)
+    app.connect("html-page-context", add_filter)
     return autolink.setup(app)

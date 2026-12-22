@@ -329,4 +329,4 @@ RAVEN and the COBRA Toolbox use different field names for the same model. In MAT
 
 - [Getting started](getting-started.md): loading and inspecting a model.
 - [Reading and writing models](io.md): the origin of identifier prefixes.
-- [MATLAB vs Python](../matlab-vs-python.md): the full function mapping.
+- [Find a function](../find-a-function.md): every function with its counterpart in the other language.

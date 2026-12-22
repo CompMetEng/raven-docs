@@ -269,4 +269,4 @@ The export sorts the identifiers of a copy of the model. Successive releases the
 
 - [Getting started](getting-started.md): the next steps with a loaded model.
 - [Guide overview](index.md): the other pages.
-- [MATLAB vs Python](../matlab-vs-python.md): the full function mapping, including the functions that resolve to cobrapy.
+- [Find a function](../find-a-function.md): every function with its counterpart in the other language, including the functions of cobrapy.

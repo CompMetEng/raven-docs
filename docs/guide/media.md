@@ -366,4 +366,4 @@ The example keeps the same 14 of the 16 open uptakes in both languages. Water an
 
 - [Simulating growth with FBA](fba.md): the solve that uses the medium.
 - [Reading and writing models](io.md): keeping a model and its conditions in a repository.
-- [MATLAB vs Python](../matlab-vs-python.md): the full function mapping.
+- [Find a function](../find-a-function.md): every function with its counterpart in the other language.

@@ -1,6 +1,8 @@
 # Settings of this documentation site that the scripts in this folder read.
 # Nothing else in scripts/ names the project.
 cobrapy: true
+# The folders in which gen_api_pages.py looks for the pages that use a function.
+guide_folders: [guide, installation, protocol]
 matlab:
   name: RAVEN
   path: RAVEN
@@ -47,6 +49,9 @@ matlab:
 python:
   name: raven-toolbox
   package: raven_toolbox
+  # Names that mean something else on the pages: the pages write `Configuration`,
+  # `Model` and `sample` for objects of cobrapy and of other software.
+  unlinked_names: [main, Configuration, Model, sample]
   path: raven-toolbox/src/raven_toolbox
   package_titles:
     analysis: Analysis
