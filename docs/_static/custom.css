@@ -54,6 +54,7 @@ html[data-theme="light"] {
   --pst-color-text-muted: #55606D;
   --pst-color-border: #CDD3DA;
   --site-hairline: #E1E5E9;
+  --site-code: #EEF0F4;
   --site-alert: #9A5200;
 }
 html[data-theme="dark"] {
@@ -64,6 +65,7 @@ html[data-theme="dark"] {
   --pst-color-text-muted: #A1A9B3;
   --pst-color-border: #454D57;
   --site-hairline: #2C333B;
+  --site-code: #2A3240;
   --site-alert: #E9A766;
 }
 html[data-theme] {
@@ -165,6 +167,12 @@ nav.bd-links li.current > a[aria-current="page"] { padding-left: calc(.8rem - 2p
 .bd-article :is(sub, sup) { line-height: 0; }
 code.literal { font-size: 1em; font-weight: 450; padding: 0; border: 0; background: none; line-height: 1; font-variant-ligatures: none; }
 .bd-article a code { color: inherit; }
+/* Code in a sentence has a grey background; code in a table, in the links of a
+   function entry, in a heading and in a term of a list has none. */
+.bd-article :is(p, li, dd) code.literal:not(.table *, .entry-links *, dt *, :is(h1, h2, h3, h4) *) {
+  padding: .08em .18em; border-radius: 3px; background: var(--site-code);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
 /* A long name (class set by site_style.py) may break anywhere. */
 code.long .pre { white-space: normal; overflow-wrap: anywhere; }
 
