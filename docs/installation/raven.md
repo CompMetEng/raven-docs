@@ -92,7 +92,7 @@ A successful run of the development version prints output of this form. The samp
 
 `checkRaven(false, 'full')` downloads every binary for the platform, and `checkRaven(false, 'none')` neither downloads nor tests binaries. `checkRaven` never stops with an error because of a binary. A binary that cannot be downloaded or does not work gives a warning that names three remedies, which [If a check fails](index.md#if-a-check-fails) lists.
 
-MATLAB can report that it could not save the path, which is common on shared or managed installations without write access to the `pathdef.m` of MATLAB. In that case, add the line `addpath(genpath('<RAVEN folder>'))` to the file `startup.m` in the folder that the MATLAB command `userpath` prints. MATLAB runs this file at every start, and the shared path file stays unchanged. The function `addRavenToUserPath`, which is meant to write this file, does not work in the release 3.0.0b3 and in the development version.
+MATLAB can report that it could not save the path, which is common on shared or managed installations without write access to the `pathdef.m` of MATLAB. In that case, add the line `addpath(genpath('<RAVEN folder>'))` to the file `startup.m` in the folder that the MATLAB command `userpath` prints. MATLAB runs this file at every start, and the shared path file stays unchanged. In the development version, the function `addRavenToUserPath` writes the RAVEN folders to this file and keeps its other lines. It does not work in the release 3.0.0b3.
 
 [If a check fails](index.md#if-a-check-fails) lists more cases.
 
@@ -112,7 +112,7 @@ MATLAB can report that it could not save the path, which is common on shared or 
 
 | Method | How to remove |
 |---|---|
-| Source archive, git clone and full package | In MATLAB, run `which checkRaven` to locate the RAVEN folder, and `rmpath(genpath('<RAVEN folder>'))` and `savepath` to remove it from the MATLAB path. Then delete the folder from disk. The function `removeRavenFromPath` removes nothing on Linux |
+| Source archive, git clone and full package | In MATLAB, run `which checkRaven` to locate the RAVEN folder, and `rmpath(genpath('<RAVEN folder>'))` and `savepath` to remove it from the MATLAB path. Then delete the folder from disk. In the development version, `removeRavenFromPath` does the same as `rmpath` and `savepath`; in the release 3.0.0b3 it removes nothing on Linux |
 | Add-Ons manager | Remove RAVEN from the list under Add-Ons, then Manage Add-Ons. A following call of `checkRaven` should report an unrecognised-function error, which confirms that RAVEN is off the path |
 
 ---

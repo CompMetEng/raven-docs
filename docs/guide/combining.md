@@ -146,7 +146,8 @@ Every RAVEN function here returns a new model struct and leaves its input unchan
 | `contract_model` | changes the model in place and returns the ids of the removed reactions |
 | `expand_model` | changes the model in place and returns the ids of the new reactions |
 | `simplify_model` | changes the model in place and returns `None` |
-| `merge_models`, `merge_compartments` | return a new model |
+| `merge_models` | returns a new model |
+| `merge_compartments` | returns a tuple with a new model, the ids of the removed reactions and the ids of the duplicate reactions |
 
 `model = simplifyModel(model)` is correct in MATLAB, and `model = simplify_model(model)` sets `model` to `None` in Python. In Python, the model should be copied first when the original is needed.
 :::
@@ -236,7 +237,7 @@ print(f"{len(dropped)} transport reactions dropped")
 
 Seven metabolites of this model exist in both compartments, so 52 metabolites collapse to 45. The three reactions that moved a metabolite across the mitochondrial membrane become `A -> A`, contain no information and are dropped.
 
-In MATLAB, the metabolites that have the same name are merged. In Python, the metabolites whose identifiers are equal without the compartment suffix are merged, such as `ACCOA_c` and `ACCOA_m`. A model with other identifiers, such as yeast-GEM with `s_0373` and `s_0376` for acetyl-CoA, has no such pairs. The Python function then returns the model without merged metabolites and gives no warning. The call `merge_compartments(model, base_metabolite=lambda m: m.name)` merges by name, as RAVEN does. On yeast-GEM it reduces 2748 metabolites to 1337.
+The metabolites that have the same name are merged. The identifiers do not matter, so acetyl-CoA is also merged in yeast-GEM, where its identifiers are `s_0373` and `s_0376`. On yeast-GEM, the merge reduces 2748 metabolites to 1332. A metabolite that is in no reaction after the merge is left out, such as one that has transport reactions only. In Python, the argument `base_metabolite` takes a function that returns another key than the name.
 
 The merged metabolite is one of its copies, with all fields of that copy (identifier, name, formula, charge, annotation), and raven-toolbox also adds `notes["merged_base_id"]`. The copy is the one in the merged compartment if there is one, and otherwise the copy whose identifier sorts first (`ACCOA_c` before `ACCOA_m`). The identifier can therefore name a compartment that the merged model does not contain.
 

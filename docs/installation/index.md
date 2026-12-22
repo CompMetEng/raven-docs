@@ -41,7 +41,7 @@ The installation pages describe the development version of both toolboxes. The r
 
 | Solver | Licence | Suited to |
 |---|---|---|
-| HiGHS | Open source | The default of both toolboxes; LP and MILP on models of any size |
+| HiGHS | Open source | The default of both toolboxes when Gurobi does not work; LP and MILP on models of any size |
 | Gurobi | Free academic | Genome-scale models, ftINIT and gap-filling; used first when it works |
 | GLPK | Open source | Small models; MILP on a large model is slow and warns in MATLAB (`RAVEN:glpkMILP`) |
 | SCIP | Open source | MILP in MATLAB |
@@ -50,9 +50,9 @@ The installation pages describe the development version of both toolboxes. The r
 
 | Topic | MATLAB | Python |
 |---|---|---|
-| Default | `checkRaven` tests Gurobi, HiGHS, GLPK, SCIP and the COBRA Toolbox in that order and stores the first that works. A solve with no stored solver uses HiGHS | Gurobi when it is installed and licensed, otherwise HiGHS (`highspy` is installed with the package) |
+| Default | `checkRaven` tests Gurobi, HiGHS, GLPK, SCIP and the COBRA Toolbox in that order and stores the first that works. A solve with no stored solver uses Gurobi if it works and HiGHS otherwise, for that session only | Gurobi when it solves a problem with more than 2000 variables, otherwise HiGHS (`highspy` is installed with the package). The licence that `pip install gurobipy` includes is limited to 2000 variables |
 | Change it | `setRavenSolver`; a solver that was chosen earlier stays while it works | `RAVEN_PYTHON_SOLVER` or `cobra.Configuration().solver`, with the name that cobrapy uses for the solver. raven-toolbox solves through cobrapy and optlang, so any installed solver that optlang supports can be selected |
-| MILP functions | `getMinimalMedium`, ftINIT and some gap-filling run on HiGHS and Gurobi, and warn on GLPK | `ftinit` and `run_ftinit` take a `backend` argument (`"gurobi"`, `"highs"` or `"glpk"`). The gap-filling functions use the solver of the model |
+| MILP functions | `getMinimalMedium`, ftINIT and some gap-filling run on HiGHS and Gurobi, and warn on GLPK | `ftinit` and `run_ftinit` take a `backend` argument (`"gurobi"`, `"highs"` or `"glpk"`). The gap-filling functions solve a MILP with Gurobi for a model on the Gurobi interface, and with HiGHS for every other model |
 | Commands | [RAVEN (MATLAB)](raven.md#solver) | [raven-toolbox (Python)](python.md#solver) |
 
 [Solvers and configuration](../guide/solvers.md) shows the use in scripts.

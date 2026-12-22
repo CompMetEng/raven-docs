@@ -260,7 +260,7 @@ growth: 0.0795 /h
 :::
 ::::
 
-The change also raises the lipid content, here by 0.013 g/gDW, so the biomass sums to 1.013 g/gDW. Rescale another component afterwards so that it sums to 1 g/gDW again ([Biomass composition](biomass.md#changing-one-component)).
+The change also raises the lipid content, here by 0.013 g/gDW, so the biomass sums to 1.020 g/gDW instead of 1.007 g/gDW. Rescale another component afterwards so that it sums to 1 g/gDW again ([Biomass composition](biomass.md#changing-one-component)).
 
 ## Using it for another model
 

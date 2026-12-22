@@ -32,7 +32,7 @@ A data folder holds up to three files, and each is optional:
 
 - `Condition` is the name of the carbon source. The exchange column with the same metabolite name is the carbon source of the row, and a name can occur in several rows.
 - `Ptot` is the total protein content in g/gDW and `grRate` the growth rate in 1/h. `Ptot` is empty (`NaN`) when it was not measured.
-- One column per exchange reaction, with the header `<metabolite> (<reaction id>)`, holds the flux in mmol/gDW/h. An uptake is negative and an excretion is positive. `NaN` means that the flux was not measured, and `-1000` or `1000` means an uptake or an excretion that is not limited. Use `-1000` for the carbon source in `maxGrowth.tsv`. In `fluxData.tsv` write `NaN` for a flux that was not measured, because the distance compares `-1000` as if it were a measurement.
+- One column per exchange reaction, with the header `<metabolite> (<reaction id>)`, holds the flux in mmol/gDW/h. An uptake is negative and an excretion is positive. `NaN` means that the flux was not measured, and `-1000` or `1000` means an uptake or an excretion that is not limited. Use `-1000` for the carbon source in `maxGrowth.tsv`. In `fluxData.tsv` write `NaN` for a flux that was not measured. The distance leaves out `NaN`, `-1000` and `1000`.
 - `weight` is optional and is the weight of the condition in the distance. A condition with the weight 0 is left out of the simulation and of the distance. Its value in the result is `NaN`, and a file in which every condition has the weight 0 has the distance `NaN`. The `Condition` of such a row need not match an exchange column, so a row that another step reads, such as a standard condition, can stay in the file. Without the column every condition has the weight 1.
 - `source` is optional and is a free text that says where the row comes from.
 
@@ -172,13 +172,13 @@ ethanol  growth 0.583 /h, glycerol 0.00
 :::
 ::::
 
-The second condition has no oxygen uptake and grows slower than the first. It also secretes glycerol, which is in the zero-flux list, so the distance counts that flux as a deviation from 0. A flux in that list that is simulated at exactly 0 is left out of the distance, so that a correct prediction does not lower the error.
+The second condition has no oxygen uptake and grows slower than the first. It also secretes glycerol, which is in the zero-flux list, so the distance counts that flux as a deviation from 0. A flux in that list that is simulated at 0, or at 1e-9 at most, is left out of the distance, so that a correct prediction does not lower the error.
 
 ## The distance
 
 The growth rate is in 1/h and the exchange fluxes are in mmol/gDW/h, so they are put on one carbon scale. `computeCarbonWeights` (Python `compute_carbon_weights`) gives each exchange reaction the number of carbon atoms of its metabolite. The biomass reaction gets 41, the assumed carbon content of biomass in Cmmol/gDW. A metabolite without carbon, or with a formula that is missing or has parentheses, gets 1.
 
-The value of a condition is the root mean square of the carbon-weighted differences between measured and simulated values: the growth rate, each measured exchange flux, and each zero-flux reaction with a flux other than 0. A condition that cannot be solved gets the penalty 99. The distance of one file is the sum of the values of the conditions with a weight other than 0, each multiplied by its weight, divided by the number of those conditions. The weights are not normalised, so doubling all weights doubles the distance. `experimentDistance` (Python `experiment_distance`) combines both files as `(flux + w * maxGrowth) / (1 + w)`, where `w` is `maxGrowthWeight` (Python `max_growth_weight`), 1 by default.
+The value of a condition is the root mean square of the carbon-weighted differences between measured and simulated values: the growth rate, each measured exchange flux, and each zero-flux reaction with a flux other than 0. Values that were not measured are left out, and a condition without any measured value is not part of the distance. A condition that cannot be solved gets the penalty 99. The distance of one file is the sum of the values of the conditions with a weight other than 0, each multiplied by its weight, divided by the number of those conditions. The weights are not normalised, so doubling all weights doubles the distance. `experimentDistance` (Python `experiment_distance`) combines both files as `(flux + w * maxGrowth) / (1 + w)`, where `w` is `maxGrowthWeight` (Python `max_growth_weight`), 1 by default.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -297,8 +297,8 @@ The measured growth rate is a bound and not a target. The solve returns the high
 :class: warning
 
 - A condition name has no matching exchange column. The error is `simulateConditions:unmatchedCondition` (Python `ValueError`). The name of a condition is the metabolite name in a column header, so a condition `glucose` needs a column `glucose (r_1714)`. Only conditions with a weight other than 0 are matched, so a row that is not part of the distance can have the weight 0.
-- An anaerobic row grows on oxygen. A row with an oxygen flux of exactly 0 is made anaerobic only when a function for it is given. Without one the row is solved with the oxygen exchange of the model as it is.
-- A condition has the distance 99. The model has no optimal solution for the condition. Possible causes are an uptake of the carbon source that is too small for the maintenance reaction, and an uptake that is written with a positive sign. A missing value (`NaN`) in the column of the carbon source gives an error or the distance 99, depending on the toolbox and the solver. A measured excretion cannot be the cause, because it is compared and is not set as a bound. Set the uptake of the condition in the model and solve it to see the status.
+- An anaerobic row grows on oxygen. A row with an oxygen flux of exactly 0 is made anaerobic only when a function for it is given and the oxygen column has the metabolite name `oxygen`. Python also accepts `dioxygen` and `O2`. Without one the row is solved with the oxygen exchange of the model as it is.
+- A condition has the distance 99. The model has no optimal solution for the condition. One possible cause is an uptake of the carbon source that is too small for the maintenance reaction. In MATLAB, an uptake that is written with a positive sign is another cause, and a missing value (`NaN`) gives the error `Invalid set of bounds`. Python raises `ValueError` for both. A measured excretion cannot be the cause, because it is compared and is not set as a bound. Set the uptake of the condition in the model and solve it to see the status.
 - The model writes uptake as `=> metabolite`, as smallYeast in [Solvers](solvers.md) does. `simulateConditions` (Python `simulate_conditions`) opens a carbon source by a negative lower bound, so it works only for exchange reactions written as `metabolite <=>`. For another model the simulation gives an error or ignores the measured uptake. Reverse the exchange reactions of the model first.
 :::
 

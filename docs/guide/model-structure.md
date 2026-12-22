@@ -244,7 +244,7 @@ fprintf('%s\n', issues(1).message);
 The "subSystems" field must be a cell array of chars, *or* a cell array of cell arrays of chars
 ```
 
-`checkModelStruct` validates the struct: required fields are present, each field has the expected type, and identifiers are non-empty, unique and valid. It does not compare the lengths of the fields. It also reports advisory findings: metabolites and genes that nothing uses, contradicting bounds, a missing or ambiguous objective, malformed gene rules and formulas, and database identifiers that metabolites with different names share. A finding has a `category` (`missing_field`, `wrong_type`, `empty_id`, `duplicate`, `invalid_id`, `invalid_bounds`, `unused`, `objective`, `gpr`, `invalid_formula`, `cross_reference` or `other`), a `target` with the field or identifier concerned, and the full `message`. A missing or ambiguous objective has the category `invalid_id`.
+`checkModelStruct` validates the struct: required fields are present, each field has the expected type, and identifiers are non-empty, unique and valid. The length of every field is compared with the number of its identifiers, and the size of `S` with both numbers. A field of another length is an error, which also stops the export functions, and the remaining checks run after it is corrected. It also reports advisory findings: metabolites and genes that nothing uses, contradicting bounds, a missing or ambiguous objective, malformed gene rules and formulas, and database identifiers that metabolites with different names share. A finding has a `category` (`missing_field`, `wrong_type`, `empty_id`, `duplicate`, `invalid_id`, `invalid_bounds`, `unused`, `objective`, `gpr`, `invalid_formula`, `cross_reference` or `other`), a `target` with the field or identifier concerned, and the full `message`.
 
 With an output argument, the function returns the findings and neither prints nor throws. Without one, it reports while it checks, and `throwErrors` determines whether a structural problem stops the script. Advisory findings are warnings in both cases.
 :::
@@ -322,7 +322,7 @@ RAVEN and the COBRA Toolbox use different field names for the same model. In MAT
 :::{admonition} Troubleshooting
 :class: warning
 
-- Fields are out of alignment. In MATLAB, a hand edit of one reaction-length field without the others leaves a model that works and fails later, often far from the edit. `removeReactions`, `removeMets` and `removeGenes` change all fields that belong to the removed entries.
+- Fields are out of alignment. In MATLAB, a hand edit of one reaction-length field without the others leaves a model that works and fails later, often far from the edit. `checkModelStruct` reports such a field as an error. `removeReactions`, `removeMets` and `removeGenes` change all fields that belong to the removed entries.
 :::
 
 ## See also
