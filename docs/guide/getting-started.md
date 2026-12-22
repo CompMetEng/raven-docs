@@ -1,6 +1,6 @@
 # Getting started
 
-The page covers loading a model, reporting its size and inspecting one reaction, one metabolite and one gene. The later pages use these operations.
+The page covers loading a model, reporting its size and inspecting one reaction, one metabolite and one gene. The later pages use these operations. [What is a genome-scale model?](genome-scale-models.md) explains the terms.
 
 ## Functions
 

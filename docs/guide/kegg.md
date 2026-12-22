@@ -135,5 +135,6 @@ Turning both flags off removes nine reactions from the draft of `sce`, and the e
 ## See also
 
 - [Reconstruction from homology](homology.md): the same goal with a template model in place of an orthology database.
+- [Reconstruct a model for a new organism](reconstruction.md): the steps that follow a draft.
 - [Gap-filling](gap-filling.md): the step after the exchange reactions, the biomass reaction and the compartments are added.
 - [Legacy tutorial 5](../tutorials/tutorial5.md): the original KEGG reconstruction exercise from the RAVEN paper.
