@@ -9,13 +9,13 @@ Two builds of one cell line with different seeds differed by about 108 reactions
 | Setting | Reactions between seeds, MATLAB | Reactions between seeds, Python | Predicted essential genes between seeds, Python |
 |---|---|---|---|
 | Default | 108 (103 to 132) | 125 (93 to 151) | 9 |
-| `resolveTies` | 104 (90 to 120) | 87 (58 to 151) | 8 |
-| `resolveTies` and `proveAbsGap` 1 | 111 (93 to 157) | 50 (0 to 74) | 1 |
+| `resolveTies` (Python `resolve_ties`) | 104 (90 to 120) | 87 (58 to 151) | 8 |
+| `resolveTies` (Python `resolve_ties`) and `proveAbsGap` (Python `prove_abs_gap`) 1 | 111 (93 to 157) | 50 (0 to 74) | 1 |
 
-The values are the median over five cell lines of the median difference between three seeds, with the range over the lines. The options are `resolveTies` and `proveAbsGap` in MATLAB and `resolve_ties` and `prove_abs_gap` in Python.
+The values are the median over five cell lines of the median difference between three seeds, with the range over the lines.
 
-- `resolveTies` selects the solution with the fewest reactions, and then the one with the lowest reaction identifiers. It lowered the difference in Python and not in MATLAB. The tie-break stops at a time limit in most builds, and the function then warns that the choice is not proven.
-- `proveAbsGap` solves each step until the score is proven to within the given gap. Together with `resolveTies` it lowered the difference further in Python, to between 0 and 74 reactions, and not in MATLAB. The cause of the difference between the languages was not tested; the settings that differ are listed below.
+- `resolveTies` (Python `resolve_ties`) selects the solution with the fewest reactions, and then the one with the lowest reaction identifiers. It lowered the difference in Python and not in MATLAB. The tie-break stops at a time limit in most builds, and the function then warns that the choice is not proven.
+- `proveAbsGap` (Python `prove_abs_gap`) solves each step until the score is proven to within the given gap. Together with `resolveTies` (Python `resolve_ties`) it lowered the difference further in Python, to between 0 and 74 reactions, and not in MATLAB. The cause of the difference between the languages was not tested; the settings that differ are listed below.
 
 Neither option makes a model more correct. The options select one of several solutions with the same support by the data.
 
@@ -31,7 +31,7 @@ Three settings differ and can affect single builds:
 
 ## Scaling of the stoichiometry
 
-`prepINITModel` (Python `prep_init_model`) scales the stoichiometry of the model by default. Without it (`skipScaling`, Python `scale=False`), ftINIT was infeasible for all five cell lines in raven-toolbox with `prove_abs_gap` 1 and the mean of the samples as the reference. An earlier build with the default gaps was feasible without scaling and took longer. RAVEN was not tested without scaling.
+`prepINITModel` (Python `prep_init_model`) scales the stoichiometry of the model by default. With `skipScaling` (Python `scale=False`), ftINIT was infeasible for all five cell lines in raven-toolbox with `prove_abs_gap` 1 and the mean of the samples as the reference. An earlier build with the default gaps was feasible without scaling and took longer. RAVEN was not tested without scaling.
 
 ## Free solvers
 
@@ -52,7 +52,7 @@ GLPK warns that it rarely solves a genome-scale MILP in reasonable time. HiGHS i
 
 - Report the seed, the solver and the version with a model.
 - Conclusions about single reactions or genes need several builds with different seeds. In raven-toolbox, this is the option `seed` of `ftinit`. `ftINIT` of RAVEN has no option for the seed.
-- Use `resolveTies` and `proveAbsGap` in raven-toolbox when a build has to be repeated with the smallest difference.
+- Use `resolve_ties` and `prove_abs_gap` in raven-toolbox when a build has to be repeated with the smallest difference.
 
 ## Limits
 

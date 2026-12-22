@@ -84,7 +84,7 @@ At the default filters, the F0.5 with BLAST+ and with DIAMOND (`--more-sensitive
 
 ## Limits
 
-- Nine of the ten organisms with a curated model are bacteria, and some of the BiGG models were built from the model of *E. coli*. Curated models of eukaryotes were not tested.
+- Nine of the ten organisms with a curated model are bacteria, and some of the BiGG models were built from the model of *E. coli*. *S. cerevisiae* is the only eukaryote, and only bacterial templates were used for it.
 - The setting for distant templates was found on the ten organisms on which it is reported.
 - A curated model is incomplete, so the fraction of right reactions is a lower bound.
 - The KEGG annotation is itself derived from sequence similarity.

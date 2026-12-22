@@ -37,14 +37,14 @@ scores = load_compartments("yeast_compartment_integrated_full.tsv",
 ## Other sources
 
 - The channel with sequence-based predictions of COMPARTMENTS had fewer ties without "cytoplasm" too, and a higher macro F1 (0.32 to 0.37 in yeast).
-- In the text-mining channel the terms are not tied, and the map without "cytoplasm" lowered the macro F1. `defaultCompartmentMap()` (Python: `DEFAULT_COMPARTMENT_MAP`) suits this channel.
-- In UniProt, "Cytoplasm" is the usual name for the cytosol. `defaultCompartmentMap` suits it.
+- In the text-mining channel the terms are not tied, and the map without "cytoplasm" lowered the macro F1. `defaultCompartmentMap` (Python `DEFAULT_COMPARTMENT_MAP`) suits this channel.
+- In UniProt, "Cytoplasm" is the usual name for the cytosol. `defaultCompartmentMap` (Python `DEFAULT_COMPARTMENT_MAP`) suits it.
 
 ## Limits
 
 The integrated channel contains annotations of UniProt, so the reference is not independent of it. The difference between the two maps has the same direction in the prediction channel. Whether that channel uses UniProt was not checked.
 
-The maps in the test also had "chloroplast" and "plastid", which `defaultCompartmentMap` has not. `defaultCompartmentMap` is written for yeast and fungal models, so another organism needs its own compartments in the map.
+The maps in the test also had "chloroplast" and "plastid", which `defaultCompartmentMap` (Python `DEFAULT_COMPARTMENT_MAP`) has not. The map is written for yeast and fungal models, so another organism needs its own compartments in the map.
 
 ## Set-up
 

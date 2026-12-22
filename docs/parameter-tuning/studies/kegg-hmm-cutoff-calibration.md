@@ -2,7 +2,7 @@
 
 `getKEGGModelForOrganism` (Python `get_kegg_model_from_sequences`) searches a proteome with one hidden Markov model per KEGG Orthology (KO) group. Three cut-offs turn the hits into gene to KO assignments: `cutOff` (Python `cutoff`), `minScoreRatioG` (Python `min_score_ratio_g`) and `minScoreRatioKO` (Python `min_score_ratio_ko`).
 
-With the default `minScoreRatioG` of 1.0, a gene keeps the KO with its best score. This gave better assignments than the earlier default of 0.9 at every E-value, on 222 organisms and on 11 organisms that KEGG added after the profiles were built. The E-value cut-off exchanges found reactions for precision, and the default of 1e-30 is kept.
+With the default `minScoreRatioG` (Python `min_score_ratio_g`) of 1.0, a gene keeps the KO with its best score. This gave better assignments than the earlier default of 0.9 at every E-value, on 222 organisms and on 11 organisms that KEGG added after the profiles were built. The E-value cut-off exchanges found reactions for precision, and the default of 1e-30 is kept.
 
 ## Assignment by gene ratio and E-value
 
@@ -46,11 +46,11 @@ With a ratio of 0.9 and an E-value of 1e-30, 44 % of the assigned pairs were not
 
 ## E-value cut-off
 
-A stricter cut-off raised the fraction of right reactions and lowered the fraction found, The F0.5, which weights precision twice as heavily as recall, was higher at 1e-50 and 1e-70 than at 1e-30. The default of 1e-30 is kept for a draft that finds more reactions and is curated afterwards; no measurement selects it. In the comparison with ten curated models at a ratio of 0.9, the genes found fell from 75 % at 1e-30 to 70 % at 1e-50 and 63 % at 1e-70, and the right genes rose from 64 to 68 and 72 %.
+A stricter cut-off raised the fraction of right reactions and lowered the fraction found. The F0.5, which weights precision twice as heavily as recall, was higher at 1e-50 and 1e-70 than at 1e-30. The default of 1e-30 is kept for a draft that finds more reactions and is curated afterwards; no measurement selects it. In the comparison with ten curated models at a ratio of 0.9, the genes found fell from 75 % at 1e-30 to 70 % at 1e-50 and 63 % at 1e-70, and the right genes rose from 64 to 68 and 72 %.
 
 ## Score ratio within a KO
 
-`minScoreRatioKO` had a small effect: from 0 to 0.5, the F0.5 at an E-value of 1e-30 and a `minScoreRatioG` of 0.9 rose from 0.59 to 0.64, and the pairs found fell from 0.95 to 0.93.
+`minScoreRatioKO` (Python `min_score_ratio_ko`) had a small effect: from 0 to 0.5, the F0.5 at an E-value of 1e-30 and a `minScoreRatioG` (Python `min_score_ratio_g`) of 0.9 rose from 0.59 to 0.64, and the pairs found fell from 0.95 to 0.93.
 
 ## MATLAB and Python
 
@@ -58,17 +58,17 @@ Both toolboxes apply the same three steps with the same defaults. raven-toolbox 
 
 ## Labels of KEGG reactions
 
-The options `keepSpontaneous`, `keepUndefinedStoich`, `keepIncomplete` and `keepGeneral` select reactions by their label in KEGG.
+The options `keepSpontaneous`, `keepUndefinedStoich`, `keepIncomplete` and `keepGeneral` (Python `keep_spontaneous`, `keep_undefined_stoich`, `keep_incomplete` and `keep_general`) select reactions by their label in KEGG.
 
 | Option (default) | Reactions | With a KO | Balanced (%) | Unbalanced (%) | Not testable (%) |
 |---|---|---|---|---|---|
-| `keepSpontaneous` (true) | 169 | 18 | 89 | 4 | 7 |
-| `keepUndefinedStoich` (true) | 65 | 42 | 20 | 9 | 71 |
-| `keepIncomplete` (true) | 673 | 180 | 27 | 64 | 10 |
-| `keepGeneral` (false) | 234 | 84 | 22 | 1 | 77 |
+| `keepSpontaneous` (Python `keep_spontaneous`) (true) | 169 | 18 | 89 | 4 | 7 |
+| `keepUndefinedStoich` (Python `keep_undefined_stoich`) (true) | 65 | 42 | 20 | 9 | 71 |
+| `keepIncomplete` (Python `keep_incomplete`) (true) | 673 | 180 | 27 | 64 | 10 |
+| `keepGeneral` (Python `keep_general`) (false) | 234 | 84 | 22 | 1 | 77 |
 | No label | 11379 | 7074 | 70 | 3 | 27 |
 
-The balance was calculated for all elements except hydrogen from the InChI strings of the reference model. A reaction with a metabolite without a defined formula cannot be checked. Reactions labelled as incomplete are kept by default. Set `keepIncomplete` to false before flux calculations with a draft, because unbalanced reactions can produce mass.
+The balance was calculated for all elements except hydrogen from the InChI strings of the reference model. A reaction with a metabolite without a defined formula cannot be checked. Reactions labelled as incomplete are kept by default. Set `keepIncomplete` (Python `keep_incomplete`) to false before flux calculations with a draft, because unbalanced reactions can produce mass.
 
 ## Limits
 

@@ -27,7 +27,7 @@ Right genes are the fraction of the genes of the draft that are in the curated m
 
 ## Several templates
 
-Without `preferredOrder`, each template contributes its own copy of a reaction, and the copies get different identifiers. With three templates, 0.28 of the reactions of the draft were in the curated model under their identifier, against 0.57 with `preferredOrder`. [Homology-based reconstruction](../../guide/homology.md) describes the option.
+Without `preferredOrder` (Python `preferred_order`), each template contributes its own copy of a reaction, and the copies get different identifiers. With three templates, 0.28 of the reactions of the draft were in the curated model under their identifier, against 0.57 with `preferredOrder` (Python `preferred_order`). [Homology-based reconstruction](../../guide/homology.md) describes the option.
 
 ## Distance of the template
 
