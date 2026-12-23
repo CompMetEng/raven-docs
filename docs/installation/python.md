@@ -33,6 +33,16 @@ pip install "raven-toolbox==3.0.0"
 
 `pip` pins the package and not its dependencies, which can differ between two installs.
 
+### Full package
+
+The full package `raven-toolbox-<version>-full.zip` is attached to the releases from 3.0.0 on the [raven-toolbox releases page](https://github.com/CompMetEng/raven-toolbox/releases). It holds the package, the binaries for Linux, macOS (Apple silicon and Intel) and Windows, the KEGG data and the other data files. The Python dependencies, for example cobrapy, are not included.
+
+1. Download `raven-toolbox-<version>-full.zip` and extract it to any location.
+2. Install the wheel in the extracted folder with `pip install raven_toolbox-<version>-py3-none-any.whl`. `pip` downloads the dependencies that are not installed.
+3. Copy the folder `cache/raven_toolbox` to `~/.cache`, or to the folder in `XDG_CACHE_HOME` when that variable is set.
+
+[Working offline](data-and-binaries.md#working-offline) describes the use on machines without internet.
+
 ### From source
 
 The source installation provides the latest unreleased code and is the route for contributors:
@@ -71,6 +81,7 @@ python -c "import highspy"       # fails when the HiGHS solver is not installed
 |---|---|
 | From PyPI | `pip install --upgrade raven-toolbox` |
 | Pinned release | Install the new version with `pip install "raven-toolbox==<version>"` |
+| Full package | Install the wheel of the new package, and copy its cache folder again |
 | From source | `git pull` in the clone |
 
 ---
@@ -79,7 +90,7 @@ python -c "import highspy"       # fails when the HiGHS solver is not installed
 
 | Method | How to remove |
 |---|---|
-| From PyPI and pinned release | `pip uninstall raven-toolbox` |
+| From PyPI, pinned release and full package | `pip uninstall raven-toolbox`. The downloaded or copied files stay in `~/.cache/raven_toolbox` until that folder is deleted |
 | From source | `pip uninstall raven-toolbox`, then delete the clone |
 
 ---

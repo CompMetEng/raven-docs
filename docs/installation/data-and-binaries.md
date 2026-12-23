@@ -1,6 +1,6 @@
 # Download data and binaries
 
-The source code of RAVEN (MATLAB) and the package raven-toolbox (Python) do not include the large files that they need: these are fetched from a shared, checksummed release and stored locally. The Add-On and the full package of RAVEN hold the binaries, and the full package also holds the KEGG data. Both fetch the KEGG reference data, the libraries of profile hidden Markov models (HMMs), the executables of BLAST+, DIAMOND and HMMER, and the compiled solver of the CRHMC sampler (the polytope sampler). RAVEN also fetches the solver interfaces and libSBML. The solvers and the SBML support of raven-toolbox are Python packages. The sections below describe what is fetched, where it is kept and how each step is overridden.
+The source code of RAVEN (MATLAB) and the package raven-toolbox (Python) do not include the large files that they need: these are fetched from a shared, checksummed release and stored locally. The Add-On of RAVEN holds the binaries, and the full packages of both toolboxes hold the binaries and the KEGG data. Both fetch the KEGG reference data, the libraries of profile hidden Markov models (HMMs), the executables of BLAST+, DIAMOND and HMMER, and the compiled solver of the CRHMC sampler (the polytope sampler). RAVEN also fetches the solver interfaces and libSBML. The solvers and the SBML support of raven-toolbox are Python packages. The sections below describe what is fetched, where it is kept and how each step is overridden.
 
 Both toolboxes read from the same [`toolbox-assets`](https://github.com/CompMetEng/toolbox-assets) repository, so the KEGG data and the versions of BLAST+, DIAMOND and HMMER are the same.
 
@@ -117,6 +117,8 @@ Each step was verified on its own, and no complete recipe from start to finish w
 - On compute nodes, prepare the folder on a connected login node that the nodes can read, and add it to the MATLAB path in the job. A job that runs with another home folder sets `RAVEN/binaryDir` and the solver itself.
 
 ### Python
+
+The [full package](python.md#full-package) of a release holds every file that raven-toolbox downloads, for every platform. After its cache folder is copied, the binaries and the data are used without network access. The Python dependencies must be installed separately.
 
 `RAVEN_PYTHON_AUTOFETCH` set to `0`, `false`, `no` or `off` stops raven-toolbox from downloading executables and the library of the CRHMC sampler. Resolution then stops at the `PATH` and raises an error that names the missing tool. A copy in the cache is not used either, so leave the variable unset on a machine that works from a copied cache. A file in the cache is used without network access. The explicit command `raven-toolbox-binaries` fetches when it is run. The variable has no effect on the KEGG data, which a function downloads when the cache lacks them. An air-gapped setup fetches once on a connected machine and copies the cache.
 

@@ -20,6 +20,8 @@ The installation runs within MATLAB. The Add-On holds the RAVEN code and the bin
 
 When MATLAB does not load the toolbox after step 2, `matlab.addons.enableAddon("b72bdf44-6c9d-41a2-a300-e6832dea6651")` enables it. The argument is the identifier of the Add-On of RAVEN 3.
 
+RAVEN 2 is [another entry](https://www.mathworks.com/matlabcentral/fileexchange/112330) in the Add-On Explorer, and MATLAB does not update it to RAVEN 3. Uninstall the Add-On of RAVEN 2 before the installation ([Remove](#remove)).
+
 ### Source archive
 
 This method installs a fixed version and works without git:
@@ -113,6 +115,7 @@ RAVEN 2 and RAVEN 3 have functions with the same names, so only one of them can 
 | Method | How to upgrade |
 |---|---|
 | Add-Ons manager | On the **Home** tab, open **Help** and click **Check for Updates**. Click **Update** for RAVEN Toolbox, then run `checkRaven` |
+| Add-On of RAVEN 2 | [Uninstall it](#remove), then install RAVEN 3 with the [Add-Ons manager](#add-ons-manager). [Upgrade from RAVEN 2](../raven3-migration.md) lists what to change in scripts |
 | Source archive | Close MATLAB, delete the old RAVEN folder, download and extract the new archive, and run `checkRaven` |
 | Git clone | Run `git pull` in the clone, then `checkRaven`. A checkout of a tag has nothing to pull. A clone made with `--branch develop` follows the development branch, which can contain unreleased changes |
 | Full package | Close MATLAB, delete the old RAVEN folder, extract the new package, and run `checkRaven` |
