@@ -142,7 +142,7 @@ The argument `method` of `randomSampling` (Python `random_sampling`) selects the
 
 The default method of both toolboxes is `crhmc`, which is shown in [Sampling with CRHMC](#sampling-with-crhmc). Without the compiled solver, both toolboxes give a warning and sample with `achr`. The examples in the other sections name `achr` or `chrr`, which need no compiled solver.
 
-The choice depends on the size of the model. The three methods were measured in MATLAB with 1 core per run, and [Comparing sampling methods](sampling-methods.md) has the numbers. A split R-hat below 1.01 means that independent runs agree.
+The choice depends on the size of the model. The three methods were measured in MATLAB with 1 core per run, and [Flux sampling convergence and settings](../parameter-tuning/studies/sampling-convergence-calibration.md#earlier-measurements) has the numbers. A split R-hat below 1.01 means that independent runs agree.
 
 | Model | Result | Method |
 |---|---|---|
@@ -188,7 +188,7 @@ chrr: 9 dimensions, MVE converged: False, 1 fixed
 
 The dimension is the number of independent fluxes after the determined reactions are removed. Both toolboxes compute 9 for this model.
 
-`MVE converged: 0` (Python `MVE converged: False`) is a warning that the rounding stopped before it reached its tolerance. MVE is the maximum-volume ellipsoid that is used for the rounding. On this small model, eight runs of 20000 samples gave the same warning and still agreed, with a split R-hat of 1.0001. On yeast-GEM the same warning came with a split R-hat of 3.57, and those samples were not usable ([Comparing sampling methods](sampling-methods.md)). After this warning, compare runs with different seeds or use `crhmc`.
+`MVE converged: 0` (Python `MVE converged: False`) is a warning that the rounding stopped before it reached its tolerance. MVE is the maximum-volume ellipsoid that is used for the rounding. On this small model, eight runs of 20000 samples gave the same warning and still agreed, with a split R-hat of 1.0001. On yeast-GEM the same warning came with a split R-hat of 3.57, and those samples were not usable ([Flux sampling convergence and settings](../parameter-tuning/studies/sampling-convergence-calibration.md#earlier-measurements)). After this warning, compare runs with different seeds or use `crhmc`.
 
 ## Sampling with CRHMC
 
@@ -350,6 +350,6 @@ The result passed back as `goodRxns` (Python `good_reactions`) on a later call s
 ## See also
 
 - [Flux variability](fva.md): the ranges that sampling fills in.
-- [Comparing sampling methods](sampling-methods.md): the methods side by side.
+- [Flux sampling convergence and settings](../parameter-tuning/studies/sampling-convergence-calibration.md): the methods side by side.
 - [Simulating growth with FBA](fba.md): the single point that sampling surrounds.
 - [Deletions and essentiality](deletions.md): the other way to ask what the model depends on.

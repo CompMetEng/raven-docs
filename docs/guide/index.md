@@ -43,13 +43,12 @@ Each page of the guide covers one task, with MATLAB and Python examples side by 
 23. [Gap-filling](gap-filling.md): closing the gaps of a draft model.
 24. [Flux variability and alternative optima](fva.md): the range of each flux at the optimum, and which fluxes the model determines uniquely.
 25. [Random sampling](sampling.md): the flux distribution behind those ranges, its conditioning on a state, and the choice of a sampling method.
-26. [Comparing sampling methods](sampling-methods.md): effective sample size per core-second, split R-hat and agreement of three sampling methods on four models, and the model types they suit.
 
 ### Comparing and engineering
 
-27. [Combining and simplifying models](combining.md): merging models on metabolite names and taking a model apart.
-28. [Comparing models](comparing.md): the differences between two models and their effect on predictions.
-29. [Engineering targets](engineering.md): FSEOF for over-production targets and reporter metabolites for the metabolites around a transcriptional response.
+26. [Combining and simplifying models](combining.md): merging models on metabolite names and taking a model apart.
+27. [Comparing models](comparing.md): the differences between two models and their effect on predictions.
+28. [Engineering targets](engineering.md): FSEOF for over-production targets and reporter metabolites for the metabolites around a transcriptional response.
 
 ## About the examples
 
@@ -116,7 +115,6 @@ deletions
 gap-filling
 fva
 sampling
-sampling-methods
 ```
 
 ```{toctree}

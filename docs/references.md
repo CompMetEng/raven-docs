@@ -72,7 +72,7 @@ RAVEN and raven-toolbox are released under the GPLv3 licence.
 
 ### Data of the sampling benchmark
 
-The GBM_1p1 model of [Comparing sampling methods](guide/sampling-methods.md) was made from the RNA-seq data of the following paper (Gene Expression Omnibus accession GSE75189).
+The GBM_1p1 model of [Flux sampling convergence and settings](parameter-tuning/studies/sampling-convergence-calibration.md) was made from the RNA-seq data of the following paper (Gene Expression Omnibus accession GSE75189).
 
 > Hart T, Chandrashekhar M, Aregger M, Steinhart Z, Brown KR, MacLeod G, Mis M,
 > Zimmermann M, Fradet-Turcotte A, Sun S, Mero P, Dirks P, Sidhu S, Roth FP,
