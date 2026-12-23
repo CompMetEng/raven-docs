@@ -8,7 +8,6 @@ Curation produces several versions of one model, such as a draft and a curated v
 |---|---|---|
 | `diffModels` | `diff_models` | every semantic difference between two models |
 | `compareMultipleModels` | `compare_models` | overlap in reactions, metabolites and genes across two or more models |
-| `compareFluxes` | `compare_fluxes` | fluxes that changed between two solutions of the same model |
 
 ## Setup
 
@@ -195,7 +194,7 @@ The overlap tables of the two toolboxes have different content. In MATLAB, `comp
 :class: warning
 
 - Models are compared by identifier alone. `diffModels` (Python `diff_models`), the similarity matrix and the overlaps of reactions, metabolites and genes match by identifier. Two models from different databases share few identifiers and look unrelated although they describe the same metabolism. The overlaps of metabolite names, EC numbers and equations in `compareMultipleModels` (Python `compare_models`) do not use these identifiers. The equations contain metabolite names. [Combining and simplifying models](combining.md) merges by name instead.
-- One flux vector per model is compared. Two solvers on one model can return different vectors with the same growth. Check that both solves succeeded. `compareFluxes` (Python `compare_fluxes`) compares two solutions of one model, so every reaction must be in both.
+- One flux vector per model is compared. Two solvers on one model can return different vectors with the same growth. Check that both solves succeeded. Two solutions of one model are compared in [Comparing two solutions](fba.md#comparing-two-solutions).
 - The medium is forgotten. A flux comparison compares conditions as much as models. Set the same bounds explicitly on both models before drawing a conclusion.
 - A model is compared with a reloaded copy of itself. Writing and reading a model can change formatting, order and rounding, and differences after a round trip can come from the file format ([Reading and writing models](io.md)).
 :::
