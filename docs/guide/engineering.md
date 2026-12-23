@@ -1,12 +1,14 @@
 # Engineering targets
 
-Two questions underlie most strain design: which reactions have to change for the cell to make more of a product, and which metabolites are most affected by a transcriptional response. FSEOF (flux scanning based on enforced objective flux) answers the first from the stoichiometry alone. Reporter metabolites answer the second from expression data.
+Three questions underlie most strain design: how much of a product the cell can make while it grows, which reactions have to change for it to make more, and which metabolites are most affected by a transcriptional response. The production envelope answers the first and FSEOF (flux scanning based on enforced objective flux) the second, both from the stoichiometry alone. Reporter metabolites answer the third from expression data. The page also shows how growth depends on oxygen uptake.
 
 ## Functions
 
 | MATLAB | Python | Purpose |
 |---|---|---|
 | `FSEOF` | `fseof` | reactions whose flux follows an enforced product formation |
+| `runProductionEnvelope` | `production_envelope` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | range of the product flux at each growth rate |
+| `runRobustnessAnalysis` | a loop over a bound | growth at each flux of another reaction |
 | `reporterMetabolites` | `reporter_metabolites` | metabolites around which transcription changes |
 
 ## Setup
@@ -47,6 +49,112 @@ growth 0.1222 /h
 ```
 :::
 ::::
+
+## Production at each growth rate
+
+Carbon that goes to a product is not available for growth. The production envelope gives the smallest and the largest product flux at each growth rate. The product here is ethanol, `ethOUT`, with a glucose uptake of 1 mmol/gDW/h.
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+[growth, ethanol] = runProductionEnvelope(model, 'ethOUT', 'biomassOUT', 'nPts', 5);
+for i = 1:5
+    fprintf('growth %.4f: ethanol %.3f to %.3f\n', growth(i), abs(ethanol(:, i)));
+end
+```
+
+```text
+growth 0.0000: ethanol 0.000 to 2.000
+growth 0.0305: ethanol 0.000 to 1.574
+growth 0.0611: ethanol 0.000 to 1.122
+growth 0.0916: ethanol 0.000 to 0.575
+growth 0.1222: ethanol 0.000 to 0.000
+```
+
+The function also draws the envelope as a figure.
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+from cobra.flux_analysis import production_envelope
+
+envelope = production_envelope(model, ["biomassOUT"], objective="ethOUT", points=5)
+for row in envelope.itertuples():
+    print(f"growth {row.biomassOUT:.4f}: ethanol "
+          f"{abs(row.flux_minimum):.3f} to {abs(row.flux_maximum):.3f}")
+```
+
+```text
+growth 0.0000: ethanol 0.000 to 2.000
+growth 0.0305: ethanol 0.000 to 1.574
+growth 0.0611: ethanol 0.000 to 1.122
+growth 0.0916: ethanol 0.000 to 0.575
+growth 0.1222: ethanol 0.000 to 0.000
+```
+
+`envelope` is a pandas DataFrame, and `envelope.plot(x="biomassOUT", y="flux_maximum")` draws the upper line.
+:::
+::::
+
+The model can make two ethanol per glucose without growth, and none at the largest growth rate. The smallest flux is zero at every growth rate, so growth never forces the cell to make ethanol. A design that couples the product to growth raises this lower line above zero.
+
+## Growth at each oxygen uptake
+
+A robustness analysis fixes the flux of one reaction at a series of values and maximises growth at each. The example uses oxygen uptake, `o2IN`.
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+[oxygen, growth] = runRobustnessAnalysis(model, 'o2IN', 'nPoints', 5);
+for i = 1:5
+    fprintf('oxygen %.3f: growth %.4f\n', abs(oxygen(i)), abs(growth(i)));
+end
+```
+
+```text
+oxygen 0.000: growth 0.0337
+oxygen 0.309: growth 0.0623
+oxygen 0.618: growth 0.0823
+oxygen 0.927: growth 0.1023
+oxygen 1.235: growth 0.1222
+```
+
+The function also draws a figure. Two further functions exist only in MATLAB. `runPhenotypePhasePlane` varies two reactions at a time and closes all open figures. `runDynamicFBA` simulates a batch culture with a fixed time step, in which the biomass uses up the substrates.
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+import numpy as np
+
+o2 = model.reactions.get_by_id("o2IN")
+with model:
+    model.objective = o2
+    highest = model.slim_optimize()
+for value in np.linspace(0, highest, 5):
+    with model:
+        o2.bounds = (value, value)
+        print(f"oxygen {value:.3f}: growth {abs(model.slim_optimize()):.4f}")
+```
+
+```text
+oxygen 0.000: growth 0.0337
+oxygen 0.309: growth 0.0623
+oxygen 0.618: growth 0.0823
+oxygen 0.927: growth 0.1023
+oxygen 1.235: growth 0.1222
+```
+
+The loop replaces the MATLAB function `runRobustnessAnalysis`. The first solve finds the largest flux that oxygen uptake can have.
+:::
+::::
+
+Without oxygen, the model ferments and reaches 28 % of its largest growth rate. Growth rises up to the largest oxygen uptake that the glucose supports.
 
 ## Reactions that follow the product
 
