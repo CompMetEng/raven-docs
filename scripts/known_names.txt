@@ -197,6 +197,7 @@ min_flux_width                # random_sampling argument
 loopless_good_reactions        # random_sampling argument
 min_flux                       # random_sampling argument
 max_attempts                   # random_sampling argument
+flux_bounds                    # random_sampling argument
 flux_tol                       # find_good_reactions argument
 max_fraction                   # fseof argument
 correlation_threshold          # fseof argument

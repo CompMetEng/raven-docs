@@ -19,8 +19,8 @@ This script closes that gap, for **both** language tabs. For every page it
 * reports every mismatch as a unified diff and exits non-zero.
 
 MATLAB needs a MATLAB runtime on the PATH (or ``DOCS_MATLAB`` pointing at
-one); the toolbox itself comes from the submodule, and the bundled GLPK is used
-so no solver licence is involved. When MATLAB is missing, its half is skipped with a
+one); the toolbox itself comes from the submodule, and HiGHS is used, so no solver
+licence is involved. When MATLAB is missing, its half is skipped with a
 notice rather than failing -- unless it was asked for explicitly.
 
 Usage::
@@ -40,8 +40,8 @@ Page-level control, written as HTML comments in the markdown:
     immediately before a ```python block -- that one block is neither executed
     nor checked, but the ones after it still run.
 ``<!-- run-examples: needs-gurobi -->``
-    the block selects Gurobi (a MILP the page runs on Gurobi rather than on the
-    bundled GLPK): it runs where Gurobi is available (``--gurobi`` or
+    the block selects Gurobi (a MILP the page runs on Gurobi rather than on
+    HiGHS): it runs where Gurobi is available (``--gurobi`` or
     ``DOCS_GUROBI=1``, which CI sets when a licence is configured) and is
     skipped everywhere else.
 
@@ -90,10 +90,10 @@ from project import load as _load_project  # noqa: E402
 
 _PROJECT = _load_project()
 
-# The solver the pasted numbers are produced with. GLPK ships with cobrapy as a
-# wheel, so it is the one solver every reader and every CI runner is guaranteed
-# to have; pinning it keeps the output blocks reproducible.
-DEFAULT_SOLVER = _PROJECT.examples.get("solver", "glpk")
+# The solver the pasted numbers are produced with. HiGHS is free and both toolboxes
+# use it when Gurobi does not work, so a reader without Gurobi gets the same solver;
+# pinning it keeps the output blocks reproducible.
+DEFAULT_SOLVER = _PROJECT.examples.get("solver", "highs")
 
 # The MATLAB toolbox for the MATLAB half: the submodule checkout, and whatever
 # MATLAB the machine has.
@@ -614,9 +614,13 @@ def _pin_solver(solver: str) -> None:
 
     raven_toolbox sets the default solver of cobra when it is imported, which can
     be in the first example of a page. ``RAVEN_PYTHON_SOLVER`` names the solver
-    that it sets.
+    that it sets. The import also adds ``"highs"`` to the solvers of cobra.
     """
     os.environ["RAVEN_PYTHON_SOLVER"] = solver
+    try:
+        import raven_toolbox  # noqa: F401, PLC0415 -- optional, and only needed at run time
+    except ImportError:
+        pass
     try:
         import cobra  # noqa: PLC0415 -- optional, and only needed at run time
     except ImportError:

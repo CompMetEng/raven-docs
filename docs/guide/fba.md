@@ -180,11 +180,13 @@ fprintf('back to aerobic: %.4f /h\n', sol.f);
 ```
 
 ```text
-anaerobic: 0.0000 /h
+anaerobic: -0.0000 /h
 back to aerobic: 0.0809 /h
 ```
 
 `'eq'` sets both bounds, so one call closes the reaction in both directions.
+
+The minus sign on the zero is a formatting artefact of an objective value of zero.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -198,13 +200,11 @@ print(f"back to aerobic: {model.optimize().objective_value:.4f} /h")
 ```
 
 ```text
-anaerobic: -0.0000 /h
+anaerobic: 0.0000 /h
 back to aerobic: 0.0809 /h
 ```
 
 Without `with`, the bound change would remain, and every later result of the examples would be an anaerobic result. The block undoes changes of bounds, objective, reactions, stoichiometry and gene rules. It does not undo changes of names, formulas, charges, `subsystem` and annotation, so make those on `model.copy()`.
-
-The minus sign on the zero in the output is solver noise.
 :::
 ::::
 

@@ -69,7 +69,7 @@ fprintf('PGI1 knockout: %.4f /h\n', solKO.f);
 ```
 
 ```text
-PGI1 knockout: 0.0000 /h
+PGI1 knockout: -0.0000 /h
 ```
 :::
 :::{tab-item} 🐍 Python

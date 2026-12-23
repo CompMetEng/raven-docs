@@ -83,7 +83,7 @@ RAVEN stores the choice in the MATLAB preferences, so it persists across session
 
 ## Changing the solver
 
-[Choosing a solver](../installation/index.md#choosing-a-solver) gives the rules for the choice and the default. HiGHS or GLPK runs every example on this site except the quadratic MOMA. A QP needs a solver that supports QPs, such as Gurobi or CPLEX. RAVEN has no function that solves a QP.
+[Choosing a solver](../installation/index.md#choosing-a-solver) gives the rules for the choice and the default. HiGHS runs every example on this site except the quadratic MOMA. A QP needs a solver that supports QPs, such as Gurobi or CPLEX. RAVEN has no function that solves a QP.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
