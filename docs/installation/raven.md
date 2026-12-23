@@ -15,10 +15,10 @@ Without the Statistics and Machine Learning Toolbox, `compareMultipleModels` ski
 The installation runs within MATLAB. The Add-On holds the RAVEN code and the binaries for Linux, macOS (Apple silicon and Intel) and Windows. The KEGG data is downloaded when a KEGG reconstruction needs it, or by `checkRaven(false, 'full')`.
 
 1. In MATLAB, open the **Home** tab and click **Add-Ons** in the section **Environment**. The Add-On Explorer opens.
-2. Search for `RAVEN Toolbox`, open its page and click **Add** or **Install**.
+2. Search for [`RAVEN Toolbox`](https://www.mathworks.com/matlabcentral/fileexchange/185617), open its page and click **Add** or **Install**.
 3. [Verify](#verify) the installation.
 
-When MATLAB does not load the toolbox after step 2, `matlab.addons.enableAddon("RAVEN Toolbox")` enables it.
+When MATLAB does not load the toolbox after step 2, `matlab.addons.enableAddon("b72bdf44-6c9d-41a2-a300-e6832dea6651")` enables it. The argument is the identifier of the Add-On of RAVEN 3.
 
 ### Source archive
 

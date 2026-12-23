@@ -11,7 +11,7 @@
 :sync: matlab
 
 1. In MATLAB, open the **Home** tab and click **Add-Ons**. The Add-On Explorer opens.
-2. Search for `RAVEN Toolbox`, open its page and click **Add** or **Install**.
+2. Search for [`RAVEN Toolbox`](https://www.mathworks.com/matlabcentral/fileexchange/185617), open its page and click **Add** or **Install**.
 3. In the MATLAB command window, run:
 
    ```matlab
