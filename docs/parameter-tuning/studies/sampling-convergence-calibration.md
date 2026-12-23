@@ -1,6 +1,6 @@
 # Flux sampling convergence and settings
 
-`randomSampling` (Python `random_sampling`) draws flux vectors from the flux space of a model. A result can be reported when independent runs agree. The default method, `crhmc`, reached this agreement on five models of 95 to 12677 reactions. The methods `achr` and `chrr` reached it for *E. coli* core and for none of the genome-scale models on which they were run, also at 10 times their default thinning.
+`randomSampling` (Python `random_sampling`) draws flux vectors from the flux space of a model. A result can be reported when independent runs agree. The default method, `crhmc`, reached this agreement on five models of 95 to 12677 reactions. The methods `achr` and `chrr` reached it for *E. coli* core, `chrr` only at a thinning of 1000, and for none of the genome-scale models on which they were run, also at 10 times their default thinning.
 
 :::{admonition} Method for genome-scale models
 :class: tip
@@ -42,9 +42,9 @@ Each setting was run with four seeds and 1000 samples per run. The values are fo
 - R-hat compares the variation between the runs with the variation within them. It is 1 when the runs agree. The columns have the percentage of the compared reactions below the limit.
 - The difference between two runs is the absolute Z of `getFluxZ` (Python `get_flux_z`): the difference between the two means divided by the square root of the sum of the two variances. Two runs of the same model should give 0. The value is the 99th percentile over the reactions and pairs of runs.
 - Consecutive samples of one run are correlated. The last column has the median number of independent samples with the same information.
-- The runs of `crhmc` on ecYeastGEM and Human-GEM stopped at a limit of 1 hour with fewer than 1000 samples. All reactions had an R-hat below 1.01 after 4 hours ([Time limit](#time-limit)).
+- The runs of `crhmc` on ecYeastGEM and Human-GEM stopped at a limit of 1 hour with fewer than 1000 samples. In MATLAB, all reactions had an R-hat below 1.01 after 4 hours ([Time limit](#time-limit)).
 
-When two conditions are compared, a difference can come from the sampler alone. With `achr` at the default thinning, two runs of the same model differed by a Z of 2.5 in RAVEN and 2.0 in raven-toolbox on yeast-GEM. With `crhmc` the value was 0.08.
+When two conditions are compared, a difference can come from the sampler alone. With `achr` at the default thinning, the 99th percentile of the Z between two runs of yeast-GEM was 2.5 in RAVEN and 2.0 in raven-toolbox. With `crhmc` it was 0.08.
 
 ## Comparison with a reference
 
@@ -58,18 +58,18 @@ The median growth rates of `crhmc` and `achr` differed by less than 0.1 % on eve
 
 ## Time limit
 
-`crhmc` stops when it has `nSamples` effective samples or at the time limit. The runs in the table had a limit of 1 hour and the reference runs a limit of 4 hours. The number of samples in this time depends on the computer.
+`crhmc` stops when it has `nSamples` effective samples or at the time limit. The runs in the table had a limit of 1 hour and the reference runs a limit of 4 hours. The number of samples in this time depends on the computer and the number of cores. The runs used 1 to 3 cores in MATLAB and 3 to 4 in Python, calculated as processor time divided by elapsed time.
 
-| Model | Samples in 1 hour, MATLAB | Samples in 1 hour, Python | Samples in 4 hours, MATLAB | R-hat below 1.01 after 4 hours |
+| Model | Samples in 1 hour, MATLAB | Samples in 1 hour, Python | Samples in 4 hours, MATLAB | R-hat below 1.01 after 4 hours, MATLAB |
 |---|---|---|---|---|
 | ecYeastGEM | 115 to 184 | 557 to 676 | 906 to 1297 | 100 % of the reactions |
 | Human-GEM 2.2.0 | 42 to 145 | 134 to 207 | 406 to 1272 | 100 % of the reactions |
 
-All these runs stopped at the limit. With *E. coli* core, iML1515 and yeast-GEM, every run of 1000 samples ended within the hour. The default of 8 hours is twice the limit that gave converged samples; runs of 8 hours were not made.
+All these runs stopped at the limit. With *E. coli* core, iML1515 and yeast-GEM, every run reached 1000 effective samples before the limit. The limit applies to the sampler; the calculation of the flux ranges before it takes additional time. The default of 8 hours is twice the limit that gave converged samples in MATLAB. Runs of 8 hours, and runs of 4 hours in Python, were not made.
 
 ## Reactions with a very narrow flux range
 
-`crhmc` fixes reactions whose flux range is below `minFluxWidth` (Python `min_flux_width`, default 1e-6), as long as the flux range of the other reactions stays the same. With 1e-6, 1e-5 and 1e-4, the distributions of yeast-GEM and ecYeastGEM did not differ from those with 1e-7 by more than single runs differ. The same holds for a `solverThreshold` of 1e-2 against the default of 1e-1 on ecYeastGEM. Both defaults are kept.
+`crhmc` fixes reactions whose flux range is below `minFluxWidth` (Python `min_flux_width`, default 1e-6), as long as the flux range of the other reactions stays the same. With 1e-6, 1e-5 and 1e-4, the distributions of ecYeastGEM did not differ from those with 1e-7 by more than single runs differ. On yeast-GEM, the three values gave identical samples, so that model does not test the choice between them. The same holds for a `solverThreshold` of 1e-2 against the default of 1e-1 on ecYeastGEM. Both defaults are kept.
 
 In an earlier test on yeast-GEM, 17 narrow reactions were coupled to 170 wider ones, among them growth. `crhmc` leaves such reactions free. With the 17 reactions fixed, growth was sampled as 0.
 

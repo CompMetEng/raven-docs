@@ -93,11 +93,11 @@ Studies:
 
 | Setting | Default | Basis |
 |---|---|---|
-| `method` | `crhmc` | Independent runs agreed on five models. `achr` and `chrr` agreed on *E. coli* core and on no genome-scale model |
+| `method` | `crhmc` | Independent runs agreed on five models. `achr` and, at a thinning of 1000, `chrr` agreed on *E. coli* core, and neither on a genome-scale model |
 | `nSamples` (Python `n_samples`) | 1000 | Convention |
-| `thinning` | 1000 for `achr`, 100 for `chrr` | For `achr`, more independent samples than with the 100 of cobrapy; not sufficient for a genome-scale model |
-| `maxTime` of `sampleCRHMC` (Python `max_time` of `sample_crhmc`) | 8 hours | Runs of 4 hours agreed on ecYeastGEM and Human-GEM, runs of 1 hour not on all reactions. The function warns when it stops at the limit |
-| `minFluxWidth` of `sampleCRHMC` (Python `min_flux_width`) | 1e-6 | Same distributions from 1e-7 to 1e-4 |
+| `thinning` | 1000 for `achr`, 100 for `chrr` | For `achr`, more independent samples than with the 100 of cobrapy; not sufficient for a genome-scale model. The 100 for `chrr` is a convention: on *E. coli* core, 91 % of the reactions had an R-hat below 1.01, and 100 % at 1000 |
+| `maxTime` of `sampleCRHMC` (Python `max_time` of `sample_crhmc`) | 8 hours | In MATLAB, runs of 4 hours agreed on ecYeastGEM and Human-GEM, runs of 1 hour not on all reactions. The function warns when it stops at the limit |
+| `minFluxWidth` of `sampleCRHMC` (Python `min_flux_width`) | 1e-6 | Same distributions of ecYeastGEM from 1e-7 to 1e-4 |
 | `nBurnin` (Python `warmup`) | 1000 | For `chrr`; not tested |
 | `nObjectives` (Python `n_objectives`) | 2 | [Bordel et al. 2010](https://doi.org/10.1371/journal.pcbi.1000859) |
 | `replaceBoundsWithInf` (Python `replace_max_bound`) | true | [Without it](studies/analysis-functions.md#random-objectives), up to 100 % of the samples had a loop |
@@ -119,9 +119,9 @@ Study: [Flux sampling convergence and settings](studies/sampling-convergence-cal
 
 | Setting | Default | Basis |
 |---|---|---|
-| `minGrowth` of `runSimpleOptKnock` | 0.05 per hour | The best design was the same with 5, 10 and 20 % of the maximal growth |
+| `minGrowth` of `runSimpleOptKnock` (RAVEN only) | 0.05 per hour | The best design was the same with 5, 10 and 20 % of the maximal growth |
 | `cutOff` of `haveFlux` | 1e-6 | No working reaction was called blocked in five models |
-| time step of `runDynamicFBA` | none | 2 % of the doubling time gives an error below 1 % of the doubling time |
+| time step of `runDynamicFBA` (RAVEN only) | none | 2 % of the doubling time gives an error below 1 % of the doubling time |
 
 Study: [Settings of the analysis functions](studies/analysis-functions.md): FSEOF, OptKnock, dynamic FBA, blocked reactions and random objectives.
 

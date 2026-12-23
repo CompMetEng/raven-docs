@@ -1,12 +1,12 @@
 # Settings of the analysis functions
 
-The defaults of FSEOF, OptKnock, the search for blocked reactions and sampling with random objectives were compared with a finer setting, an exact calculation or another solver. All of them are kept. `runDynamicFBA` has no default time step.
+The defaults of FSEOF, OptKnock, the search for blocked reactions and sampling with random objectives were compared with a finer setting, an exact calculation or another solver. All of them are kept. `runDynamicFBA` has no default time step. `runSimpleOptKnock` and `runDynamicFBA` are functions of RAVEN; raven-toolbox has no counterpart.
 
 | Function | Setting | Result |
 |---|---|---|
 | `FSEOF` (Python `fseof`) | 10 levels | At least 98 % of the targets are those of a scan with 50 levels |
-| `runSimpleOptKnock` | `minGrowth` 0.05 per hour | The best design was the same with 5, 10 and 20 % of the maximal growth |
-| `runDynamicFBA` | time step | 2 % of the doubling time gives an error below 1 % of the doubling time |
+| `runSimpleOptKnock` (RAVEN only) | `minGrowth` 0.05 per hour | The best design was the same with 5, 10 and 20 % of the maximal growth |
+| `runDynamicFBA` (RAVEN only) | time step | 2 % of the doubling time gives an error below 1 % of the doubling time |
 | `haveFlux` | `cutOff` 1e-6 | No working reaction was called blocked in five models |
 | `randomSampling` (Python `random_sampling`), method `randomObjective` (Python `random_objective`) | bounds replaced by infinity | No sample had a loop in three models |
 
