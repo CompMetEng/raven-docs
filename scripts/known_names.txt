@@ -230,6 +230,9 @@ carbonOnly                      # traceFluxPath argument
 carbon_only                     # trace_flux_path argument
 metabolite_list                 # compare_fluxes argument
 production_envelope             # cobrapy function
+locus_tag                       # column of the table of get_gene_data
+old_locus_tag                   # column of the table of get_gene_data
+output_file                     # get_gene_data argument
 close_boundaries                # check_tasks / find_task_essential_reactions argument
 isozyme_scoring                 # score_reactions_from_genes argument
 complex_scoring                 # score_reactions_from_genes argument
