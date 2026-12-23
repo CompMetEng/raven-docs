@@ -13,16 +13,16 @@ Each page of the guide covers one task, with MATLAB and Python examples side by 
 
 ### Simulation
 
-5. [Simulating growth with FBA](fba.md): objective, bounds, solving and reading the fluxes.
+5. [Simulating growth with FBA](fba.md): objective, bounds, solving, reading the fluxes and comparing two solutions.
 6. [Growth media and conditions](media.md): defining a medium and keeping a condition as data.
 7. [Solvers and configuration](solvers.md): selecting a solver and reading what it returns.
 8. [Comparing a model with measured conditions](experiments.md): measured growth rates and fluxes, one condition applied to a model, and the distance between a simulation and the data.
 
 ### Building and curating
 
-9. [Building a model from scratch](building.md): metabolites, reactions, genes and exchange reactions.
-10. [Editing an existing model](editing.md): stoichiometry, gene-reaction rules, bounds and deletions.
-11. [Quality control](quality-control.md): structure, mass balance, blocked reactions and mass produced from nothing.
+9. [Building a model from scratch](building.md): metabolites, reactions, genes, exchange reactions and compartments.
+10. [Editing an existing model](editing.md): stoichiometry, gene-reaction rules, renaming, merging, bounds and deletions.
+11. [Quality control](quality-control.md): structure, mass balance, blocked reactions, mass produced from nothing, duplicate reactions and gene rules.
 12. [Table-driven curation](curation.md): curation kept as reviewable tables.
 13. [Biomass composition](biomass.md): the composition of the biomass reaction, changing one component of it, and the ATP cost of maintenance.
 14. [Annotation](annotation.md): SBO terms, cross-references, free energies, SMILES and protein mass.
@@ -44,12 +44,13 @@ Each page of the guide covers one task, with MATLAB and Python examples side by 
 24. [Flux variability and alternative optima](fva.md): the range of each flux at the optimum, and which fluxes the model determines uniquely.
 25. [Random sampling](sampling.md): the flux distribution behind those ranges, its conditioning on a state, and the choice of a sampling method.
 26. [Comparing sampling methods](sampling-methods.md): effective sample size per core-second, split R-hat and agreement of three sampling methods on four models, and the model types they suit.
+27. [Following a flux through the network](following-fluxes.md): the path between two reactions and the neighbours of a reaction in an FBA solution.
 
 ### Comparing and engineering
 
-27. [Combining and simplifying models](combining.md): merging models on metabolite names and taking a model apart.
-28. [Comparing models](comparing.md): the differences between two models and their effect on predictions.
-29. [Engineering targets](engineering.md): FSEOF for over-production targets and reporter metabolites for the metabolites around a transcriptional response.
+28. [Combining and simplifying models](combining.md): merging models on metabolite names and taking a model apart.
+29. [Comparing models](comparing.md): the differences between two models and their effect on predictions.
+30. [Engineering targets](engineering.md): production at each growth rate, FSEOF for over-production targets and reporter metabolites for the metabolites around a transcriptional response.
 
 ## About the examples
 
@@ -117,6 +118,7 @@ gap-filling
 fva
 sampling
 sampling-methods
+following-fluxes
 ```
 
 ```{toctree}
