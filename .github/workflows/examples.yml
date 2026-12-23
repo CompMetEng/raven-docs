@@ -52,7 +52,7 @@ jobs:
       - name: Install raven-toolbox from the submodule
         run: |
           python -m pip install --upgrade pip
-          # GLPK arrives as a wheel via cobrapy's optlang/swiglpk dependency, so
+          # HiGHS arrives as a wheel (highspy), a dependency of raven-toolbox, so
           # no system solver has to be installed; it solves the LPs and MILPs.
           # openpyxl is needed by the Excel export example, gurobipy by the
           # quadratic MOMA example, which needs a QP solver. The size-limited
@@ -96,9 +96,8 @@ jobs:
       - name: Install PyYAML
         run: python -m pip install pyyaml
 
-      # Gurobi's MATLAB interface, for the examples marked `needs-gurobi`: MILPs
-      # that RAVEN also solves on GLPK, but that the page runs on
-      # Gurobi. Both steps are no-ops when the repository has no licence secrets.
+      # Gurobi's MATLAB interface, for examples marked `needs-gurobi`, which
+      # select Gurobi. Both steps are no-ops when the repository has no licence secrets.
       - name: Install Gurobi for MATLAB
         env:
           WLSACCESSID: ${{ secrets.GUROBI_WLSACCESSID }}

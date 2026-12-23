@@ -117,14 +117,12 @@ Connectivity gap-filling is structural. It finds the template reactions that let
 :sync: matlab
 
 ```matlab
-% fillGaps solves a MILP: GLPK warns and solves it, setRavenSolver('gurobi') is faster
 [newConnected, cannotConnect, addedRxns] = fillGaps(draft, {template}, ...
     'allowNetProduction', true, 'useModelConstraints', false);
 fprintf('%d added: %s\n', numel(addedRxns), strjoin(addedRxns, ', '));
 ```
 
 ```text
-[Warning: Solving a MILP with GLPK. This works for small problems, but for larger problems Gurobi is much faster and more reliable; select it with setRavenSolver('gurobi'). Silence this warning with warning('off','RAVEN:glpkMILP').]
 1 added: ADH1
 ```
 :::
@@ -160,7 +158,7 @@ In MATLAB, `fillGaps` takes a cell array of templates, and `gapFillFastLP` and `
 :sync: matlab
 
 ```matlab
-[addedRxns, outModel] = gapFillFastLP(draft, template);   % LP, GLPK is enough
+[addedRxns, outModel] = gapFillFastLP(draft, template);
 fprintf('%d reactions added\n', numel(addedRxns));
 ```
 
@@ -170,8 +168,8 @@ gapFillFastLP: 2 blocked reaction(s) found in draft model.
 
 gapFillFastLP: 1 reaction(s) cannot be rescued by the universal database.
 gapFillFastLP: 1/2 blocked reaction(s) are rescuable.
-gapFillFastLP: added 5 reaction(s) from universal database.
-5 reactions added
+gapFillFastLP: added 15 reaction(s) from universal database.
+15 reactions added
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -185,7 +183,7 @@ print(f"{len(result.added_reactions)} reactions added")
 ```
 
 ```text
-2 reactions added
+15 reactions added
 ```
 :::
 ::::
@@ -193,12 +191,12 @@ print(f"{len(result.added_reactions)} reactions added")
 `gapFillFastLP` (Python `fill_gaps_fast_lp`) merges the whole template into the draft and renames every identifier that the draft already has. The MATLAB function lists the renamed identifiers in a warning. The merged model therefore holds a second copy of the reactions of the draft, with the suffix `_smallYeast` here. A flux through a reaction and through its copy have the same cost, so the LP has alternative optima and the solver selects one. `ADH1` is in every result, and an added reaction with the suffix is a copy of a reaction that the draft already has.
 
 :::{difference} The number of added reactions depends on the toolbox and the solver
-With another solver, this example adds more copies of draft reactions. `ADH1` is in every result.
+With HiGHS, both toolboxes add 14 copies of draft reactions here. With GLPK, the MATLAB function adds 4 copies and the Python function 1. `ADH1` is in every result.
 :::
 
 ## MILP formulation
 
-The MILP formulation answers another question: which template reactions does the model need to grow. It adds the smallest set and does not connect other blocked reactions ([Comparison of gap-filling methods](../parameter-tuning/studies/gap-filling-methods.md)). At this size GLPK solves it in both toolboxes. On a genome-scale model it is much slower, and Gurobi is preferable.
+The MILP formulation answers another question: which template reactions does the model need to grow. It adds the smallest set and does not connect other blocked reactions ([Comparison of gap-filling methods](../parameter-tuning/studies/gap-filling-methods.md)). HiGHS solves it at this size. On a genome-scale model it takes much longer, and Gurobi is preferable.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -216,10 +214,12 @@ gapFillMILP: merged model has 52 mets, 105 rxns (52 draft, 52 universal).
 gapFillMILP: 52 database candidates.
 gapFillMILP: setting minGrowth = 0.02443 (10% of max 0.2443).
 gapFillMILP: solving MILP (157 vars, 52 binary, 157 constraints)...
-[Warning: Solving a MILP with GLPK. This works for small problems, but for larger problems Gurobi is much faster and more reliable; select it with setRavenSolver('gurobi'). Silence this warning with warning('off','RAVEN:glpkMILP').]
+...
 gapFillMILP: added 0 universal reaction(s).
 0 reactions added
 ```
+
+The log of HiGHS is printed at the position of the `...`. `'verbose', false` switches off all messages.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -252,22 +252,16 @@ draft2 = removeReactions(template, {'HXK'});   % hexokinase
 draft2.id = 'draft2';
 sol = solveLP(draft2);
 fprintf('draft growth %.4f\n', sol.f);
-[addedRxns, filled] = gapFillMILP(draft2, template);
+[addedRxns, filled] = gapFillMILP(draft2, template, 'verbose', false);
 fprintf('added: %s\n', strjoin(addedRxns, ', '));
 sol = solveLP(filled);
 fprintf('filled growth %.4f\n', sol.f);
 ```
 
 ```text
-draft growth 0.0000
+draft growth -0.0000
 [Warning: ... were renamed: ...]
 
-gapFillMILP: merged model has 52 mets, 105 rxns (52 draft, 52 universal).
-gapFillMILP: 52 database candidates.
-gapFillMILP: setting minGrowth = 0.02443 (10% of max 0.2443).
-gapFillMILP: solving MILP (157 vars, 52 binary, 157 constraints)...
-[Warning: Solving a MILP with GLPK. This works for small problems, but for larger problems Gurobi is much faster and more reliable; select it with setRavenSolver('gurobi'). Silence this warning with warning('off','RAVEN:glpkMILP').]
-gapFillMILP: added 1 universal reaction(s).
 added: HXK
 filled growth 0.1222
 ```
@@ -316,7 +310,6 @@ fprintf('added: %s\n', strjoin(template.rxns(any(addedRxns, 2)), ', '));
 
 ```text
 [Warning: Exchange metabolites should normally not be removed from the model when using checkTasks. Inputs and outputs are defined in the task file instead. Use importModel(file,false) to import a model with exchange metabolites remaining]
-[Warning: Solving a MILP with GLPK. This works for small problems, but for larger problems Gurobi is much faster and more reliable; select it with setRavenSolver('gurobi'). Silence this warning with warning('off','RAVEN:glpkMILP').]
 [GROWTH] Growth on glucose: Added 1 reaction(s), 1 reactions added in total
 [Warning: "[LEAK] Biomass from nothing" is set as SHOULD FAIL. Such tasks cannot be modelled using this approach and the task is therefore ignored]
 added: HXK

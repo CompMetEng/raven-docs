@@ -8,8 +8,10 @@ Flux balance analysis (FBA) sets an objective, limits the uptake rates, solves t
 |---|---|---|
 | `setParam` | `Reaction.bounds`, `Model.objective` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | set the bounds and the objective |
 | `solveLP` | `Model.optimize` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | solve the linear program |
-| `printFluxes` | `Model.summary` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | show the fluxes that carry material |
+| `printFluxes`, `modelSummary` | `Model.summary` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | show the fluxes that carry material |
 | `solveLP` (`minFlux`) | `pfba` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | select a parsimonious solution among the optima |
+| `getMinNrFluxes` | `get_min_nr_fluxes` | find a solution with the fewest active reactions |
+| `compareFluxes` | `compare_fluxes` | list the fluxes that differ between two solutions |
 
 In MATLAB, `solveLP` does not need the COBRA Toolbox or any other package outside RAVEN.
 
@@ -178,11 +180,13 @@ fprintf('back to aerobic: %.4f /h\n', sol.f);
 ```
 
 ```text
-anaerobic: 0.0000 /h
+anaerobic: -0.0000 /h
 back to aerobic: 0.0809 /h
 ```
 
 `'eq'` sets both bounds, so one call closes the reaction in both directions.
+
+The minus sign on the zero is a formatting artefact of an objective value of zero.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -196,13 +200,11 @@ print(f"back to aerobic: {model.optimize().objective_value:.4f} /h")
 ```
 
 ```text
-anaerobic: -0.0000 /h
+anaerobic: 0.0000 /h
 back to aerobic: 0.0809 /h
 ```
 
 Without `with`, the bound change would remain, and every later result of the examples would be an anaerobic result. The block undoes changes of bounds, objective, reactions, stoichiometry and gene rules. It does not undo changes of names, formulas, charges, `subsystem` and annotation, so make those on `model.copy()`.
-
-The minus sign on the zero in the output is solver noise.
 :::
 ::::
 
@@ -232,7 +234,7 @@ end
  ethanol:    0.0000
 ```
 
-`printFluxes(model, sol.x)` filters without a list of identifiers. By default it prints every exchange reaction with an absolute flux of at least `1e-8`. `cutOffFlux` raises that limit, `onlyExchange` set to `false` includes internal reactions, and `metaboliteList` restricts the output to reactions with the named metabolites. `outputString` sets the columns, and `%eqn`, `%lower` and `%upper` are available next to `%flux`.
+`printFluxes(model, sol.x)` filters without a list of identifiers. By default it prints every exchange reaction with an absolute flux of at least `1e-8`. `cutOffFlux` raises that limit, `onlyExchange` set to `false` includes internal reactions, and `metaboliteList` restricts the output to reactions with the named metabolites. `outputString` sets the columns, and `%eqn`, `%lower` and `%upper` are available next to `%flux`. `modelSummary(model, 'fluxes', sol.x)` prints the size of the model, the objective value, and the uptake and secretion rates.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -305,6 +307,62 @@ total flux: 100.6
 
 The growth rate does not change, and the total flux is the smallest that achieves it. The set of active reactions can differ between solvers, because several sets can have the same total flux.
 
+`getMinNrFluxes` (Python `get_min_nr_fluxes`) minimises the number of active reactions instead, which is a mixed-integer problem that takes much longer. It ignores the objective, so a lower bound on growth is set first. Without a required flux, its solution has no active reaction.
+
+## Comparing two solutions
+
+`compareFluxes` (Python `compare_fluxes`) lists the reactions whose flux differs between two solutions of the same model, for example with and without enough oxygen. Both solutions are parsimonious, which removes most differences that come from loops. The example limits oxygen uptake to 1 mmol/gDW/h and shows the reactions of ethanol that start. The `cutoff` of 0.001 leaves out solver noise.
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+limited = setParam(model, 'lb', 'r_1992', -1);   % oxygen exchange
+solLimited = solveLP(limited, 'minFlux', 1);
+changes = compareFluxes(model, solPars.x, solLimited.x, ...
+    'metaboliteList', {'ethanol'}, 'cutoff', 1e-3, 'verbose', false);
+idx = getIndexes(model, changes.turnedOn, 'rxns');
+for i = 1:numel(idx)
+    fprintf('%s %.2f  %s\n', model.rxns{idx(i)}, solLimited.x(idx(i)), model.rxnNames{idx(i)});
+end
+```
+
+```text
+r_1761 1.04  ethanol exchange
+r_1762 1.04  ethanol transport
+r_2115 1.04  alcohol dehydrogenase, (acetaldehyde to ethanol)
+```
+
+`changes.turnedOff` and `changes.flipped` list the reactions that stop or change direction, and `changes.changed` holds every change with both fluxes. Without `metaboliteList` the function compares all reactions, and without `'verbose', false` it prints a table with the largest changes.
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+from raven_toolbox.analysis import compare_fluxes
+
+with model:
+    model.reactions.get_by_id("r_1992").lower_bound = -1.0   # oxygen exchange
+    limited = pfba(model)
+changes = compare_fluxes(model, parsimonious.fluxes, limited.fluxes,
+                         metabolite_list=["ethanol"], cutoff=1e-3)
+for rxn_id in changes.turned_on:
+    print(f"{rxn_id} {limited.fluxes[rxn_id]:.2f}  {model.reactions.get_by_id(rxn_id).name}")
+```
+
+```text
+r_1761 1.04  ethanol exchange
+r_1762 1.04  ethanol transport
+r_2115 1.04  alcohol dehydrogenase, (acetaldehyde to ethanol)
+```
+
+`changes.turned_off` and `changes.flipped` list the reactions that stop or change direction, and `changes.changed` is a table of every change with both fluxes. Without `metabolite_list` the function compares all reactions.
+:::
+::::
+
+With little oxygen the model secretes ethanol. Each solution is one of several with the same growth rate, so the number of changed reactions differs between solvers. A change is a property of the model only when the flux ranges of the two conditions do not overlap ([Flux variability and alternative optima](fva.md)).
+
 :::{admonition} Troubleshooting
 :class: warning
 
@@ -317,5 +375,6 @@ The growth rate does not change, and the total flux is the smallest that achieve
 ## See also
 
 - [Getting started](getting-started.md): loading and inspecting a model.
+- [Following a flux through the network](following-fluxes.md): the path of a flux between two reactions.
 - [Growth media and conditions](media.md): the meaning of the exchange bounds and the definition of a medium.
 - [Find a function](../find-a-function.md): every function with its counterpart in the other language.

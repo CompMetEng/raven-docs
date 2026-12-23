@@ -69,7 +69,7 @@ fprintf('PGI1 knockout: %.4f /h\n', solKO.f);
 ```
 
 ```text
-PGI1 knockout: 0.0000 /h
+PGI1 knockout: -0.0000 /h
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -286,7 +286,7 @@ The reference is computed before the knockout. Without `solution=`, cobrapy take
 
 `PDA1` is the test gene because it is not lethal: the PDH bypass (`PDC`, `ALD6`, `ACS`) keeps the mutant growing, so FBA and MOMA can differ.
 
-`compareFluxes` (Python `compare_fluxes`) compares two flux vectors of the same model and shows what changed in the mutant, beyond how much the growth fell ([Comparing models](comparing.md)).
+`compareFluxes` (Python `compare_fluxes`) compares two flux vectors of the same model and shows what changed in the mutant, beyond how much the growth fell ([Comparing two solutions](fba.md#comparing-two-solutions)).
 
 :::{admonition} Troubleshooting
 :class: warning

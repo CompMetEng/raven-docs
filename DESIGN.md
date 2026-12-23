@@ -175,9 +175,9 @@ output printed beneath it, in **both** languages (`scripts/run_examples.py`,
 - Python runs in-process; MATLAB runs one session per page, driven by
   `matlab-actions/run-command` because that is what licenses MATLAB on a
   GitHub-hosted runner.
-- **The examples run on GLPK**, which the runner selects for both languages
+- **The examples run on HiGHS**, which the runner selects for both languages
   (`scripts/project.yml`). Blocks
-  needing a MILP carry `<!-- run-examples: needs-gurobi -->` and run where a
+  that select Gurobi carry `<!-- run-examples: needs-gurobi -->` and run where a
   Gurobi WLS licence is configured (`GUROBI_WLS*` secrets), skipped elsewhere.
 - `<!-- run-examples: skip -->` and `skip-file` opt out, and the page states why:
   a missing toolbox, an hour-long preparation, a KEGG download.
@@ -281,7 +281,7 @@ into the relevant section above.)*
   page, replacing the earlier plan of protocol-only content. 13
   pages written; the numbering is stable and pages are appended, not renumbered.
 - **Examples are executed in CI, in both languages**, and the two tabs are
-  compared to each other. The examples run on GLPK; Gurobi-only examples
+  compared to each other. The examples run on HiGHS; Gurobi-only examples
   are marked and skipped where no licence is configured.
 - **The ftINIT page is a full Human-GEM walkthrough but is not re-executed** by
   the build: preparation takes ~2 hours and 159 MB. It states the versions its

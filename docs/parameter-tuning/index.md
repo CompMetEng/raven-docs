@@ -93,16 +93,17 @@ Studies:
 
 | Setting | Default | Basis |
 |---|---|---|
-| `method` | `crhmc` | On yeast-GEM, the largest R-hat was 1.003 for `crhmc`, 2.455 for `achr` and 3.567 for `chrr` ([Sampling methods](../guide/sampling-methods.md)) |
+| `method` | `crhmc` | Independent runs agreed on five models. `achr` and, at a thinning of 1000, `chrr` agreed on *E. coli* core, and neither on a genome-scale model |
 | `nSamples` (Python `n_samples`) | 1000 | Convention |
-| `thinning` | 1000 for `achr`, 100 for `chrr` | For `achr`, more independent samples than with the 100 of cobrapy; not sufficient for a genome-scale model |
-| `maxTime` of `sampleCRHMC` (Python `max_time` of `sample_crhmc`) | 8 hours | The former limit of 1 hour stopped runs on ecYeastGEM before 1000 effective samples. The function warns when it stops at the limit |
+| `thinning` | 1000 for `achr`, 100 for `chrr` | For `achr`, more independent samples than with the 100 of cobrapy; not sufficient for a genome-scale model. The 100 for `chrr` is a convention: on *E. coli* core, 91 % of the reactions had an R-hat below 1.01, and 100 % at 1000 |
+| `maxTime` of `sampleCRHMC` (Python `max_time` of `sample_crhmc`) | 8 hours | In MATLAB, runs of 4 hours agreed on ecYeastGEM and Human-GEM, runs of 1 hour not on all reactions. The function warns when it stops at the limit |
+| `minFluxWidth` of `sampleCRHMC` (Python `min_flux_width`) | 1e-6 | Same distributions of ecYeastGEM from 1e-7 to 1e-4 |
 | `nBurnin` (Python `warmup`) | 1000 | For `chrr`; not tested |
 | `nObjectives` (Python `n_objectives`) | 2 | [Bordel et al. 2010](https://doi.org/10.1371/journal.pcbi.1000859) |
 | `replaceBoundsWithInf` (Python `replace_max_bound`) | true | Random objectives without the largest bound of the model |
 | iterations of the ellipsoid (Python: `maxiter` of `max_volume_ellipsoid`) | 150 | [Zhang and Gao 2003](https://doi.org/10.1137/S1052623401397230) |
 
-Study: [Flux sampling convergence and settings](studies/sampling-convergence-calibration.md): `achr` and `chrr` on a small and a genome-scale model.
+Study: [Flux sampling convergence and settings](studies/sampling-convergence-calibration.md): the agreement of independent runs with three methods on five models.
 
 ## FSEOF
 

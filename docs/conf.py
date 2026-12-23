@@ -31,6 +31,7 @@ extensions = [
 redirects = {
     "guide/cobrapy": "guide/index#cobrapy",
     "guide/executed-examples": "guide/index#executed-examples",
+    "guide/sampling-methods": "parameter-tuning/studies/sampling-convergence-calibration",
     "matlab-vs-python": "find-a-function",
     "migrate": "raven3-migration",
     "raven3-migration/structure-and-renames": "raven3-migration#names-and-folders",
@@ -134,12 +135,10 @@ html_show_sourcelink = False
 # The pages for one language, by the start of their name; they have no switch.
 language_pages = {
     "protocol/": "matlab",
-    "guide/sampling-methods": "matlab",
 }
 # The page for both languages on the subject of a page for one language.
 language_guides = {
     "protocol/index": "guide/reconstruction",
-    "guide/sampling-methods": "guide/sampling",
 }
 # The switch links these pages to each other. The API pages are paired by function.
 language_partners = {
