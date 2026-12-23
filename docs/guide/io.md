@@ -198,7 +198,7 @@ print(load_workbook("smallYeast.xlsx").sheetnames)
 ['RXNS', 'METS', 'COMPS', 'GENES', 'MODEL']
 ```
 
-`export_to_excel` needs the `excel` extra (`pip install "raven-toolbox[excel]>=3.0.0b1"`). For other tables, pandas over the collections of the model covers the export.
+`export_to_excel` needs the `excel` extra (`pip install "raven-toolbox[excel]"`). For other tables, pandas over the collections of the model covers the export.
 :::
 ::::
 

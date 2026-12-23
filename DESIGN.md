@@ -77,20 +77,20 @@ published on Read the Docs.
 
 The home page has one sentence that names both languages, and then four sections with these headings, in this order:
 
-- **Installation.** The shortest way to install in each language, MATLAB first, and a link to *Install and upgrade*. The commands install the documented release.
+- **Installation.** The shortest way to install in each language, MATLAB first, and a link to *Install and upgrade*. The MATLAB toolbox is installed with the Add-Ons manager and the Python package from PyPI.
 - **Where to start.** One line for each of three readers: new to these models, coming from RAVEN 2, reviewing a result.
 - **All tasks.** A link to every page of the guide, by group. The directive `{task-list} guide/index` (`docs/_ext/task_list.py`) makes the list from the toctrees of the guide index, so the list and the sidebar have the same groups.
 - **Help.** Links to the discussions and the issues of both repositories.
 
-It has no cards, no example, no papers, no licence text and no DOI. The banner names the documented version, that it is a pre-release, and the stable version with the way to install it and its documentation (the wiki of SysBioChalmers/RAVEN), and links the upgrade page and the release notes.
+It has no cards, no example, no papers, no licence text and no DOI. The banner names the documented version and links the upgrade page, the release notes and the documentation of RAVEN 2 (the wiki of SysBioChalmers/RAVEN).
 
 ### 4.2 Install and upgrade
 
 The first entry of the menu, with an overview page, a **separate page per
-version**, the downloaded files, the upgrade from RAVEN 2 (with three detail pages) and the comparison of RAVEN and raven-toolbox. The names of RAVEN 2 that changed are on *Find a function*, not on the upgrade pages. The two version pages share the sub-headings Requirements, Install, Verify, Upgrade, Remove and Solver. The pages describe the development version, and the overview page has a table of the points in which the documented release differs. The pages for maintainers (assets and binaries, KEGG assets) are not in the Installation toctree; `maintenance.md` lists them.
+version**, the downloaded files, the upgrade from RAVEN 2 (with three detail pages) and the comparison of RAVEN and raven-toolbox. The names of RAVEN 2 that changed are on *Find a function*, not on the upgrade pages. The two version pages share the sub-headings Requirements, Install, Verify, Upgrade, Remove and Solver. The pages describe the latest release. The pages for maintainers (assets and binaries, KEGG assets) are not in the Installation toctree; `maintenance.md` lists them.
 
-- **RAVEN (MATLAB).** Requirements, then the **three install methods**: the
-  MATLAB Add-Ons manager, a release download, and `git clone`, plus
+- **RAVEN (MATLAB).** Requirements, then the **four install methods**: the
+  MATLAB Add-Ons manager, the source archive, `git clone` and the full package, plus
   verifying (`checkRaven`), **upgrading** (per method) and **removing**
   (`removeRavenFromPath`).
 - **Python (raven-toolbox).** Requirements, `pip install raven-toolbox`,
@@ -175,9 +175,9 @@ output printed beneath it, in **both** languages (`scripts/run_examples.py`,
 - Python runs in-process; MATLAB runs one session per page, driven by
   `matlab-actions/run-command` because that is what licenses MATLAB on a
   GitHub-hosted runner.
-- **The examples run on GLPK**, which the runner selects for both languages
+- **The examples run on HiGHS**, which the runner selects for both languages
   (`scripts/project.yml`). Blocks
-  needing a MILP carry `<!-- run-examples: needs-gurobi -->` and run where a
+  that select Gurobi carry `<!-- run-examples: needs-gurobi -->` and run where a
   Gurobi WLS licence is configured (`GUROBI_WLS*` secrets), skipped elsewhere.
 - `<!-- run-examples: skip -->` and `skip-file` opt out, and the page states why:
   a missing toolbox, an hour-long preparation, a KEGG download.
@@ -281,7 +281,7 @@ into the relevant section above.)*
   page, replacing the earlier plan of protocol-only content. 13
   pages written; the numbering is stable and pages are appended, not renumbered.
 - **Examples are executed in CI, in both languages**, and the two tabs are
-  compared to each other. The examples run on GLPK; Gurobi-only examples
+  compared to each other. The examples run on HiGHS; Gurobi-only examples
   are marked and skipped where no licence is configured.
 - **The ftINIT page is a full Human-GEM walkthrough but is not re-executed** by
   the build: preparation takes ~2 hours and 159 MB. It states the versions its
@@ -307,7 +307,7 @@ into the relevant section above.)*
 - **Rules for every session:** `CLAUDE.md` holds the baseline rules of the `craft` plugin, `.claude/settings.json` enables the `craft` and `docs-site` plugins and turns on the hooks in `.githooks`, and `.github/workflows/repo-hygiene.yml` runs `.github/scripts/repo_hygiene.py` on every pull request. They refuse a tool author, trailer, mention, branch name or pull request footer.
 - **Lipid conversion page:** `docs/guide/lipids.md` documents `slimer`, `unslimer` and the lipid config as a task page with code tabs. It explains the pooled (restrictive) and SLIME (permissive) formulations of the SLIMEr paper and the yeast-GEM issue about them (SysBioChalmers/yeast-GEM#289), says that the conversion is written for yeast-GEM and works for other models that have a lipid config, and runs on yeast-GEM with the profile `docs/data/lipid-profile.yml`.
 - **Landing page, navigation and footer.** The home page has the sections of §4.1 and no paper, citation, licence or source code text; `references.md` holds the papers, the citation paragraph and the licence. Installation is at the root of the sidebar, the navbar label is "Migration", the guide index follows the order of §4.7, and the footer holds the lab link and the sibling site. Links to gecko-docs go through its intersphinx inventory, which a missing site does not turn into a build failure. The Troubleshooting form (admonition) and the "Purpose" column of the function tables are kept.
-- **Site style (2026-12-22).** The text is set in STIX Two Text; menus, tables and the function entries are set in Source Sans 3, and code in Inconsolata. The fonts are stored in `docs/_static/fonts`. The header is `#14335E` in light mode and `#132A4A` in dark mode with white text. Links and the current entry are `#1A4888` (dark mode `#7FB2EC`), and strings in code have the colour of the other site. All other text is black or grey, and warnings have an amber line and a triangle. A linked function name is a link in the code font; code without a link has no colour and no box. Tables have three rules and columns that follow their content. A long line of code continues on the next line with an arrow in the margin, and a printed table scrolls. An output block that follows a code block has the label "Output". The banner is one line. The header has the search field, the colour mode and the two repositories by name. Between 960 and 1079 px of window width it leaves out the repositories, because the menu takes the room. The footer shows the icon of the other site in white in dark mode. `custom.css` is the same in raven-docs and gecko-docs except for the block of project colours and the workflow diagrams, which gecko-docs adds, and `docs/_ext/site_style.py` is the same in both.
+- **Site style (2026-12-22).** The text is set in STIX Two Text; menus, tables and the function entries are set in Source Sans 3, and code in Inconsolata. The fonts are stored in `docs/_static/fonts`. The header is `#14335E` in light mode and `#132A4A` in dark mode with white text. Links and the current entry are `#1A4888` (dark mode `#7FB2EC`), and strings in code have the colour of the other site. All other text is black or grey, and warnings have an amber line and a triangle. A linked function name is a link in the code font; code without a link has the colour of the text. Code in a sentence has a grey background (`#EEF0F4`, dark mode `#2A3240`), and code in tables, headings, terms and the links of a function entry has none. Tables have three rules and columns that follow their content. A long line of code continues on the next line with an arrow in the margin, and a printed table scrolls. An output block that follows a code block has the label "Output". The banner is one line. The header has the search field, the colour mode and the two repositories by name. Between 960 and 1079 px of window width it leaves out the repositories, because the menu takes the room. The footer shows the icon of the other site in white in dark mode. `custom.css` is the same in raven-docs and gecko-docs except for the block of project colours and the workflow diagrams, which gecko-docs adds, and `docs/_ext/site_style.py` is the same in both.
 - **Switch between MATLAB and Python (2026-12-22).** The header has one button with the names MATLAB and Python. Both names are highlighted when the page shows both languages, and a click changes from both to MATLAB, to Python and to both again. Both are shown until the reader chooses. After a choice, the example in the other language is one closed line below the shown example, and a name written as "`name` (Python `name`)" is shown as one name. `docs/_static/language-sync.js` stores the choice in `localStorage` under `docs-language`, so it holds on the next pages, in other browser tabs and on later visits; `?lang=matlab`, `?lang=python` or `?lang=both` in an address shows a page in that language and does not change the stored choice. This replaces the tabs at each example.
 - **Find a function (2026-12-22).** One page lists every function name of both toolboxes, the cobrapy counterparts and the names of RAVEN 2 that changed. The address of the page "MATLAB vs Python" redirects to it. The folders without a successor are on the upgrade page.
 - **Concepts page and reconstruction page (2026-12-22).** *What is a genome-scale model?* (`docs/guide/genome-scale-models.md`) is the first page of the guide. It explains a reaction, the network and FBA with `smallYeast`, ends with a first growth rate, and leaves the theory to Orth et al. (2010). *Reconstruct a model for a new organism* (`docs/guide/reconstruction.md`) is the first page of the group Reconstruction. It has nine steps, each with a line that says what to check and a link to the page on that step. Its examples are one continuous run in both languages, from two proteomes to a saved model that grows, on the 53 reactions of `smallYeast`. The *H. polymorpha* protocol stays the published case at full scale.

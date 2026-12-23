@@ -164,7 +164,7 @@ fprintf('growth: good %.4f, bad %.4f\n', solGood.f, solBad.f);
 ```
 
 ```text
-growth: good 0.1222, bad -0.0000
+growth: good 0.1222, bad 0.0000
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -184,7 +184,7 @@ growth: good 0.1222, bad 0.0000
 :::
 ::::
 
-The errors in `smallYeastBad` change the prediction. On the same medium and with the same objective, the good model grows and the bad model does not grow at all, although their similarity on the reaction set is 94.5 %. A difference shows that the models differ, and a simulation shows the effect of the difference on growth. In MATLAB, the zero is printed as `-0.0000`, and the minus sign is a formatting artefact of a zero objective.
+The errors in `smallYeastBad` change the prediction. On the same medium and with the same objective, the good model grows and the bad model does not grow at all, although their similarity on the reaction set is 94.5 %. A difference shows that the models differ, and a simulation shows the effect of the difference on growth.
 
 Both toolboxes can compare models by the metabolic tasks that each passes: in MATLAB with the options `funcCompare` and `taskFile` of `compareMultipleModels`, and in Python with the argument `tasks` of `compare_models`. This is the shift from content to behaviour that the examples make by hand. The task file is described in [Metabolic tasks](tasks.md). In MATLAB, `groupVector` gives each model a group, such as a tissue or a condition. The groups set the colours of the projection plot, which `'plotResults', true` draws when the Statistics and Machine Learning Toolbox is installed.
 

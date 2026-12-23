@@ -4,13 +4,11 @@ raven-toolbox is the Python implementation of RAVEN, built on [cobrapy](https://
 
 ## Requirements
 
-[Requirements](index.md#requirements) lists the requirements of both toolboxes, and [Differences in the release 3.0.0b3](index.md#differences-in-the-release-300b3) lists what the documented release does not install.
+[Requirements](index.md#requirements) lists the requirements of both toolboxes.
 
 ---
 
 ## Install
-
-The documented release is a pre-release. PyPI also holds the stable release 0.4.0, and `pip install raven-toolbox` selects that release.
 
 A virtual environment is recommended. It is created and activated with:
 
@@ -24,15 +22,13 @@ raven-toolbox fetches KEGG data and the reconstruction binaries (BLAST+, DIAMOND
 ### From PyPI
 
 ```bash
-pip install "raven-toolbox>=3.0.0b1"
+pip install raven-toolbox
 ```
-
-The version specifier selects the newest release of raven-toolbox 3, which can be newer than the documented one. The option `--pre` is not needed, and it also installs pre-releases of other packages, for example numpy and scipy.
 
 ### Pinned release
 
 ```bash
-pip install "raven-toolbox==3.0.0b3"
+pip install "raven-toolbox==3.0.0"
 ```
 
 `pip` pins the package and not its dependencies, which can differ between two installs.
@@ -73,7 +69,7 @@ python -c "import highspy"       # fails when the HiGHS solver is not installed
 
 | Method | How to upgrade |
 |---|---|
-| From PyPI | `pip install --upgrade "raven-toolbox>=3.0.0b1"` |
+| From PyPI | `pip install --upgrade raven-toolbox` |
 | Pinned release | Install the new version with `pip install "raven-toolbox==<version>"` |
 | From source | `git pull` in the clone |
 

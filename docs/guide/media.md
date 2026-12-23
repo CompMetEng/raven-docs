@@ -289,14 +289,11 @@ A medium copied from a paper often contains more than the model needs. `getMinim
 :sync: matlab
 
 ```matlab
-% getMinimalMedium solves a MILP; this output is from GLPK, which gives a warning
 sol = solveLP(model);
 medium = getMinimalMedium(model, 'minGrowth', 0.9 * sol.f);
 ```
 
 ```text
-[Warning: Solving a MILP with GLPK. This works for small problems, but for larger problems Gurobi is much faster and more reliable; select it with setRavenSolver('gurobi'). Silence this warning with warning('off','RAVEN:glpkMILP').]
-
 ==============================================================
   Minimal medium  (14 of 16 candidate uptake reactions)
   Target growth: 0.7533
@@ -347,7 +344,7 @@ r_4597     0.001
 r_4600     0.000
 ```
 
-The values are uptake rates. A zero is an uptake below the printed precision, and the component is still needed. `minimize_components=True` solves the MILP for the number of components, which also runs on GLPK. It returns the import fluxes of one feasible solution, which define the medium, and the rates are not minimal. An integer value returns alternative media as columns.
+The values are uptake rates. A zero is an uptake below the printed precision, and the component is still needed. `minimize_components=True` solves the MILP for the number of components. It returns the import fluxes of one feasible solution, which define the medium, and the rates are not minimal. An integer value returns alternative media as columns.
 :::
 ::::
 

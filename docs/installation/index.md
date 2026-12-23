@@ -6,7 +6,7 @@ RAVEN runs in MATLAB (the RAVEN toolbox) and in Python (the package raven-toolbo
 
 | Situation | Go to |
 |---|---|
-| I use MATLAB and install for the first time, with internet | [Source archive](raven.md#source-archive), then [Verify](raven.md#verify) |
+| I use MATLAB and install for the first time, with internet | [Add-Ons manager](raven.md#add-ons-manager), then [Verify](raven.md#verify) |
 | I use Python, with internet | [Install](python.md#install), then [verify](python.md#verify) |
 | The machine has no internet, the folder is read-only, or the version must not change | [Offline and managed machines](#offline-and-managed-machines) |
 | I need to know which files are downloaded and where they are stored | [Download data and binaries](data-and-binaries.md) |
@@ -21,23 +21,10 @@ RAVEN runs in MATLAB (the RAVEN toolbox) and in Python (the package raven-toolbo
 | Requirement | RAVEN (MATLAB) | raven-toolbox (Python) |
 |---|---|---|
 | Runtime | MATLAB, no extra MathWorks toolboxes ([details](raven.md#requirements)) | Python 3.11 or later, in a virtual environment ([details](python.md#requirements)) |
-| Solver | HiGHS, downloaded by `checkRaven`; Gurobi is optional | HiGHS, installed with the package; Gurobi is optional |
-| Network | The first `checkRaven` run downloads the binaries | KEGG data and tools are fetched on first use |
+| Solver | HiGHS, in the Add-On and the full package, otherwise downloaded by `checkRaven`; Gurobi is optional | HiGHS, installed with the package; Gurobi is optional |
+| Network | The first `checkRaven` run downloads the binaries that the installation does not hold; the KEGG data is fetched on first use | KEGG data and tools are fetched on first use |
 
 [Download data and binaries](data-and-binaries.md) lists what is downloaded and where it is stored.
-
-## Differences in the release 3.0.0b3
-
-The installation pages describe the development version of both toolboxes. The release 3.0.0b3 differs from them in these points:
-
-| Topic | RAVEN 3.0.0b3 (MATLAB) | raven-toolbox 3.0.0b3 (Python) |
-|---|---|---|
-| Solvers | GLPK is included, and HiGHS is not supported. Without a stored solver, `checkRaven` selects the first that works of Gurobi, GLPK, SCIP and the COBRA Toolbox | cobrapy selects the first that is installed of Gurobi, CPLEX and GLPK. `highspy` is not installed with the package |
-| Choice of the solver | `setRavenSolver` has no option `'persist'` | `RAVEN_PYTHON_SOLVER` has no effect; use `cobra.Configuration().solver`. `ftinit` has no `backend` argument |
-| libSBML | Included | Installed with cobrapy, as in the development version |
-| Downloads | `checkRaven` downloads BLAST+, DIAMOND and HMMER, and has no options `'full'` and `'none'`. The preference `RAVEN/binaryDir` does not exist | No bundles of BLAST+, DIAMOND and HMMER for macOS on Intel |
-| Full package | [`RAVEN-3.0.0b3-full.zip`](https://github.com/CompMetEng/RAVEN/releases/tag/3.0.0b3) holds BLAST+, DIAMOND, HMMER, GLPK and libSBML for Linux, macOS and Windows, and no KEGG data | None |
-| Flux sampling | `randomSampling` has no method `'crhmc'`, and the default is `'achr'` | `random_sampling` has no method `"crhmc"`, and the default is `"achr"` |
 
 ## Choosing a solver
 
@@ -65,7 +52,7 @@ The installation pages describe the development version of both toolboxes. The r
 |---|---|
 | No internet on the machine or on the compute nodes | [Working offline](data-and-binaries.md#working-offline) |
 | The folder or the home folder is read-only | [Working offline](data-and-binaries.md#working-offline) |
-| The version must not change | MATLAB: [archive of the tag](raven.md#source-archive). Python: [pinned release](python.md#pinned-release) |
+| The version must not change | MATLAB: [archive of a tag](raven.md#source-archive). Python: [pinned release](python.md#pinned-release) |
 
 ## If a check fails
 
@@ -75,16 +62,17 @@ The installation pages describe the development version of both toolboxes. The r
 |---|---|
 | A binary could not be downloaded | `checkRaven` gives a warning and still ends with `*** checkRaven complete ***`. Run `downloadRavenBinaries` and read the reason that it reports; or download the asset for the platform from the [toolbox-assets releases](https://github.com/CompMetEng/toolbox-assets/releases) into `src/external/` of the RAVEN folder; or use the full package |
 | There is no internet on the machine | The same three remedies; see [Working offline](data-and-binaries.md#working-offline) |
-| MATLAB could not save the path | Add `addpath(genpath('<RAVEN folder>'))` to the file `startup.m`; see [Verify](raven.md#verify) |
+| MATLAB could not save the path | Run `addRavenToUserPath`; see [Verify](raven.md#verify) |
 | The folder cannot be written | See [Working offline](data-and-binaries.md#working-offline) |
-| The Add-Ons manager installed RAVEN 2.x | Remove it ([Remove](raven.md#remove)) and use the archive. To keep RAVEN 2.x, use [its documentation](https://github.com/SysBioChalmers/RAVEN/wiki) |
+| `checkRaven` stops with `RAVEN:multipleVersions` or `RAVEN:mixedInstallation` | Another RAVEN version is on the MATLAB path or in the RAVEN folder; see [Two RAVEN versions](raven.md#two-raven-versions) |
+| A function stops because it could not provide a binary | The function tried to download it. The error names the item and the reason; use the same three remedies |
 | Gurobi does not pass | Fix the installation of Gurobi and run `checkRaven`, or select another solver with `setRavenSolver` |
 
 ### Python
 
 | Case | What to do |
 |---|---|
-| `pip` installs 0.4.0 | Install with `pip install "raven-toolbox>=3.0.0b1"` |
+| `raven_toolbox.__version__` is 0.4.0 | `pip install` keeps a version that is installed already. Run `pip install --upgrade raven-toolbox` |
 | `import raven-toolbox` is not valid | The import name is `raven_toolbox`, with an underscore |
 | A tool such as BLAST+ is missing | Run `raven-toolbox-binaries --set runtime`, or set `RAVEN_PYTHON_<TOOL>` to an installed binary (for example `RAVEN_PYTHON_BLASTP`); [Tool resolution](data-and-binaries.md#tool-resolution) lists the variables |
 | The cache cannot be written | Set `XDG_CACHE_HOME` to a folder that can be written |

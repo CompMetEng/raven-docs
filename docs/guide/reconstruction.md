@@ -244,7 +244,6 @@ fprintf('growth rate: %.4f h-1\n', sol.f);
 ```
 
 ```text
-...
 added: CO2TRANS, FADHX, NADHX, ShuttleX
 ...
 growth rate: 0.1222 h-1

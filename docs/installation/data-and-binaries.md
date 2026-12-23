@@ -1,6 +1,6 @@
 # Download data and binaries
 
-Neither RAVEN (MATLAB) nor raven-toolbox (Python) includes the large files that it needs: they are fetched from a shared, checksummed release and stored locally. Both fetch the KEGG reference data, the libraries of profile hidden Markov models (HMMs), the executables of BLAST+, DIAMOND and HMMER, and the compiled solver of the CRHMC sampler (the polytope sampler). RAVEN also fetches the solver interfaces and libSBML. The solvers and the SBML support of raven-toolbox are Python packages. The sections below describe what is fetched, where it is kept and how each step is overridden.
+The source code of RAVEN (MATLAB) and the package raven-toolbox (Python) do not include the large files that they need: these are fetched from a shared, checksummed release and stored locally. The Add-On and the full package of RAVEN hold the binaries, and the full package also holds the KEGG data. Both fetch the KEGG reference data, the libraries of profile hidden Markov models (HMMs), the executables of BLAST+, DIAMOND and HMMER, and the compiled solver of the CRHMC sampler (the polytope sampler). RAVEN also fetches the solver interfaces and libSBML. The solvers and the SBML support of raven-toolbox are Python packages. The sections below describe what is fetched, where it is kept and how each step is overridden.
 
 Both toolboxes read from the same [`toolbox-assets`](https://github.com/CompMetEng/toolbox-assets) repository, so the KEGG data and the versions of BLAST+, DIAMOND and HMMER are the same.
 
@@ -17,12 +17,13 @@ Both toolboxes read from the same [`toolbox-assets`](https://github.com/CompMetE
 | Compiled solver of the CRHMC sampler | 0.2 to 4.9 MB per platform | [Flux sampling](../guide/sampling.md) with the default method |
 | Transporter data (Python) | 19 MB | `annotate_proteome` of `raven_toolbox.localization` |
 
-In MATLAB, three sets exist:
+In MATLAB, four sets exist:
 
 | Set | Content | How to get it |
 |---|---|---|
 | Minimal | HiGHS, libSBML and the polytope sampler, for the platform of MATLAB | `checkRaven`, or `downloadRavenBinaries` |
 | Full | The minimal set, the GLPK and SCIP interfaces, the OpenMP build of the polytope sampler (Linux), BLAST+, DIAMOND, HMMER and the KEGG data, for the platform of MATLAB | `checkRaven(false, 'full')`, or `downloadRavenBinaries('full')` |
+| Add-On | The full set without the KEGG data, for every platform | The Add-Ons manager of MATLAB |
 | Full package | Everything above for every platform, in one ZIP file | `RAVEN-<version>-full.zip` of a release |
 
 An item that has no build for the platform is left out of the full set without an error. In Python, nothing is downloaded until a function needs it.
@@ -38,11 +39,11 @@ In Python, the files are in `~/.cache/raven_toolbox` on every platform, also on 
 
 The version is part of the path, so the data of two KEGG releases can be stored beside each other. raven-toolbox downloads the KEGG release that its own version pins, which is `kegg120`. Another release is used only from a folder that is given as `artefact_dir`.
 
-In MATLAB the files are stored in `src/external/<item>` of the RAVEN installation, each item in its own folder (`highs`, `libSBML`, `PolytopeSampler`, `blast+`, `diamond`, `hmmer`). When that folder cannot be written, for example in a read-only installation, the files go to a folder of the MATLAB preferences, or to the temporary folder. The MATLAB preference `RAVEN/binaryDir`, when it is set with `setpref('RAVEN', 'binaryDir', '<folder>')` before `checkRaven`, replaces `src/external` for every item except the polytope sampler. The KEGG data of the full set is stored in `src/reconstruction/kegg`, and the HMM library can also be in another folder, which the argument `dataDir` of `getKEGGModelForOrganism` names.
+In MATLAB the files are stored in `src/external/<item>` of the RAVEN installation, each item in its own folder (`highs`, `libSBML`, `PolytopeSampler`, `blast+`, `diamond`, `hmmer`). When that folder cannot be written, for example in a read-only installation, every item except the KEGG data goes to a folder of the MATLAB preferences, or to the temporary folder. The MATLAB preference `RAVEN/binaryDir`, when it is set with `setpref('RAVEN', 'binaryDir', '<folder>')` before `checkRaven`, replaces `src/external` for every item except the polytope sampler and the KEGG data. The KEGG data of the full set is stored in `src/reconstruction/kegg`, and the HMM library can also be in another folder, which the argument `dataDir` of `getKEGGModelForOrganism` names.
 
 ## Tool resolution
 
-In MATLAB, RAVEN runs the copies of BLAST+, DIAMOND and HMMER in the folders described under [Cache locations](#cache-locations) and downloads a missing one. It does not search the `PATH`.
+In MATLAB, RAVEN runs the copies of BLAST+, DIAMOND and HMMER in the folders described under [Cache locations](#cache-locations) and downloads a missing one. It does not search the `PATH`. The functions that need libSBML or a solver interface also download it on first use. When a download fails, the function stops with an error that names the item and the reason.
 
 In Python, raven-toolbox resolves an executable in a fixed order and reaches the network at the download step:
 
@@ -69,8 +70,6 @@ A download on first use takes place inside the first run. In MATLAB, these funct
 | `getDiamond` | DIAMOND |
 | `getKEGGModelForOrganism` with a FASTA file | HMMER and the KEGG HMM library |
 | `getModelFromKEGG`, which `getKEGGModelForOrganism` calls | the KEGG core bundle |
-
-When libSBML, a solver interface, BLAST+, DIAMOND or HMMER cannot be downloaded, the function stops with an error that names the item and the reason.
 
 Both toolboxes can fetch the files before the first run. Every download is checked against the checksum that the manifest of toolbox-assets lists for it. In MATLAB, a file is kept unchecked with a warning when the manifest cannot be read or does not list the file. A file that is already stored is used without a new check. In Python, `ensure_data_file` with `verify=True` checks a stored data file and downloads it again when the checksum differs.
 
@@ -112,9 +111,9 @@ Each step was verified on its own, and no complete recipe from start to finish w
 
 ### MATLAB
 
-- The full package `RAVEN-<version>-full.zip` of a release holds the binaries for every platform and, from the release after 3.0.0b3, the KEGG data. `getKEGGModelForOrganism` uses the HMM library of the package when `dataDir` points to it. For eukaryotes, use `dataDir = fullfile(findRAVENroot(), 'src', 'reconstruction', 'kegg', 'kegg120_eukaryotes')`. With another `dataDir`, the function downloads the library again.
+- The full package `RAVEN-<version>-full.zip` of a release holds the binaries for every platform and the KEGG data. `getKEGGModelForOrganism` uses the HMM library of the package when `dataDir` points to it. For eukaryotes, use `dataDir = fullfile(findRAVENroot(), 'src', 'reconstruction', 'kegg', 'kegg120_eukaryotes')`. With another `dataDir`, the function downloads the library again.
 - Alternatively, run `checkRaven(false, 'full')` on a connected machine and copy the whole RAVEN folder to the machine without internet. The binaries are in `src/external` and the KEGG data in `src/reconstruction/kegg` of that folder.
-- When the folder is read-only, the binaries go to the fallback folder described under [Cache locations](#cache-locations). The KEGG data must be in the RAVEN folder before it is made read-only. The first run of `getKEGGModelForOrganism` extracts the KEGG data in that folder, so it needs write access as well. MATLAB stores its preferences in the home folder of the user, so the fallback folder, `RAVEN/binaryDir` and the stored solver belong to that user.
+- When the folder is read-only, the downloaded binaries go to the fallback folder described under [Cache locations](#cache-locations). The KEGG data must be in the RAVEN folder before it is made read-only. The first run of `getKEGGModelForOrganism` extracts the KEGG data in that folder, so it needs write access as well. MATLAB stores its preferences in the home folder of the user, so the fallback folder, `RAVEN/binaryDir` and the stored solver belong to that user.
 - On compute nodes, prepare the folder on a connected login node that the nodes can read, and add it to the MATLAB path in the job. A job that runs with another home folder sets `RAVEN/binaryDir` and the solver itself.
 
 ### Python
