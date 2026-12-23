@@ -23,6 +23,6 @@ The documentation site of RAVEN (MATLAB) and raven-toolbox (Python): Sphinx with
 
 - Build and check: `git submodule update --init --recursive`, `pip install -r requirements.txt`, `sphinx-build -W -b html docs docs/_build/html`, then `python scripts/check_site.py .` and `python scripts/check_names.py`.
 - `scripts/*.py` are copies of `docs-site/scripts`. Change them in CompMetEng/skills first. What is specific to this site is in `scripts/project.yml`, `scripts/curated_pairs.yml` and `scripts/known_names.txt`.
-- `docs/api/matlab/`, `docs/api/python/` and `docs/matlab-vs-python.md` are generated at build time. Do not edit or commit them.
+- `docs/api/matlab/`, `docs/api/python/` and `docs/find-a-function.md` are generated at build time. Do not edit or commit them.
 - Run the guide examples of a page before committing it: `python scripts/run_examples.py docs/guide/<page>.md`.
 - Some files have CRLF line endings (`docs/data/README.md`). Edit them with a tool that keeps the line endings, and check `git diff --stat`.

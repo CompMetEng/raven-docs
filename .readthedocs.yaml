@@ -3,9 +3,9 @@
 
 version: 2
 
-# Pull in the RAVEN (MATLAB), raven-toolbox (Python) and hanpo-GEM (protocol)
-# sources tracked as git submodules, so their docstrings and protocol code can
-# be auto-documented.
+# Pull in the RAVEN (MATLAB), raven-toolbox (Python) and hanpo-GEM
+# sources tracked as git submodules. The API pages and the release notes are made
+# from the first two.
 submodules:
   include: all
   recursive: true

@@ -1,11 +1,11 @@
 # Comparison of RAVEN and raven-toolbox
 
-RAVEN exists in two implementations: the MATLAB toolbox RAVEN 3 and the Python package raven-toolbox. The text below and the two detail pages help a reader who chooses between them or ports a workflow from one to the other.
+RAVEN exists in two implementations: the MATLAB toolbox RAVEN 3 and the Python package raven-toolbox. The sections below help a reader who chooses between them or ports a workflow from one to the other.
 
 - RAVEN runs in MATLAB without the COBRA Toolbox.
 - raven-toolbox is built on [cobrapy](https://cobrapy.readthedocs.io/), and a model is a `cobra.Model`.
 
-The implementations differ in function names, in functions that a single one of them has, in the form of the results and in the results of some functions. [Features specific to each implementation](raven3-vs-raven-toolbox/what-each-has.md) covers the functions that exist in a single implementation. [Differences in results between functions](raven3-vs-raven-toolbox/same-function-different-answer.md) covers functions that exist in both and return different results.
+The implementations differ in function names, in functions that a single one of them has, in the form of the results and in the results of some functions. [Features of one implementation](#features-of-one-implementation) covers the functions that exist in a single implementation. [Differences in results between functions](raven3-vs-raven-toolbox/same-function-different-answer.md) covers functions that exist in both and return different results.
 
 ## Choosing an implementation
 
@@ -25,7 +25,7 @@ A model can also be exchanged by file. The function `read_matlab_model` of raven
 
 ## Name differences
 
-RAVEN uses `camelCase` and raven-toolbox uses `snake_case`. The generated mapping pairs 103 RAVEN functions with a raven-toolbox function. The rule is: rows of the mapping that have a raven-toolbox function in the second column, with the cobrapy entries excluded. Of these 103, 48 have a name whose letters differ from the RAVEN name when case and the separator `_` are ignored. Examples:
+RAVEN uses `camelCase` and raven-toolbox uses `snake_case`. Many pairs differ only in this way, and others have a different name. Examples:
 
 | RAVEN | raven-toolbox |
 |---|---|
@@ -36,7 +36,7 @@ RAVEN uses `camelCase` and raven-toolbox uses `snake_case`. The generated mappin
 
 The function `add_reactions_from_equations` takes a sequence of mappings with the keys `id`, `equation`, `name`, `bounds`, `gene_reaction_rule` and `subsystem`. This corresponds to the `equations` form of the `rxnsToAdd` struct of `addRxns`. The form of `addRxns` with `mets` and `stoichCoeffs` has no counterpart, and the metadata fields of the struct, such as `eccodes`, `rxnMiriams` and `rxnNotes`, are not keys of the mapping.
 
-The page [MATLAB vs Python](matlab-vs-python.md) is generated at build time from the sources of both implementations. It has 132 rows for 130 documented RAVEN functions (`parseGrRule` and `setExchangeBounds` have two rows each): 55 matched automatically by name, 48 from a curated list and 29 covered by cobrapy. A further 42 RAVEN functions are listed as deliberately not ported and have no counterpart, so the page accounts for 172 RAVEN functions.
+The page [Find a function](find-a-function.md) is generated at build time from the sources of both implementations. It lists each RAVEN function with its counterpart in raven-toolbox or cobrapy, and states where the functions of a pair return different results. Two more tables list the functions that exist in MATLAB only, with the reason, and in Python only.
 
 ## Form of results
 
@@ -49,15 +49,34 @@ The two implementations set the solver differently.
 | Aspect | RAVEN | raven-toolbox |
 |---|---|---|
 | Configuration | `setRavenSolver('gurobi')` | `cobra.Configuration().solver = 'gurobi'` |
-| Solvers | GLPK, Gurobi, SCIP and the COBRA Toolbox solvers. `setRavenSolver` downloads the SCIP binary for Windows alone | Any solver that cobrapy supports through optlang |
+| Solvers | HiGHS, GLPK, Gurobi, SCIP and the COBRA Toolbox solvers. `setRavenSolver` downloads the interfaces of HiGHS, GLPK and SCIP when they are missing | Any solver that cobrapy supports through optlang |
 | Free licence | Gurobi (academic) | Gurobi (academic) |
-| Bundled open-source solver | GLPK, bundled with RAVEN | GLPK, installed with cobrapy |
+| Open-source solver without a separate installation | HiGHS, downloaded by `checkRaven` | HiGHS, installed with raven-toolbox |
 
-[Choosing a solver](installation/index.md#choosing-a-solver) gives a recommendation by model size. In the measurements of the parameter-tuning studies, the ftINIT extraction of raven-toolbox returned different reaction sets for different solvers, seeds and thread counts. [Alternative optima of mixed-integer problems](raven3-vs-raven-toolbox/same-function-different-answer.md#alternative-optima-of-mixed-integer-problems) gives the figures. Whether the solutions have equal quality was not measured across solvers.
+[Choosing a solver](installation/index.md#choosing-a-solver) gives a recommendation by model size. ftINIT returns different reaction sets for different solvers and seeds, in both toolboxes. [Alternative optima of mixed-integer problems](raven3-vs-raven-toolbox/same-function-different-answer.md#alternative-optima-of-mixed-integer-problems) gives the conclusion for a port. The figures are in [Reproducibility of ftINIT](parameter-tuning/studies/ftinit-determinism.md).
 
-```{toctree}
-:hidden:
+## Features of one implementation
 
-raven3-vs-raven-toolbox/what-each-has
-raven3-vs-raven-toolbox/same-function-different-answer
-```
+[Find a function](find-a-function.md) lists every function that exists in one implementation, with the reason for those in MATLAB only. The features below need more than a line.
+
+### Building the KEGG artefacts
+
+raven-toolbox builds the KEGG reference files. It parses a KEGG release into tables of reactions and compounds, assembles the reference model with `build_reference_model`, builds the FASTA sets and HMM libraries per KEGG Orthology (KO) entry, and derives the phylogenetic distance matrix. The download of a KEGG release requires a KEGG FTP subscription.
+
+RAVEN loads the published files and does not build them. `buildGlobalKEGGModel` joins a downloaded bundle onto the reference model, and the phylogenetic distance matrix is a file included with RAVEN (`keggPhylDist.mat`). `getModelFromKEGG` therefore loads what `build_reference_model` builds.
+
+### Curated localization
+
+Three features of raven-toolbox have no counterpart in RAVEN: `localization.relocate_reactions`, which places reactions in compartments chosen by a curator and repairs the model around that decision; `localization.triage_localization`; and the `confidence` module, which scores the localization, the equation and the gene association of a reaction and stores the scores in the reaction notes.
+
+### Legacy tINIT method
+
+`getINITModel` and `runINIT` are the legacy tINIT method, which ftINIT replaces. RAVEN keeps them for models built with them, so such a model is reproduced in MATLAB ([Context-specific models with ftINIT](guide/init.md)). raven-toolbox has ftINIT only, as a design decision.
+
+### COBRA Toolbox conversion
+
+`ravenCobraWrapper` converts a model in memory between the RAVEN structure and the COBRA Toolbox structure, and a round trip drops some fields. The model of raven-toolbox is a `cobra.Model`, which needs no conversion, and cobrapy writes the COBRA layout to a file.
+
+### Dynamic FBA
+
+`runDynamicFBA` has no counterpart in raven-toolbox by design. Python packages for dynamic FBA include [dfba](https://pypi.org/project/dfba/) and [mewpy](https://pypi.org/project/mewpy/).

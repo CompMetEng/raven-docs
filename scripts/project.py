@@ -19,6 +19,9 @@ ROOT = HERE.parent
 
 COBRAPY_URL = "https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html"
 
+# The generated page that lists every function with its counterpart in the other language.
+FINDER_PAGE = "find-a-function"
+
 # Folders of a MATLAB toolbox that hold no API.
 DEFAULT_EXCLUDED = ("legacy", "external", "software", "testing", "doc")
 
@@ -26,15 +29,19 @@ DEFAULT_EXCLUDED = ("legacy", "external", "software", "testing", "doc")
 @dataclass(frozen=True)
 class Project:
     matlab_name: str
+    matlab_root: Path
     matlab_src: Path
     categories: list[tuple[str, str]]
     excluded_folders: frozenset[str]
     python_name: str
     python_package: str
+    python_root: Path
     python_src: Path
     package_titles: dict[str, str]
+    unlinked_names: frozenset[str]
     cobrapy: bool
     examples: dict
+    guide_folders: list[str]
 
     @property
     def matlab_rel(self) -> str:
@@ -50,7 +57,7 @@ def load(config: Path | None = None) -> Project:
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     matlab, python = data["matlab"], data["python"]
 
-    matlab_src = Path(os.environ.get("DOCS_MATLAB_SRC", ROOT / matlab["path"]))
+    matlab_root = matlab_src = Path(os.environ.get("DOCS_MATLAB_SRC", ROOT / matlab["path"]))
     subdir = matlab.get("src_subdir")
     if subdir and (matlab_src / subdir).is_dir():
         matlab_src = matlab_src / subdir
@@ -59,13 +66,17 @@ def load(config: Path | None = None) -> Project:
     categories = [(c["folder"], c["title"]) for c in matlab["categories"]]
     return Project(
         matlab_name=matlab["name"],
+        matlab_root=matlab_root,
         matlab_src=matlab_src,
         categories=categories,
         excluded_folders=frozenset(matlab.get("excluded_folders", DEFAULT_EXCLUDED)),
         python_name=python["name"],
         python_package=python["package"],
+        python_root=ROOT / Path(python["path"]).parts[0],
         python_src=python_src,
         package_titles=dict(python.get("package_titles", {})),
+        unlinked_names=frozenset(python.get("unlinked_names", ["main"])),
         cobrapy=bool(data.get("cobrapy", True)),
         examples=dict(data.get("examples") or {}),
+        guide_folders=list(data.get("guide_folders") or ["guide"]),
     )

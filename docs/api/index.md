@@ -1,41 +1,18 @@
-# API reference
+# Function reference
 
-RAVEN ships in two implementations that build the **same** genome-scale
-metabolic models with the same algorithms:
+The help of every function of RAVEN (MATLAB) and raven-toolbox (Python), generated from the source of each toolbox on the branch that this site tracks.
 
-- **RAVEN**: the original **MATLAB** toolbox, built on the COBRA Toolbox and
-  `libSBML`. Functions use `camelCase` names.
-- **raven-toolbox**: the **Python** port, built on cobrapy. Functions use
-  `snake_case` names.
+| Page | Content |
+|---|---|
+| [Find a function](../find-a-function.md) | Every function name with its counterpart in the other language or in cobrapy, and the names of RAVEN 2 that changed |
+| [MATLAB API (RAVEN)](matlab/index.md) | One page per category, such as reconstruction, manipulation and input / output |
+| [Python API (raven-toolbox)](python/index.md) | One page per package, with the same categories |
+| [Differences in results between functions](../raven3-vs-raven-toolbox/same-function-different-answer.md) | Functions that exist in both toolboxes and return different results |
+| [YAML file format](../yaml-format.md) | The model file that both toolboxes read and write |
 
-The function help on these pages is extracted directly from the source of each
-toolbox on the branch tracked by this site, so it stays in sync with the code.
-
-## How these pages are organised
-
-The reference is split into **two parallel trees**, one per language, each
-organised by the toolbox's own module layout and each function shown with its
-signature, parameters and returns:
-
-- **MATLAB API (RAVEN)**: one page per category (`Reconstruction`,
-  `Manipulation`, `Input / output`, …).
-- **Python API (raven-toolbox)**: one page per package, mirroring the same
-  categories.
-- **[MATLAB vs Python](../matlab-vs-python.md)**: a third page pairing every
-  function that exists in both, generated at build time from both toolboxes'
-  sources.
-
-Every page opens with a *Functions* table you can scan, followed by the full
-help for each function.
-
-To move between the two implementations, use the **[MATLAB vs Python](../matlab-vs-python.md)**
-table, which pairs every function that exists in both (`camelCase` ↔ `snake_case`) and
-links to both references.
+Each page of the two APIs starts with a table of its functions. The entry of a function has its call, its summary, links and its help. The links lead to the counterpart in the other language, to the guide pages that use the function and to its source file.
 
 ## How the two compare
-
-The implementations are deliberately kept aligned. The main differences are
-in calling convention, not in what the functions compute:
 
 | | RAVEN (MATLAB) | raven-toolbox (Python) |
 |---|---|---|
@@ -44,22 +21,14 @@ in calling convention, not in what the functions compute:
 | Indexing | 1-based | 0-based |
 | Model object | RAVEN `model` struct | `cobra.Model` with RAVEN extensions |
 
-:::{admonition} A note on the two docstring styles
-:class: note
-
-raven-toolbox's docstrings are NumPy-style, so they render as structured
-parameter/return tables. RAVEN's MATLAB help blocks use the toolbox's own
-indented convention, so they render as faithful help text rather than typed
-tables. The content is the same; only the formatting differs.
-:::
-
-Use the navigation to browse either tree, or start from the
-[MATLAB vs Python](../matlab-vs-python.md) table.
+[Comparison of RAVEN and raven-toolbox](../raven3-vs-raven-toolbox.md) helps to choose between the two. The defaults that differ are on the page [Defaults and evidence](../parameter-tuning/index.md).
 
 ```{toctree}
 :hidden:
 
+../find-a-function
 matlab/index
 python/index
-../matlab-vs-python
+../raven3-vs-raven-toolbox/same-function-different-answer
+../yaml-format
 ```

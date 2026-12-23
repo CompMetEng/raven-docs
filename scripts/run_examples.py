@@ -19,8 +19,8 @@ This script closes that gap, for **both** language tabs. For every page it
 * reports every mismatch as a unified diff and exits non-zero.
 
 MATLAB needs a MATLAB runtime on the PATH (or ``DOCS_MATLAB`` pointing at
-one); the toolbox itself comes from the submodule, and the bundled GLPK is used
-so no solver licence is involved. When MATLAB is missing, its half is skipped with a
+one); the toolbox itself comes from the submodule, and HiGHS is used, so no solver
+licence is involved. When MATLAB is missing, its half is skipped with a
 notice rather than failing -- unless it was asked for explicitly.
 
 Usage::
@@ -40,8 +40,8 @@ Page-level control, written as HTML comments in the markdown:
     immediately before a ```python block -- that one block is neither executed
     nor checked, but the ones after it still run.
 ``<!-- run-examples: needs-gurobi -->``
-    the block selects Gurobi (a MILP the page runs on Gurobi rather than on the
-    bundled GLPK): it runs where Gurobi is available (``--gurobi`` or
+    the block selects Gurobi (a MILP the page runs on Gurobi rather than on
+    HiGHS): it runs where Gurobi is available (``--gurobi`` or
     ``DOCS_GUROBI=1``, which CI sets when a licence is configured) and is
     skipped everywhere else.
 
@@ -53,8 +53,9 @@ An expected-output block consisting of a single ``...`` matches anything, and
 ``...`` inside a block matches any run of characters -- the same convention as
 doctest's ELLIPSIS. Use it for timings, paths and long tables.
 
-When both languages run, the tabs of each section are compared: a value printed
-under the same label with the opposite sign in the other tab is reported. That is
+The two languages of each section are compared: a value printed under the same
+label with the opposite sign in the other language is reported. A run of one
+language is compared with the documented output of the other. That is
 the one thing the per-block check cannot see, since a block that runs cleanly and
 prints a wrong number still matches the wrong number written beneath it.
 """
@@ -89,10 +90,10 @@ from project import load as _load_project  # noqa: E402
 
 _PROJECT = _load_project()
 
-# The solver the pasted numbers are produced with. GLPK ships with cobrapy as a
-# wheel, so it is the one solver every reader and every CI runner is guaranteed
-# to have; pinning it keeps the output blocks reproducible.
-DEFAULT_SOLVER = _PROJECT.examples.get("solver", "glpk")
+# The solver the pasted numbers are produced with. HiGHS is free and both toolboxes
+# use it when Gurobi does not work, so a reader without Gurobi gets the same solver;
+# pinning it keeps the output blocks reproducible.
+DEFAULT_SOLVER = _PROJECT.examples.get("solver", "highs")
 
 # The MATLAB toolbox for the MATLAB half: the submodule checkout, and whatever
 # MATLAB the machine has.
@@ -308,14 +309,23 @@ def _exec_block(code: str, namespace: dict) -> str:
     return buffer.getvalue()
 
 
+def _seed(target: Path) -> None:
+    """Copy the files and folders of ``docs/data`` into a scratch directory."""
+    for item in DATA_DIR.iterdir():
+        if item.name == "README.md":
+            continue
+        if item.is_dir():
+            shutil.copytree(item, target / item.name, dirs_exist_ok=True)
+        else:
+            shutil.copy2(item, target / item.name)
+
+
 def run_page(result: PageResult, solver: str | None) -> None:
     """Execute a page's blocks in one namespace inside a scratch directory."""
     namespace: dict = {"__name__": "__main__"}
     workdir = Path(tempfile.mkdtemp(prefix="docs-examples-"))
     if DATA_DIR.is_dir():
-        for item in DATA_DIR.iterdir():
-            if item.is_file() and item.name != "README.md":
-                shutil.copy2(item, workdir / item.name)
+        _seed(workdir)
     previous_cwd = Path.cwd()
     try:
         os.chdir(workdir)
@@ -356,6 +366,8 @@ _MATLAB_DRIVER = """function docs_run(docsrun_harness)
 % captured text is stable.
 feature('hotlinks', 'off');
 warning('off', 'backtrace');
+% The warning about software graphics depends on the machine.
+warning('off', 'MATLAB:hg:AutoSoftwareOpenGL');
 if ~isempty(getenv('GUROBI_HOME'))
     addpath(fullfile(getenv('GUROBI_HOME'), 'matlab'));
 end
@@ -454,9 +466,7 @@ def prepare_matlab(results: list[PageResult], harness: Path) -> dict[str, PageRe
         page_dir.mkdir(exist_ok=True)
         page_dirs[page_dir.name] = result
         if DATA_DIR.is_dir():
-            for item in DATA_DIR.iterdir():
-                if item.is_file() and item.name != "README.md":
-                    shutil.copy2(item, page_dir / item.name)
+            _seed(page_dir)
         for example in result.examples:
             if example.skip:
                 example.status = "skipped"
@@ -499,7 +509,14 @@ _MATLAB_PARPOOL = re.compile(
 _BINARY_DOWNLOAD = re.compile(r"^Downloading .*$")
 
 
+# MATLAB writes the display of a table with bold column names and a link on the
+# word "table", whatever the hotlinks setting is. A reader of the page sees the
+# plain text, so the markup is removed and the layout stays.
+_MATLAB_MARKUP = re.compile(r"</?strong>|<a href=\"matlab:[^\"]*\"[^>]*>|</a>")
+
+
 def tidy_matlab(text: str) -> str:
+    text = _MATLAB_MARKUP.sub("", text)
     text = text.replace(chr(8), "")  # backspaces left behind by hotlink removal
     text = _MATLAB_WARNING.sub(lambda m: " ".join(m.group(0).split()), text)
     keep = [
@@ -593,6 +610,17 @@ def run_matlab(results: list[PageResult], matlab: str) -> None:
 
 
 def _pin_solver(solver: str) -> None:
+    """Select ``solver`` in cobra and for the import of raven_toolbox.
+
+    raven_toolbox sets the default solver of cobra when it is imported, which can
+    be in the first example of a page. ``RAVEN_PYTHON_SOLVER`` names the solver
+    that it sets. The import also adds ``"highs"`` to the solvers of cobra.
+    """
+    os.environ["RAVEN_PYTHON_SOLVER"] = solver
+    try:
+        import raven_toolbox  # noqa: F401, PLC0415 -- optional, and only needed at run time
+    except ImportError:
+        pass
     try:
         import cobra  # noqa: PLC0415 -- optional, and only needed at run time
     except ImportError:
@@ -715,6 +743,38 @@ def cross_check(results: list[PageResult], tolerance: float = 1e-6) -> list[str]
                         f"{value:g} in the Python tab and {other:g} in the MATLAB tab"
                     )
     return findings
+
+
+def documented_results(pages: list[Path], language: str) -> list[PageResult]:
+    """The examples of ``language`` with their documented output, without running them."""
+    results = [collect_examples(page, language) for page in pages]
+    for result in results:
+        for example in result.examples:
+            if example.output_fence is not None and not example.skip:
+                indent = example.output_fence.indent
+                example.actual = "\n".join(line.removeprefix(indent) for line in example.output_fence.body)
+                example.status = "ok"
+    return results
+
+
+def report_sign_flips(results: list[PageResult], pages: list[Path]) -> int:
+    """Print the sign flips between the languages and return their number.
+
+    A language that was not run takes part with its documented output, so that a
+    run of one language makes the comparison as well.
+    """
+    ran = {result.language for result in results}
+    for language in LANGUAGES:
+        if language not in ran:
+            results = results + documented_results(pages, language)
+    findings = cross_check(results)
+    for finding in findings:
+        print(f"  TABS  {finding}")
+    if findings:
+        print(f"\nrun_examples: {len(findings)} sign flip(s) between the MATLAB and Python "
+              f"examples. Fix the page, or mark it <!-- {TABS_DIFFER} --> if the two "
+              f"really do differ.")
+    return len(findings)
 
 
 # --------------------------------------------------------------------------
@@ -898,7 +958,7 @@ def main(argv: list[str] | None = None) -> int:
         for result in collected:
             compare(result)
         print(f"run_examples: {sum(len(r.examples) for r in collected)} MATLAB example(s)")
-        failures = report(collected)
+        failures = report(collected) + report_sign_flips(collected, pages)
         if failures:
             print(f"run_examples: {failures} failing example(s).")
             return 1
@@ -955,18 +1015,7 @@ def main(argv: list[str] | None = None) -> int:
 
     total = sum(len(r.examples) for r in results)
     print(f"run_examples: {total} example(s) in {len(pages)} page(s), {'+'.join(languages)}")
-    failures = report(results)
-
-    if len(languages) > 1:
-        disagreements = cross_check(results)
-        for finding in disagreements:
-            print(f"  TABS  {finding}")
-        if disagreements:
-            print()
-            print(f"run_examples: {len(disagreements)} sign flip(s) between the "
-                  f"MATLAB and Python tabs. Fix the page, or mark it "
-                  f"<!-- {TABS_DIFFER} --> if the two really do differ.")
-            failures += len(disagreements)
+    failures = report(results) + report_sign_flips(results, pages)
     if failures:
         print(f"\nrun_examples: {failures} failing example(s).")
         print("Fix the snippet, or re-generate the output blocks with:")

@@ -6,6 +6,12 @@ dependencies this build needs.
 
 from __future__ import annotations
 
+import sys
+import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "_ext"))
+
 project = "RAVEN"
 copyright = "CompMetEng"
 author = "Wang, Marcisauskas, Sanchez, Domenzain, Hermansson, Agren, Nielsen, Kerkhoven et al."
@@ -15,11 +21,72 @@ extensions = [
     "sphinx_design",
     "sphinx_copybutton",
     "sphinx.ext.intersphinx",
+    "site_style",  # _ext/site_style.py: tab labels, long names and code lines
+    "site_language",  # _ext/site_language.py: the examples in MATLAB and Python and the switch in the header
+    "redirects",  # _ext/redirects.py: the former address of a page that was merged into another page
+    "task_list",  # _ext/task_list.py: the list of all guide pages on the home page
 ]
+
+# Former page: the page that has its content now.
+redirects = {
+    "guide/cobrapy": "guide/index#cobrapy",
+    "guide/executed-examples": "guide/index#executed-examples",
+    "guide/sampling-methods": "parameter-tuning/studies/sampling-convergence-calibration",
+    "matlab-vs-python": "find-a-function",
+    "migrate": "raven3-migration",
+    "raven3-migration/structure-and-renames": "raven3-migration#names-and-folders",
+    "raven3-vs-raven-toolbox/what-each-has": "raven3-vs-raven-toolbox#features-of-one-implementation",
+    "release-notes/index": "release-notes/raven",
+    "protocol/reconstruction": "protocol/index",
+    "protocol/materials": "protocol/index#input-files",
+    "protocol/template-models": "protocol/index#matching-identifiers",
+    "protocol/homology": "protocol/index#draft-from-homology",
+    "protocol/biomass": "protocol/index#origin-of-the-biomass-coefficients",
+    "protocol/lipid-curation": "protocol/index#lipid-reactions",
+    "protocol/gap-filling": "protocol/index#gap-filling",
+    "protocol/simulation": "protocol/index#saving-the-model",
+    "protocol/manual-curation": "protocol/index#manual-curation",
+    "tutorials/index": "guide/index#about-the-examples",
+    "tutorials/tutorial1": "guide/fba",
+    "tutorials/tutorial2": "guide/building#atp-yield-of-a-pathway",
+    "tutorials/tutorial3": "guide/deletions",
+    "tutorials/tutorial4": "guide/quality-control#errors-hidden-by-cofactors",
+    "tutorials/tutorial5": "guide/kegg",
+    "parameter-tuning/benchmarks": "parameter-tuning/index",
+    "tuned-parameters": "parameter-tuning/index",
+    "parameter-tuning/studies/init-solver-benchmark": "parameter-tuning/studies/ftinit-determinism#free-solvers",
+    "parameter-tuning/studies/init-param-calibration": "parameter-tuning/studies/ftinit-expression-reference",
+    "parameter-tuning/studies/humangem-validation": "parameter-tuning/studies/ftinit-determinism",
+}
 
 # cobrapy's inventory, which scripts/autolink.py uses to link cobrapy names on
 # the guide pages to their entries in cobrapy's documentation.
 intersphinx_mapping = {"cobra": ("https://cobrapy.readthedocs.io/en/latest/", None)}
+
+
+def _inventory_reachable(base: str) -> bool:
+    """True when base + objects.inv can be fetched; a miss prints a note only."""
+    try:
+        # Read the Docs answers the default Python user agent with 403.
+        request = urllib.request.Request(base + "objects.inv", headers={"User-Agent": "sphinx"})
+        urllib.request.urlopen(request, timeout=10).close()
+    except OSError as err:
+        print(f"note: inventory {base} unreachable ({err}); links to it stay plain text", file=sys.stderr)
+        return False
+    return True
+
+
+# The GECKO documentation is linked through its inventory. Sphinx fails a strict
+# build on an unreachable inventory and the warning has no name to suppress, so
+# the inventory is added only when it can be fetched. A link to a missing
+# inventory then leaves plain text.
+if _inventory_reachable("https://gecko-docs.readthedocs.io/en/latest/"):
+    intersphinx_mapping["gecko"] = ("https://gecko-docs.readthedocs.io/en/latest/", None)
+suppress_warnings = ["intersphinx.external"]
+
+# The API pages link every function to its source file. The generator takes the
+# files from the submodules, so the weekly check does not request 594 of them.
+linkcheck_ignore = [r"https://github\.com/CompMetEng/[\w-]+/blob/"]
 
 source_suffix = {".md": "markdown"}
 root_doc = "index"
@@ -49,8 +116,10 @@ html_theme = "pydata_sphinx_theme"
 html_title = "RAVEN documentation"
 html_favicon = "_static/raven-icon.png"
 html_static_path = ["_static"]
+# site-footer.html is the footer of every page.
+templates_path = ["_templates"]
 html_css_files = ["custom.css"]
-# Remembers the language of the code tabs across pages, browser tabs and visits.
+# language-sync.js changes and remembers the language of the examples.
 html_js_files = [
     "language-sync.js",
     # Page-view statistics of GoatCounter, which sets no cookies.
@@ -63,7 +132,25 @@ html_js_files = [
 # reader can act on the way an edit-on-GitHub link would.
 html_show_sourcelink = False
 
+# The pages for one language, by the start of their name; they have no switch.
+language_pages = {
+    "protocol/": "matlab",
+}
+# The page for both languages on the subject of a page for one language.
+language_guides = {
+    "protocol/index": "guide/reconstruction",
+}
+# The switch links these pages to each other. The API pages are paired by function.
+language_partners = {
+    "installation/raven": "installation/python",
+    "installation/python": "installation/raven",
+    "api/matlab/index": "api/python/index",
+    "api/python/index": "api/matlab/index",
+}
+
 html_theme_options = {
+    # language-switch.html is the switch between MATLAB and Python.
+    "navbar_start": ["navbar-logo", "language-switch"],
     "show_nav_level": 1,
     "navigation_depth": 4,
     # Only the active path expands; everything else stays collapsed until
@@ -85,20 +172,35 @@ html_theme_options = {
         },
     ],
     "use_edit_page_button": False,
-    "navbar_end": ["theme-switcher", "navbar-icon-links"],
+    "navbar_align": "left",
+    "header_links_before_dropdown": 4,
+    # repositories.html names the two repositories of icon_links in the header.
+    "navbar_end": ["theme-switcher", "repositories"],
+    # The header and both lists stay in view while the page scrolls.
+    "back_to_top_button": False,
+    # One footer: the pages that the menu does not hold, the lab and the GECKO
+    # documentation. The theme's copyright and Sphinx version lines are left out.
+    "footer_start": ["site-footer"],
+    "footer_center": [],
+    "footer_end": [],
     # The wordmark already carries the "RAVEN" text, so no separate navbar
     # logo text is needed alongside it.
+    # custom.css shows both in white, because the header is dark in both modes.
     "logo": {
         "image_light": "_static/raven-logo.png",
         "image_dark": "_static/raven-logo-white.png",
     },
     "announcement": (
-        "This site documents RAVEN <strong>3.0.0b3</strong> "
-        "(MATLAB and Python), a pre-release version. The API may still "
-        "change before the stable 3.0.0 release. "
-        '<a href="{release_notes}">Release notes</a>.'
+        "RAVEN <strong>3.0.0</strong> and raven-toolbox <strong>3.0.0</strong>. "
+        "Scripts for RAVEN 2 need changes: "
+        '<a href="{upgrade}">Upgrade from RAVEN 2</a> '
+        '<a href="{release_notes}">Release notes</a> '
+        '<a href="https://github.com/SysBioChalmers/RAVEN/wiki">RAVEN 2 documentation</a>'
     ),
 }
+
+# The left column holds the list of pages only; the home page has none.
+html_sidebars = {"index": [], "**": ["sidebar-nav-bs.html"]}
 
 html_context = {
     "default_mode": "auto",
@@ -112,9 +214,6 @@ def setup(app):
     and writes static pages before Sphinx's own file discovery runs;
     scripts/autolink.py then links function names on the guide pages.
     """
-    from pathlib import Path
-    import sys
-
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
     import autolink
     import gen_api_pages
@@ -122,12 +221,18 @@ def setup(app):
     gen_api_pages.generate(Path(__file__).resolve().parent)
 
     def link_release_notes(app, pagename, templatename, context, doctree):
-        """Point the announcement to the release notes from every page."""
+        """Point the announcement to the upgrade page and the release notes."""
         announcement = context.get("theme_announcement")
         if announcement and "{release_notes}" in announcement:
             context["theme_announcement"] = announcement.replace(
-                "{release_notes}", context["pathto"]("release-notes/index")
-            )
+                "{release_notes}", context["pathto"]("release-notes/raven")
+            ).replace("{upgrade}", context["pathto"]("raven3-migration"))
+
+    def add_filter(app, pagename, templatename, context, doctree):
+        """Load the filter of the tables on the page Find a function."""
+        if pagename == "find-a-function":
+            app.add_js_file("find-a-function.js")
 
     app.connect("html-page-context", link_release_notes)
+    app.connect("html-page-context", add_filter)
     return autolink.setup(app)

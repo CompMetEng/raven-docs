@@ -41,7 +41,7 @@ ALLOWLIST_FILE = HERE / "known_names.txt"
 # Pages generated at build time from the API index; validating them against the
 # same index would be circular.
 GENERATED_PREFIXES = ("api/",)
-GENERATED_FILES = {"matlab-vs-python.md"}
+GENERATED_FILES = {"find-a-function.md"}
 
 _INLINE_CODE = re.compile(r"`([^`\n]+)`")
 _FENCE = re.compile(r"^([ \t]*)```", re.M)

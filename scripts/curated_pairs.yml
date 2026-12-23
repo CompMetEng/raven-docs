@@ -11,10 +11,14 @@
 # is not defined in the package, fails the build -- so this file cannot rot
 # quietly the way the old hand-written tables did.
 #
-# Three kinds of entry:
+# Five kinds of entry:
 #   aliases    -- a genuine counterpart under a different name
 #   cobrapy    -- no raven-toolbox function because cobrapy already covers it
 #   not_ported -- deliberately absent from Python, with the reason
+#   notes      -- how the result of a paired function differs, shown in its row
+#   called_through -- a function of either language that another one runs, as a
+#                     method or as a step, written "name: caller (option)"; it is
+#                     not in the tables of functions of the guide
 
 aliases:
   # Manipulation
@@ -29,15 +33,11 @@ aliases:
   findDuplicateRxns: find_duplicate_reactions
   removeBadRxns: remove_bad_reactions
   removeMets: remove_metabolites
-  simplifyModel: remove_dead_end_reactions
-  sortModel: sort_identifiers
 
   # Curation, annotation, validation
   assignSBOterms: add_sbo_terms
   checkModelStruct: check_model
   curateModelFromTables: batch_curate_from_tsv
-  loadDeltaGCSV: load_delta_g_csv
-  saveDeltaGCSV: save_delta_g_csv
   grRuleToDNF: gpr_to_dnf
   isDnfGrRule: is_dnf
   standardizeGrRules: gpr_to_dnf
@@ -85,8 +85,12 @@ aliases:
   sampleACHR: random_sampling
   sampleCHRR: random_sampling
   gapFillFastCore: fill_gaps_fast_lp
-  gapFillSwiftCore: fill_gaps_fast_lp
   replaceMets: replace_metabolite
+  # Lipids
+  checkLipidConfig: validate_config
+  readLipidConfig: read_config
+  writeLipidConfig: write_config
+  readLipidProfile: read_profile
 
 cobrapy:
   # RAVEN function -> the cobrapy object or function that replaces it.
@@ -119,6 +123,55 @@ cobrapy:
   getGenesFromGrRules: cobra.core.gene.GPR
   getAllRxnsFromGenes: cobra.Gene.reactions
   haveFlux: cobra.flux_analysis.find_blocked_reactions
+
+notes:
+  getEssentialRxns: >-
+    `getEssentialRxns` tests the model itself, without a requirement to grow, and
+    `find_task_essential_reactions` tests each task of a task list.
+    `single_reaction_deletion` of cobrapy tests growth.
+  haveFlux: >-
+    `haveFlux` marks the reactions that can carry flux, and `find_blocked_reactions`
+    returns the reactions that cannot.
+  standardizeGrRules: >-
+    `standardizeGrRules` writes the rules of a model with the same brackets and
+    operators and does not convert them to disjunctive normal form.
+
+called_through:
+  # Sampling
+  sampleACHR: randomSampling ('method', 'achr')
+  sampleCHRR: randomSampling ('method', 'chrr')
+  sampleCRHMC: randomSampling ('method', 'crhmc')
+  sampleWarmupPoints: randomSampling ('method', 'achr')
+  sampleChebyshevCenter: randomSampling ('method', 'chrr')
+  sampleMaxVolEllipse: randomSampling ('method', 'chrr')
+  selectCRHMCDraws: randomSampling ('method', 'crhmc')
+  sample_crhmc: random_sampling (method="crhmc")
+  select_crhmc_draws: random_sampling (method="crhmc")
+  max_volume_ellipsoid: random_sampling (method="chrr")
+
+  # ftINIT
+  ftINITInternalAlg: ftINIT
+  groupRxnScores: ftINIT
+  removeLowScoreGenes: ftINIT ('removeGenes', true)
+  mergeLinear: prepINITModel
+  rescaleModelForINIT: prepINITModel
+  ftINITFillGaps: fitTasks
+  run_ftinit: ftinit
+  group_rxn_scores: ftinit
+  remove_low_score_genes: ftinit (remove_genes=True)
+  score_for_init: ftinit
+  classify_reactions: prep_init_model
+  merge_linear: prep_init_model
+  rescale_for_init: prep_init_model
+
+  # Other steps
+  addIdentifierPrefix: exportModel
+  removeIdentifierPrefix: importModel
+  gapFillFastCore: gapFillFastLP
+  getPhylDist: getKEGGModelForOrganism
+  buildGlobalGPR: getModelFromKEGG
+  buildGlobalKEGGModel: getModelFromKEGG
+  splitProbForConditioning: optimizeProb
 
 not_ported:
   getINITModel: >-

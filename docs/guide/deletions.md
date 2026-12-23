@@ -13,9 +13,7 @@ A gene deletion analysis finds the genes that can be deleted while the organism 
 | `removeGenes` | `remove_genes` | remove genes from the model, which differs from a knockout |
 | no equivalent | `moma` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | fluxes of a knockout, kept close to the wild type |
 
-`removeGenes` and `remove_genes` rewrite each affected gene rule without the removed gene. A reaction that has no catalyst left stays in the model with its rule dropped and its bounds set to `(0, 0)`. This is the default of `remove_genes`, the behaviour of `removeGenes` with `removeBlockedRxns` false, and the bound state in which `knock_out_model_genes` leaves a blocked reaction, so the flux consequence of the default equals that of a knockout. Removal also takes the gene and its occurrences in the reaction rules out of the model, which a knockout does not. With `blocked_reactions="keep"` the blocked reactions keep their bounds, and `removeBlockedRxns` true or `blocked_reactions="remove"` deletes them.
-
-When at least one requested gene is in the model, the genes that no remaining reaction used before the removal are removed as well, including genes that were not requested. When no requested gene is in the model, no gene is removed, and RAVEN standardises the rules in this case too when `standardizeRules` is true.
+`removeGenes` (Python `remove_genes`) also takes the gene out of the model, which a knockout does not. [Deleting a gene](editing.md#deleting-a-gene) describes the options.
 
 ## Setup
 
@@ -71,7 +69,7 @@ fprintf('PGI1 knockout: %.4f /h\n', solKO.f);
 ```
 
 ```text
-PGI1 knockout: -0.0000 /h
+PGI1 knockout: 0.0000 /h
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -116,7 +114,7 @@ fprintf('%d genes tested, %d essential\n', numel(genes), sum(growth < 1e-6));
 
 - `1`: the deletion was solved.
 - `2`: the problem had no optimal solution (infeasible or failed), and the fluxes are reported as zero.
-- `4`: the gene was skipped because all its reactions are dead ends, so deleting it cannot change the result.
+- `4`: the gene was skipped because its reactions are dead ends or have bounds of zero, or because it has no reaction. Deleting it cannot change the result.
 
 A deletion that is solved with zero growth gets `1`, so lethality is read from the growth row.
 :::
@@ -137,13 +135,17 @@ print(sorted(next(iter(ids)) for ids in essential.ids)[:5])
 ['YBR196C', 'YCR012W', 'YDL066W', 'YDR050C', 'YKL060C']
 ```
 
-`single_gene_deletion` returns a DataFrame with one row per deletion and the columns `ids`, `growth` and `status`. `ids` is the set of deleted gene identifiers, a set so that the double deletion has the same shape. A gene is looked up with `results.knockout["YBR196C"]`. A knockout that makes the problem infeasible gets `growth` NaN and `status` `'infeasible'`, and the filter `growth < 1e-6` does not select it. The selection `results[(results.growth < 1e-6) | (results.status != "optimal")]` counts these knockouts as lethal, as the MATLAB filter does, because `findGeneDeletions` reports zero fluxes for them. Every solve here is optimal, so both filters find the same 9 genes.
+`single_gene_deletion` returns a DataFrame with one row per deletion and the columns `ids`, `growth` and `status`. `ids` is the set of deleted gene identifiers, a set so that the double deletion has the same shape. A gene is looked up with `results.knockout["YBR196C"]`. A knockout that makes the problem infeasible gets `growth` NaN and `status` `'infeasible'`, and the filter `growth < 1e-6` does not select it. The selection `results[(results.growth < 1e-6) | (results.status != "optimal")]` counts these knockouts as lethal.
 :::
 ::::
 
+:::{difference} An infeasible knockout gives zero fluxes in MATLAB, NaN in Python
+The MATLAB filter counts these knockouts as lethal, because `findGeneDeletions` reports zero fluxes for them. The Python filter `growth < 1e-6` does not select them. Every solve here is optimal, so both filters find the same 9 genes.
+:::
+
 ## Essential reactions
 
-Reaction essentiality asks the same question for reactions. `getEssentialRxns` and `single_reaction_deletion` answer different questions, and their answers differ by 24 reactions.
+Reaction essentiality asks the same question for reactions. `getEssentialRxns` in MATLAB and `single_reaction_deletion` in Python answer different questions, and their answers differ by 24 reactions.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -159,6 +161,8 @@ fprintf('%d essential reactions\n', numel(essential));
 ```
 
 `getEssentialRxns` sets the objective to zero before it starts, and it calls a reaction essential when constraining the reaction to zero makes the problem infeasible. The function determines what the model needs to have any solution, with no requirement to grow. With the medium open, nothing in `smallYeast.yml` is needed for feasibility, so the result is zero. `ignoreRxns` excludes reactions from the search.
+
+Essentiality for growth needs a lower limit on growth: `getEssentialRxns(setParam(model, 'lb', 'biomassOUT', 0.01))`. A reaction then counts as essential when its removal makes that growth impossible. For this model the call returns 23 reactions. They are the reactions of the Python list without `biomassOUT`, the reaction that has the lower limit.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -175,11 +179,11 @@ print(f"{len(essential)} essential reactions")
 24 essential reactions
 ```
 
-`single_reaction_deletion` keeps the objective and counts the reactions whose removal lowers the growth below the threshold that is applied afterwards, `1e-6` here. This is essentiality with respect to growth, which is the question of most deletion studies, and the function returns 24 reactions where the MATLAB example returns none.
-
-`find_task_essential_reactions` in raven-toolbox gives essentiality with respect to a task ([Metabolic tasks](tasks.md)).
+`single_reaction_deletion` keeps the objective and returns the growth after each deletion. The filter in the example then selects the reactions without which the growth is below `1e-6`. This is essentiality with respect to growth.
 :::
 ::::
+
+`checkTasks` (Python `find_task_essential_reactions`) gives essentiality with respect to a task ([Metabolic tasks](tasks.md)).
 
 ## Double deletions
 
@@ -190,12 +194,21 @@ Double deletions find redundancy that single deletions miss, as two genes can ea
 :sync: matlab
 
 ```matlab
-[genes, fluxes] = findGeneDeletions(model, 'testType', 'dgd');
-fprintf('%d gene pairs tested\n', size(genes, 1));
+[singleGenes, singleFluxes] = findGeneDeletions(model, 'testType', 'sgd');
+singleGrowth = full(singleFluxes(logical(model.c), :));
+viable = singleGenes(singleGrowth > 1e-6);
+
+[pairGenes, pairFluxes] = findGeneDeletions(model, 'testType', 'dgd');
+pairGrowth = full(pairFluxes(logical(model.c), :));
+dispensable = all(ismember(pairGenes, viable), 2)';
+fprintf('%d gene pairs tested\n', size(pairGenes, 1));
+fprintf('%d pairs are lethal although each gene is dispensable\n', ...
+    sum(pairGrowth < 1e-6 & dispensable));
 ```
 
 ```text
 1830 gene pairs tested
+17 pairs are lethal although each gene is dispensable
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -204,28 +217,34 @@ fprintf('%d gene pairs tested\n', size(genes, 1));
 ```python
 from cobra.flux_analysis import double_gene_deletion
 
-subset = [gene for gene in model.genes][:8]
-pairs = double_gene_deletion(model, gene_list1=subset)
-print(f"{len(pairs)} combinations tested")
-print(f"lowest growth: {pairs.growth.min():.4f} /h")
+from cobra.flux_analysis import single_gene_deletion
+
+single = single_gene_deletion(model)
+viable = {next(iter(ids)) for ids in single[single.growth > 1e-6].ids}
+pairs = double_gene_deletion(model)
+pairs = pairs[pairs.ids.apply(len) == 2]   # drop the single deletions on the diagonal
+dispensable = pairs[pairs.ids.apply(lambda ids: ids <= viable)]
+lethal = dispensable[dispensable.growth < 1e-6]
+print(f"{len(pairs)} gene pairs tested")
+print(f"{len(lethal)} pairs are lethal although each gene is dispensable")
 ```
 
 ```text
-36 combinations tested
-lowest growth: 0.0000 /h
+1830 gene pairs tested
+17 pairs are lethal although each gene is dispensable
 ```
 :::
 ::::
 
 ## Fluxes of a knockout
 
-FBA assumes that the knockout re-optimises perfectly, which a cell directly after the loss of a gene does not do. MOMA (minimisation of metabolic adjustment) finds the flux distribution that the mutant can achieve and that is closest to a wild-type reference. It models the state directly after the knockout, before the cell adapts, and gives a different answer from FBA.
+FBA assumes that the knockout re-optimises perfectly, which a cell directly after the loss of a gene does not do. MOMA (minimisation of metabolic adjustment) finds the flux distribution that the mutant can achieve and that is closest to a wild-type reference. It models the state directly after the knockout, before the cell adapts, and can give a lower growth than FBA.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
 
-RAVEN has no MOMA. RAVEN 3 removed `qMOMA`, which solved the quadratic problem with `quadprog` from the Optimization Toolbox of MATLAB, as the last function that depended on a paid MATLAB toolbox. No function of RAVEN replaces it, and a MOMA prediction comes from Python or from the COBRA Toolbox, which has its own.
+RAVEN has no MOMA. The Python function or the COBRA Toolbox computes it.
 
 The FBA part of the comparison runs in RAVEN:
 
@@ -238,8 +257,6 @@ fprintf('FBA growth:  %.4f /h\n', solKO.f);
 ```text
 FBA growth:  0.1053 /h
 ```
-
-`compareFluxes` compares two flux vectors of the same model and shows what changed in the mutant, beyond how much the growth fell ([Comparing models](comparing.md)).
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -261,19 +278,23 @@ FBA growth:  0.1053 /h
 MOMA growth: 0.0869 /h
 ```
 
-The reference is computed before the knockout. Without `solution=`, cobrapy takes the pFBA solution of the model it receives, which inside the `with` block is the mutant, and MOMA returns the FBA answer. `PDA1` is the test gene because it is not lethal: the PDH bypass (`PDC`, `ALD6`, `ACS`) keeps the mutant growing, so FBA and MOMA can differ.
+The reference is computed before the knockout. Without `solution=`, cobrapy takes the pFBA solution of the model it receives, which inside the `with` block is the mutant, and MOMA returns the FBA answer.
 
 `linear=False` is the quadratic MOMA of Segrè et al. (2002), which minimises the squared distance to the reference as a quadratic program (QP). GLPK cannot solve QPs, so cobrapy switches to a solver that supports QPs (Gurobi or CPLEX) for the call and raises `SolverNotFound` when none is installed. `pip install gurobipy` installs a Gurobi licence with a size limit that suffices for a model of this size. `linear=True` minimises the summed absolute distance as a linear program, which is a different method with different answers. The MOMA prediction depends on the reference flux vector, which pFBA selects from many alternative optima.
 :::
 ::::
 
+`PDA1` is the test gene because it is not lethal: the PDH bypass (`PDC`, `ALD6`, `ACS`) keeps the mutant growing, so FBA and MOMA can differ.
+
+`compareFluxes` (Python `compare_fluxes`) compares two flux vectors of the same model and shows what changed in the mutant, beyond how much the growth fell ([Comparing two solutions](fba.md#comparing-two-solutions)).
+
 :::{admonition} Troubleshooting
 :class: warning
 
 - Gene and reaction knockouts are confused. Deleting a gene silences a reaction when the gene rule says so. Isozymes mask single knockouts, which the double deletions test.
-- The essentiality numbers of the two toolboxes are compared. `getEssentialRxns` measures feasibility and `single_reaction_deletion` measures growth, which are different questions.
 - A knockout looks lethal because the medium is wrong. Essentiality is relative to the medium and the objective, and both are stated with the result ([Growth media and conditions](media.md)).
-- Essentiality is read from a threshold. `growth < 1e-6` is a numerical limit. A mutant at 1 % of the wild-type growth is not dead.
+- Essentiality is read from a threshold. `growth < 1e-6` is a numerical limit. State the threshold with the result, because `1e-6` counts only the complete loss of growth.
+- An essential gene appears dispensable. A solver that accepts errors of 1e-7 or more in the mass balances can hide the demand for a trace component of the biomass, such as haem. The defaults of RAVEN and raven-toolbox avoid this, and a model that cobrapy read before `raven_toolbox` was imported keeps 1e-7 ([Tolerance](solvers.md#tolerance)).
 - A double deletion runs on a genome-scale model. The run time grows with the square of the number of genes, so restrict the lists or accept the wait.
 :::
 

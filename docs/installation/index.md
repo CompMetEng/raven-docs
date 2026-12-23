@@ -1,36 +1,86 @@
-# Installation
+# Install and upgrade
 
-RAVEN is available as a MATLAB toolbox and as the Python package raven-toolbox. Both build models for the same workflows, some algorithms differ between them ([Tuned parameter defaults](../tuned-parameters.md)), and the workflow determines which to use.
+RAVEN runs in MATLAB (the RAVEN toolbox) and in Python (the package raven-toolbox). Both build models for the same workflows, some algorithms differ between them ([Defaults and evidence](../parameter-tuning/index.md)), and the workflow determines which to use.
 
-::::{grid} 1 2 2 2
+## Start here
 
-:::{grid-item-card} RAVEN (MATLAB)
-:link: raven
-:link-type: doc
+| Situation | Go to |
+|---|---|
+| I use MATLAB and install for the first time, with internet | [Add-Ons manager](raven.md#add-ons-manager), then [Verify](raven.md#verify) |
+| I use Python, with internet | [Install](python.md#install), then [verify](python.md#verify) |
+| The machine has no internet, the folder is read-only, or the version must not change | [Offline and managed machines](#offline-and-managed-machines) |
+| I need to know which files are downloaded and where they are stored | [Download data and binaries](data-and-binaries.md) |
+| `checkRaven` printed warnings, or a Python tool is missing | [If a check fails](#if-a-check-fails) |
+| I choose or change the solver | [Choosing a solver](#choosing-a-solver) |
+| I upgrade or remove an installation | [MATLAB](raven.md#upgrade) and [Python](python.md#upgrade) |
+| I have scripts or models from RAVEN 2 | [Upgrade from RAVEN 2](../raven3-migration.md) |
+| I choose between MATLAB and Python | [Comparison of RAVEN and raven-toolbox](../raven3-vs-raven-toolbox.md) |
 
-Installation of the MATLAB toolbox with the Add-Ons manager, a release download or `git`, and its upgrade and removal.
-:::
+## Requirements
 
-:::{grid-item-card} raven-toolbox (Python)
-:link: python
-:link-type: doc
+| Requirement | RAVEN (MATLAB) | raven-toolbox (Python) |
+|---|---|---|
+| Runtime | MATLAB, no extra MathWorks toolboxes ([details](raven.md#requirements)) | Python 3.11 or later, in a virtual environment ([details](python.md#requirements)) |
+| Solver | HiGHS, in the Add-On and the full package, otherwise downloaded by `checkRaven`; Gurobi is optional | HiGHS, installed with the package; Gurobi is optional |
+| Network | The first `checkRaven` run downloads the binaries that the installation does not hold; the KEGG data is fetched on first use | KEGG data and tools are fetched on first use |
 
-`pip install --pre raven-toolbox`, a development installation, and the upgrade and removal of the package.
-:::
-
-::::
+[Download data and binaries](data-and-binaries.md) lists what is downloaded and where it is stored.
 
 ## Choosing a solver
 
-Both versions need a linear-programming solver:
-
 | Solver | Licence | Suited to |
 |---|---|---|
-| Gurobi | Free academic | Genome-scale models, ftINIT, gap-filling, and in MATLAB the legacy tINIT method (recommended) |
-| GLPK   | Open source   | Small and medium models, and getting started |
-| SCIP   | Open source   | MILP problems (MATLAB); `setRavenSolver('scip')` downloads the binary on Windows |
+| HiGHS | Open source | The default of both toolboxes when Gurobi does not work; LP and MILP on models of any size |
+| Gurobi | Free academic | Genome-scale models, ftINIT and gap-filling; used first when it works |
+| GLPK | Open source | Small models; MILP on a large model is slow and warns in MATLAB (`RAVEN:glpkMILP`) |
+| SCIP | Open source | MILP in MATLAB |
+| COBRA Toolbox | Depends on its solver | MATLAB only; RAVEN solves with the solver that the COBRA Toolbox has configured |
+| Other optlang solvers | Depends on the solver | Python only; any solver for which optlang has an interface and that is installed |
 
-In MATLAB, `setRavenSolver('gurobi')` selects the active solver. In raven-toolbox, the solver is configured through cobrapy (`cobra.Configuration`).
+| Topic | MATLAB | Python |
+|---|---|---|
+| Default | `checkRaven` tests Gurobi, HiGHS, GLPK, SCIP and the COBRA Toolbox in that order and stores the first that works. A solve with no stored solver uses Gurobi if it works and HiGHS otherwise, for that session only | Gurobi when it solves a problem with more than 2000 variables, otherwise HiGHS (`highspy` is installed with the package). The licence that `pip install gurobipy` includes is limited to 2000 variables |
+| Change it | `setRavenSolver`; a solver that was chosen earlier stays while it works | `RAVEN_PYTHON_SOLVER` or `cobra.Configuration().solver`, with the name that cobrapy uses for the solver. raven-toolbox solves through cobrapy and optlang, so any installed solver that optlang supports can be selected |
+| MILP functions | `getMinimalMedium`, ftINIT and some gap-filling run on HiGHS and Gurobi, and warn on GLPK | `ftinit` and `run_ftinit` take a `backend` argument (`"gurobi"`, `"highs"` or `"glpk"`). The gap-filling functions solve a MILP with Gurobi for a model on the Gurobi interface, and with HiGHS for every other model |
+| Commands | [RAVEN (MATLAB)](raven.md#solver) | [raven-toolbox (Python)](python.md#solver) |
+
+[Solvers and configuration](../guide/solvers.md) shows the use in scripts.
+
+## Offline and managed machines
+
+| Situation | Go to |
+|---|---|
+| No internet on the machine or on the compute nodes | [Working offline](data-and-binaries.md#working-offline) |
+| The folder or the home folder is read-only | [Working offline](data-and-binaries.md#working-offline) |
+| The version must not change | MATLAB: [archive of a tag](raven.md#source-archive). Python: [pinned release](python.md#pinned-release) |
+
+## If a check fails
+
+### MATLAB
+
+| Case | What to do |
+|---|---|
+| A binary could not be downloaded | `checkRaven` gives a warning and still ends with `*** checkRaven complete ***`. Run `downloadRavenBinaries` and read the reason that it reports; or download the asset for the platform from the [toolbox-assets releases](https://github.com/CompMetEng/toolbox-assets/releases) into `src/external/` of the RAVEN folder; or use the full package |
+| There is no internet on the machine | The same three remedies; see [Working offline](data-and-binaries.md#working-offline) |
+| MATLAB could not save the path | Run `addRavenToUserPath`; see [Verify](raven.md#verify) |
+| The folder cannot be written | See [Working offline](data-and-binaries.md#working-offline) |
+| `checkRaven` stops with `RAVEN:multipleVersions` or `RAVEN:mixedInstallation` | Another RAVEN version is on the MATLAB path or in the RAVEN folder; see [Two RAVEN versions](raven.md#two-raven-versions) |
+| A function stops because it could not provide a binary | The function tried to download it. The error names the item and the reason; use the same three remedies |
+| Gurobi does not pass | Fix the installation of Gurobi and run `checkRaven`, or select another solver with `setRavenSolver` |
+
+### Python
+
+| Case | What to do |
+|---|---|
+| `raven_toolbox.__version__` is 0.4.0 | `pip install` keeps a version that is installed already. Run `pip install --upgrade raven-toolbox` |
+| `import raven-toolbox` is not valid | The import name is `raven_toolbox`, with an underscore |
+| A tool such as BLAST+ is missing | Run `raven-toolbox-binaries --set runtime`, or set `RAVEN_PYTHON_<TOOL>` to an installed binary (for example `RAVEN_PYTHON_BLASTP`); [Tool resolution](data-and-binaries.md#tool-resolution) lists the variables |
+| The cache cannot be written | Set `XDG_CACHE_HOME` to a folder that can be written |
+| A node has no internet | See [Working offline](data-and-binaries.md#working-offline) |
+
+## Getting help
+
+Installation problems are reported as an issue on [RAVEN](https://github.com/CompMetEng/RAVEN/issues) or [raven-toolbox](https://github.com/CompMetEng/raven-toolbox/issues).
 
 ```{toctree}
 :hidden:
@@ -38,6 +88,6 @@ In MATLAB, `setRavenSolver('gurobi')` selects the active solver. In raven-toolbo
 raven
 python
 data-and-binaries
-updating-kegg-assets
-updating-binaries
+../raven3-migration
+../raven3-vs-raven-toolbox
 ```

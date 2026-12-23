@@ -1,6 +1,6 @@
 # Comparing models
 
-Curation produces several versions of one model, such as a draft and a curated version, the model before and after gap-filling, or a local build and a published one. Two questions follow. What changed is answered by an exact entry-by-entry difference, which serves review and continuous integration (CI). How alike the models are is answered by an overview over whole sets, which serves to determine whether two models describe the same organism.
+Curation produces several versions of one model, such as a draft and a curated version, the model before and after gap-filling, or a local build and a published one. Two questions follow. What changed is answered by an exact entry-by-entry difference, which serves review and continuous integration (CI). How alike the models are is answered by an overview over whole sets, which serves to group models.
 
 ## Functions
 
@@ -8,7 +8,6 @@ Curation produces several versions of one model, such as a draft and a curated v
 |---|---|---|
 | `diffModels` | `diff_models` | every semantic difference between two models |
 | `compareMultipleModels` | `compare_models` | overlap in reactions, metabolites and genes across two or more models |
-| `compareFluxes` | `compare_fluxes` | fluxes that changed between two solutions of the same model |
 
 ## Setup
 
@@ -50,7 +49,7 @@ good 53 rxns, bad 54 rxns
 
 ## Entry-by-entry differences
 
-`diffModels` matches entries by identifier and compares stoichiometry, bounds, objective coefficients, gene rules, formulas and charges. It first reports whether the models are the same and then lists the differences.
+`diffModels` (Python `diff_models`) matches entries by identifier and compares stoichiometry, bounds, objective coefficients, gene rules, and the formula, charge and compartment of metabolites. In MATLAB, EC numbers are compared as well. In Python, selected annotation keys are compared as well, among them EC numbers. Names are not compared. The function first reports whether the models are the same and then lists the differences.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -94,11 +93,11 @@ equal: False, 11 differences
 :::
 ::::
 
-This comparison suits a test. `DiffReport` is falsy when the models differ, so `assert diff_models(before, after)` is a regression test for a curation script, and in MATLAB `report.equal` serves the same purpose.
+This comparison suits a test. In MATLAB, a test of a curation script asserts `report.equal`. In Python, `DiffReport` is falsy when the models differ, so the test is `assert diff_models(before, after)`.
 
 ## Similarity across models
 
-The second question is coarser and concerns the overlap of two models over the whole reaction set. `compare_models` builds a presence matrix with one row per identifier and one column per model and reduces it to a Jaccard similarity. `compareMultipleModels` takes two or twenty models and reports the overlap for seven notions of identity (reactions, metabolites, genes, EC numbers, metabolite names, and equations with and without compartments) and a similarity matrix. `'printResults', true` prints the complete breakdown.
+The second question is coarser and concerns the overlap of two models over the whole reaction set. `compareMultipleModels` (Python `compare_models`) takes two or more models and compares reactions, metabolites, genes, EC numbers, metabolite names, and equations with and without compartments. It also gives a similarity matrix over the reactions. In Python, `similarity` is the Jaccard index of two models. In MATLAB, `compStruct.structComp` is the share of all reactions in the set on which two models agree, present or absent. The two values are equal for two models and can differ for three or more. In MATLAB, `'printResults', true` prints the complete breakdown.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -143,7 +142,7 @@ similarity: 0.945
 :::{admonition} A high similarity does not mean that the models agree
 :class: warning
 
-The two models have a similarity of 0.945 on the reaction set, and one of them is broken. The differences in [Entry-by-entry differences](#entry-by-entry-differences) are a doubled stoichiometric coefficient and a reaction made irreversible. These changes alter the predictions of the model and hardly move a set-overlap score. Similarity serves to group models and does not validate one.
+The two models have a similarity of 0.945 on the reaction set (52 of 55 reactions are shared), and one of them is broken. Among the 11 differences in [Entry-by-entry differences](#entry-by-entry-differences) are three doubled stoichiometric coefficients and a reaction made irreversible. These changes alter the predictions of the model and hardly move a set-overlap score. Similarity serves to group models and does not validate one.
 :::
 
 ## Comparison by behaviour
@@ -165,7 +164,7 @@ fprintf('growth: good %.4f, bad %.4f\n', solGood.f, solBad.f);
 ```
 
 ```text
-growth: good 0.1222, bad -0.0000
+growth: good 0.1222, bad 0.0000
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -185,18 +184,17 @@ growth: good 0.1222, bad 0.0000
 :::
 ::::
 
-The errors in `smallYeastBad` change the prediction. On the same medium and with the same objective, the good model grows and the bad model does not grow at all, although a set-overlap score called them 94.5 % similar. A difference shows that the models differ, and a simulation shows the effect of the difference on growth. MATLAB reports the zero as `-0.0000`, and the minus sign is a formatting artefact of a zero objective.
+The errors in `smallYeastBad` change the prediction. On the same medium and with the same objective, the good model grows and the bad model does not grow at all, although their similarity on the reaction set is 94.5 %. A difference shows that the models differ, and a simulation shows the effect of the difference on growth.
 
-RAVEN can run this comparison as well. `compareMultipleModels` takes `funcCompare` and a `taskFile` and compares the models by the metabolic tasks that each passes. This is the shift from content to behaviour that the examples make by hand. The task file is described in [Metabolic tasks](tasks.md). `groupVector` labels the models, for example by tissue or by condition, and the similarity matrix is then reported per group.
+Both toolboxes can compare models by the metabolic tasks that each passes: in MATLAB with the options `funcCompare` and `taskFile` of `compareMultipleModels`, and in Python with the argument `tasks` of `compare_models`. This is the shift from content to behaviour that the examples make by hand. The task file is described in [Metabolic tasks](tasks.md). In MATLAB, `groupVector` gives each model a group, such as a tissue or a condition. The groups set the colours of the projection plot, which `'plotResults', true` draws when the Statistics and Machine Learning Toolbox is installed.
 
-The two examples also show what `compareMultipleModels` and `compare_models` count differently. The matrix of RAVEN has one row per combination of models (in the first, in the second, in both) with `nElements` counting each. The matrix of raven-toolbox has one row per identifier and one column per model. Both answer the same question and are indexed in opposite directions.
+The overlap tables of the two toolboxes have different content. In MATLAB, `compStruct.rxns.comparison` has one row per combination of models (in the first, in the second, in both), and `nElements` counts the reactions of each combination. In Python, `comparison.reactions` has one row per identifier and one column per model. In MATLAB, the matrix with this layout is `compStruct.reactions.matrix`.
 
 :::{admonition} Troubleshooting
 :class: warning
 
-- Models are compared by identifier alone. Both functions match by identifier. Two models from different databases share few identifiers and look unrelated although they describe the same metabolism. [Combining and simplifying models](combining.md) merges by name instead.
-- Similarity is read as quality. It measures overlap.
-- One flux vector per model is compared. An FBA solution is one of many optima, so two models, or two solvers on one model, can return different vectors with the same growth. Check that both solves succeeded, and compare growth first, then ranges or tasks. `compareFluxes` and `compare_fluxes` compare two solutions of one model, so every reaction must be in both.
+- Models are compared by identifier alone. `diffModels` (Python `diff_models`), the similarity matrix and the overlaps of reactions, metabolites and genes match by identifier. Two models from different databases share few identifiers and look unrelated although they describe the same metabolism. The overlaps of metabolite names, EC numbers and equations in `compareMultipleModels` (Python `compare_models`) do not use these identifiers. The equations contain metabolite names. [Combining and simplifying models](combining.md) merges by name instead.
+- One flux vector per model is compared. Two solvers on one model can return different vectors with the same growth. Check that both solves succeeded. Two solutions of one model are compared in [Comparing two solutions](fba.md#comparing-two-solutions).
 - The medium is forgotten. A flux comparison compares conditions as much as models. Set the same bounds explicitly on both models before drawing a conclusion.
 - A model is compared with a reloaded copy of itself. Writing and reading a model can change formatting, order and rounding, and differences after a round trip can come from the file format ([Reading and writing models](io.md)).
 :::

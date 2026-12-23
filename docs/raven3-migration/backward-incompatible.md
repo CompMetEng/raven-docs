@@ -1,7 +1,7 @@
 (backward-incompatible-changes)=
 # Backward-incompatible changes
 
-The changes below were found by comparing RAVEN 2.11.3 with RAVEN 3 in the code. They are grouped into changes that raise an error, changes that give a different result without an error, changes to error and warning identifiers, changes that raise warnings, and installation changes. The changelog of RAVEN 3 lists further bug fixes. Those whose effect was not checked are named after the table of corrected behaviour.
+The changes below were found by comparing RAVEN 2.11 with RAVEN 3 in the code. They are grouped into changes that raise an error, changes that give a different result without an error, changes to error and warning identifiers, changes that raise warnings, and installation changes. The changelog of RAVEN 3 lists further bug fixes.
 
 ## Changes that raise errors
 
@@ -16,19 +16,18 @@ The changes below were found by comparing RAVEN 2.11.3 with RAVEN 3 in the code.
 | `qMOMA(...)`, `solveQP(...)` | Removed. RAVEN 3 has no code that depends on `quadprog` of the Optimization Toolbox |
 | `findGeneDeletions(...)` with `analysisType`, `refModel` or `oeFactor` | The arguments are removed together with `qMOMA` (MOMA-based over-expression analysis), and so are the test types `'sgo'` and `'dgo'`. Single and double gene deletion (`sgd`, `dgd`) by flux balance analysis (FBA) remain. More than the `'testType'` argument raises `parseRAVENargs:tooManyArgs` |
 | `checkRxn(...)` | Removed without a direct successor. To find why a reaction cannot carry flux, use `gapfilling/findLeakMetabolite.m`, `gapfilling/canExchange.m` or `gapfilling/checkProduction.m` |
-| `dispEM(...)`, `followFluxes(...)`, `followChanged(...)`, `printModel(...)`, `mapCompartments(...)`, `getExpressionStructure(...)`, `getMetsInComp(...)` | Removed. [Removed functionality](#removed-functionality) gives the replacements where one exists |
+| `dispEM(...)`, `followFluxes(...)`, `followChanged(...)`, `printModel(...)`, `mapCompartments(...)`, `getExpressionStructure(...)`, `getMetsInComp(...)` | Removed. [Find a function](../find-a-function.md#names-of-raven-2) gives the replacements where one exists |
 | Any function in `external/metacyc/` | Folder removed, with the 7 functions of the MetaCyc-based reconstruction. RAVEN 3 has no replacement |
 | Any function in `pathway/` or `plotting/` | Folders removed, with 16 functions for visualisation and plotting, such as `drawMap`, `drawPathway`, `markPathwayWithFluxes` and `setOmicDataToRxns`. RAVEN 3 has no replacement; the COBRA Toolbox and Escher provide plotting |
-| Any function in `legacy/` | Folder removed. RAVEN 3 has no replacement (see [Removed functionality](#removed-functionality)) |
+| Any function in `legacy/` | Folder removed. RAVEN 3 has no replacement |
 | `getGenesFromKEGG`, `getMetsFromKEGG`, `getRxnsFromKEGG`, `constructMultiFasta`, `getWSLpath`, `getBlastFromExcel` | Removed (see [Reconstruction: KEGG and homology pipelines](#kegg-reconstruction)) |
 | `getToolboxVersion(...)` | Removed as a function of its own. It is a local function of `exportForGit` |
-| `parallelPoolRAVEN(...)` | Renamed `parallelWorkersRAVEN`, with a different signature and output (see [Renamed and merged functions](#renamed-merged-and-consolidated-functions)) |
+| `parallelPoolRAVEN(...)` | Renamed `parallelWorkersRAVEN`, with a different output. RAVEN 2 returned `[ps, oldPoolAutoCreate]`, and RAVEN 3 returns the number of workers for `parfor` |
 | `getModelFromKEGG(keggPath, keepSpontaneous, keepUndefinedStoich, keepIncomplete, keepGeneral)` | Raises `parseRAVENargs:tooManyArgs`, because `keggPath` is removed and the function has four optional parameters |
 | `getKEGGModelForOrganism(...)` with 13 to 15 positional arguments | The parameters `nSequences` and `seqIdentity` are removed. A call with 14 or 15 arguments raises `parseRAVENargs:tooManyArgs`. A non-empty 13th argument, which is `nSequences` in RAVEN 2, is read as `globalModel` |
 | `getPhylDist(keggPath, onlyInKingdom)` | Raises `parseRAVENargs:tooManyArgs`, because `keggPath` is removed |
 | `writeYAMLmodel(model, fileName, preserveQuotes, sortIds)` with four arguments | Raises `parseRAVENargs:tooManyArgs`. The RAVEN 3 signature is `(model, fileName, sortIds)` |
-| `scoreModel(...)` with `'best'` at position 7, 8 or 9 among all arguments | Raises `RAVEN:badInput`. Positions 7, 8 and 9 are `isozymeScoring`, `complexScoring` and `multipleCellScoring`. The first two accept `'min'`, `'max'`, `'median'` and `'average'`, and the third accepts `'max'` and `'average'` |
-| `scoreModel(...)` with `hpaLevelScores` at position 9 among all arguments | Raises an error. Position 9 is `multipleCellScoring`, and `hpaLevelScores` is position 10 |
+| `scoreModel(...)` with `'best'` at position 7, 8 or 9 among all arguments, or with `hpaLevelScores` at position 9 | `'best'` raises `RAVEN:badInput`, and `hpaLevelScores` at position 9 raises an error, because positions 7 to 9 are `isozymeScoring`, `complexScoring` and `multipleCellScoring` in RAVEN 3 (see [Gene scoring with `scoreModel`](#gene-scoring-with-scoremodel)) |
 
 ## Changes that alter results without an error
 
@@ -41,40 +40,75 @@ The same call on the same model gives a different output. Positions count all ar
 | `getModelFromKEGG(keggPath)` to `getModelFromKEGG(keggPath, keepSpontaneous, keepUndefinedStoich[, keepIncomplete])` | A call with one to four positional arguments shifts. The first argument, `keggPath` in RAVEN 2, is read as `keepSpontaneous` and has no effect. Each later argument is read as the next parameter in the RAVEN 2 order, so a different class of reactions is removed |
 | `getPhylDist(keggPath)` | `keggPath` is read as `'onlyInKingdom'` and has no effect. The function returns the full distance matrix |
 | `writeYAMLmodel(model, fileName, true)` | The third argument is read as `sortIds`, so the IDs are sorted. RAVEN 2 read it as `'preserveQuotes'` |
-| `scoreModel` | `isozymeScoring` and `complexScoring` replace the single `multipleGeneScoring` of RAVEN 2. By default (`complexScoring`) a reaction with an `and` rule gets the minimum over its genes. RAVEN 2 scored every reaction with the maximum over all its genes by default (`multipleGeneScoring` `'best'`) |
-| `scoreModel(..., celltype, noGeneScore, 'average')` | `'average'` at position 7 among all arguments, which is `multipleGeneScoring` in RAVEN 2, is read as `isozymeScoring`. It does not apply to `and` rules, which use `complexScoring` |
-| `scoreModel(..., celltype, noGeneScore, multipleGeneScoring, 'average')` | `'average'` at position 8 among all arguments, which is `multipleCellScoring` in RAVEN 2, is read as `complexScoring` without an error. The average runs over the genes of an `and` rule; RAVEN 2 averaged over the cell types |
-| `scoreModel`, output `geneScores` | A gene that is absent from the data receives `NaN`. The RAVEN 2 documentation states `-Inf` |
-| `scoreModel`, value names | RAVEN 2 accepted `'best'` for `multipleGeneScoring` and `multipleCellScoring`. RAVEN 3 uses `'max'` for `isozymeScoring`, `complexScoring` and `multipleCellScoring`. The parameter order is `celltype`, `noGeneScore`, `isozymeScoring`, `complexScoring`, `multipleCellScoring`, `hpaLevelScores` and `dataPrecedence` (default `'gene'`) |
-| `parseScores(file)` | The default predictor is `'deeploc'`. RAVEN 2 used `'wolf'`. How a WoLF PSORT file is handled without a predictor was not run |
-| `randomSampling(model, n)` | The default `method` is `'achr'`. RAVEN 2 ran the random-objective method, which `'randomObjective'` selects. The output `goodRxns` is empty for `'achr'` and `'chrr'`. The function has the parameters `nObjectives`, `seed`, `method`, `thinning` and `nBurnin` and a third output, `info` |
+| `scoreModel` | The default score of a reaction with an `and` rule differs, positions 7 to 11 hold other arguments, and a gene that is absent from the data receives `NaN` instead of `-Inf`. [Gene scoring with `scoreModel`](#gene-scoring-with-scoremodel) gives the table of positions and the call that returns the RAVEN 2 scores |
+| `parseScores(file)` | The default predictor is `'deeploc'`. RAVEN 2 used `'wolf'`. |
+| `randomSampling(model, n)` | The default `method` is `'crhmc'`, and `'achr'` runs with a warning if the compiled solver cannot be provided. RAVEN 2 ran the random-objective method, which `'randomObjective'` selects. The output `goodRxns` is empty for `'crhmc'`, `'achr'` and `'chrr'`. The function has the parameters `nObjectives`, `seed`, `method`, `thinning` and `nBurnin` and a third output, `info` |
 | `getModelFromHomology`, `strictness=3` | The best hit is the hit with the highest bitscore. RAVEN 2 selected the hit with the lowest E-value. No parameter selects the criterion (see [Reconstruction: KEGG and homology pipelines](#kegg-reconstruction)) |
+| `getModelFromHomology` with several templates | Without `preferredOrder`, the templates are used in the order of `models`, and a gene gives reactions from one template. RAVEN 2 included the reactions of all templates, which `'preferredOrder','all'` does |
 | `getModelFromHomology`, `minLen` | The default is `100`. In RAVEN 2 it was `200` |
 | `getKEGGModelForOrganism`, `cutOff` | The default is `10^-30`. In RAVEN 2 it was `10^-50` |
-| `getKEGGModelForOrganism`, `minScoreRatioG` | The default is `0.9`. In RAVEN 2 it was `0.8` |
+| `getKEGGModelForOrganism`, `minScoreRatioG` | The default is `1`, so a gene keeps its best KO. In RAVEN 2 it was `0.8` |
+| `ftINIT` and `scoreModel`, expression reference | Without `threshold`, genes are compared with 1 TPM. RAVEN 2 used the mean of each gene over all samples, which `transcrData.threshold = mean(transcrData.levels,2,'omitnan')` sets ([study](../parameter-tuning/studies/ftinit-expression-reference.md)). `getINITModel` uses the mean |
+| `sortModel`, `sortReversible` | The default is `false`, so reversible reactions keep their direction. In RAVEN 2 it was `true`. Use `sortModel(model, 'sortReversible', true)` for the RAVEN 2 result |
+| `optimizeProb`, feasibility tolerance | The default is `1e-8`. In RAVEN 2 it was `1e-9` |
+| Selection of reactions or metabolites in `addExchangeRxns`, `addTransport`, `copyToComps`, `setExchangeBounds`, `constructEquations`, `convertToIrrev`, `haveFlux`, `getAllowedBounds`, `canExchange`, `getElementalBalance` and `getMinNrFluxes` | An empty cell array or an empty mask selects nothing. `[]` or no argument selects all. In RAVEN 2, every empty value selected all |
+| `getDiamond` | DIAMOND returns up to 500 hits per protein. RAVEN 2 used the default of DIAMOND, 25 |
+| `addRavenToUserPath`, `overwrite` | The default is `false`, and the other lines of an existing `startup.m` stay. In RAVEN 2 it was `true`, and the file was replaced |
 
 ### Corrected behaviour
 
 | Function | RAVEN 3 behaviour |
 |---|---|
 | `getModelFromHomology`, merging of gene-reaction rules (GPR) | Gene substitution uses exact tokens. RAVEN 2 used regular expressions or `strrep` |
-| `removeGenes`, `addRxns` | `removeGenes` evaluates the rule as a tree, so isozymes and complexes are handled. `addRxns` splits a rule at the space-bounded tokens `and` and `or`, so a gene ID such as `band1` stays whole, and it builds no tree. RAVEN 2 matched substrings |
+| `removeGenes`, `addRxns` | `removeGenes` evaluates the rule as a tree, so isozymes and complexes are handled. This includes a rule that is not in disjunctive normal form: `(G1 or G2) and G3` without `G3` closes the reaction, where RAVEN 2 skipped the rule with a warning. A rule that cannot be parsed stays unchanged and gives a warning. `addRxns` recognises the operators as whole words, so a gene ID such as `band1` stays whole. RAVEN 2 matched substrings |
+| `solveLP` | An unbounded problem returns `stat` 0, `f` `Inf` and a feasible flux vector. RAVEN 2 returned `stat` -1 with the message that the problem is infeasible |
+| `convertToIrrev`, `getMinNrFluxes`, `solveLP` with `minFlux`, `haveFlux` and the INIT functions | A reaction with a negative lower bound is reversible. RAVEN 2 used the field `rev` only |
+| `convertToIrrev` | The reverse copy of a reaction has the opposite objective coefficient. In RAVEN 2 it was 0 for a positive coefficient |
+| `checkModelStruct` | A field with another length than its identifiers is an error, which also stops the export functions. RAVEN 2 did not compare the lengths |
+| `replaceMets` | Metabolite names that differ only in case are different metabolites. RAVEN 2 ignored the case |
+| `addRxns`, `changeRxns`, `addRxnsGenesMets`, `constructEquations` | Stoichiometric coefficients keep all their digits. RAVEN 2 wrote them with 5 significant digits |
 | `expandModel` | The rule is parsed with `grRuleToDNF`. A rule that cannot be parsed (`RAVEN:badGrRule`) stays unchanged and its reaction is listed in `rxnToCheck`. A rule that expands to more than 10000 isozymes raises `RAVEN:grRuleTooComplex`. RAVEN 2 split the rule string at `' or '` and `' and '` (see [Parsing of gene-reaction rules](#gpr-parsing)) |
-| `findPotentialErrors` | The changelog of RAVEN 3 states that the check uses a parse tree. The effect on results was not compared (see [Parsing of gene-reaction rules](#gpr-parsing)) |
+| `findPotentialErrors` | The changelog of RAVEN 3 states that the check uses a parse tree (see [Parsing of gene-reaction rules](#gpr-parsing)) |
 | `changeGrRules(..., 'replace', false)` onto a reaction without genes | Produces a valid grRule. RAVEN 2 wrapped the new rule as `() or (X)`, which RAVEN 3 cannot parse |
-| `simplifyModel` | Keeps the boundary constraint (`b`) of a task on a metabolite without reactions. RAVEN 2.11.3 removed such metabolites, so the task check can give a different result in RAVEN 3 (not run; see [Gap-filling and context-specific model extraction](#ftinit)) |
-| `simplifyModel` with `constrainReversible` on a model without a reversible reaction | The step changes nothing. RAVEN 2 raised an error, because `getAllowedBounds` takes an empty reaction list as all reactions (the error is taken from the changelog and was not reproduced) |
-| `ftINITInternalAlg` | With `allowExcretion` true, the metabolite balance is constrained to `S*v >= 0`. RAVEN 2 had the sense of the constraint inverted |
+| `simplifyModel` | Keeps the boundary constraint (`b`) of a task on a metabolite without reactions. RAVEN 2.11 removed such metabolites, so the task check can give a different result in RAVEN 3 (see [Gap-filling and context-specific model extraction](#ftinit)) |
+| `simplifyModel` with `constrainReversible` on a model without a reversible reaction | The step changes nothing. RAVEN 2 raised an error, because `getAllowedBounds` takes an empty reaction list as all reactions (the error is taken from the changelog) |
+| `ftINITInternalAlg` | With `allowExcretion` true, the metabolite balance is constrained to `S*v >= 0`. RAVEN 2 had the sense of the constraint inverted. The largest flux in the on/off constraints is the larger bound of the reaction, up to 1000. RAVEN 2 used 100 for every reaction |
 | `ravenCobraWrapper` | The conversion of `grRules` to the COBRA `rules` field works on gene IDs that contain regular-expression metacharacters. RAVEN 2 did not escape them (see [RAVEN⇄COBRA interoperability](#raven-cobra-interoperability)) |
 | `mergeCompartments` | The merged metabolite is the copy in compartment `s` or, failing that, the copy whose ID sorts first in character code order, with every field of that copy. RAVEN 2 kept the copy that came first in `model.mets` |
 
-The changelog of RAVEN 3 lists a bug fix for each of `permuteModel`, `optimizeProb`, `getFluxZ`, `convertToIrrev`, `replaceMets`, `setExchangeBounds`, `fitParameters` and `guessComposition`. It lists further fixes that can change results, for example for `mergeLinear`, `mergeModels`, `closeModel`, `addTransport`, `getExchangeRxns`, `removeLowScoreGenes`, `getMinNrFluxes`, `reporterMetabolites`, `getElementalBalance`, `checkModelStruct` and `deleteUnusedGenes`. The effect of these fixes on results was not checked.
+The [changelog](https://github.com/CompMetEng/RAVEN/blob/develop/CHANGELOG.md) lists further bug fixes that can change results.
+
+## Gene scoring with `scoreModel`
+
+RAVEN 2 has `INIT/scoreComplexModel.m` and `hpa/scoreModel.m`. RAVEN 3 has one `scoreModel`, which the legacy method tINIT and its replacement ftINIT call with different settings. A call written for `hpa/scoreModel.m` differs as follows (checked against 2.11).
+
+RAVEN 2 scored a reaction by the best or the average score over all its genes. RAVEN 3 applies `isozymeScoring` (default `'max'`) to the `or` parts and `complexScoring` (default `'min'`) to the `and` parts of the rule, so a reaction with an `and` rule gets a different default score.
+
+Positions count all arguments of the call, required ones included. In `scoreModel(model, hpaData, arrayData, tissue, celltype, ...)` the model is position 1 and `celltype` is position 5.
+
+| Position | RAVEN 2 | RAVEN 3 |
+|---|---|---|
+| 7 | `multipleGeneScoring` (`'best'` or `'average'`, default `'best'`) | `isozymeScoring` (`'min'`, `'max'`, `'median'` or `'average'`, default `'max'`) |
+| 8 | `multipleCellScoring` (`'best'` or `'average'`, default `'best'`) | `complexScoring` (same values, default `'min'`) |
+| 9 | `hpaLevelScores` | `multipleCellScoring` (`'max'` or `'average'`, default `'max'`) |
+| 10 | none | `hpaLevelScores` |
+| 11 | none | `dataPrecedence` (`'gene'` or `'reaction'`, default `'gene'`) |
+
+A call with `'best'` at position 7, 8 or 9 raises `RAVEN:badInput`, and a `hpaLevelScores` structure at position 9 raises an error. The value `'average'` at position 7 is read as `isozymeScoring`, which does not apply to `and` rules. The value `'average'` at position 8, which RAVEN 2 read as `multipleCellScoring`, is read as `complexScoring` without an error. The average then runs over the genes of an `and` rule, and RAVEN 2 averaged over the cell types.
+
+With `dataPrecedence` set to `'gene'`, RAVEN 3 scores each gene from its HPA data and otherwise from the array data. RAVEN 2 ignored the array data of a reaction when one of its genes had HPA data, which is `'reaction'` in RAVEN 3. A gene that is absent from the data receives `NaN` in `geneScores`, and RAVEN 2 returned `-Inf`. The function `getINITModel` converts `NaN` back to `-Inf` and passes `'max'` for `isozymeScoring` and for `complexScoring`, and `'reaction'` for `dataPrecedence`. These settings give the default reaction scores of the RAVEN 2 `hpa/scoreModel`:
+
+```matlab
+arrayData.threshold = mean(arrayData.levels, 2, 'omitnan');   % the default is 1 TPM
+rxnScores = scoreModel(model, hpaData, arrayData, tissue, celltype, ...
+    'complexScoring', 'max', 'dataPrecedence', 'reaction');
+```
+
+The scores can still differ for a gene that was measured in some cell types of the tissue and not in others. RAVEN 2 counted a missing cell type as 0, and RAVEN 3 leaves it out. For the RAVEN 2 value `'average'` of `multipleGeneScoring`, set both `isozymeScoring` and `complexScoring` to `'average'` in this call. The result equals that of RAVEN 2 for rules that contain only `and` or only `or`.
 
 ## Changes to error and warning identifiers
 
-RAVEN 2 raised its errors through `dispEM` with an empty identifier (`MException('', ...)`), so no RAVEN 2 script could catch an error by `err.identifier`. RAVEN 3 replaces `dispEM` with `error()` and `warning()` calls. Not every call has an identifier, and a script can match on `err.identifier` for the calls that do. `RAVEN:badInput` appears in 220 lines and `RAVEN:warning` in 63 lines of `src/` and the root `.m` files (non-comment lines that contain the identifier). Further identifiers in the `RAVEN:` namespace are `RAVEN:modelError`, `RAVEN:badGrRule`, `RAVEN:infeasibleModel`, `RAVEN:infeasible`, `RAVEN:sampling`, `RAVEN:grRuleTooComplex`, `RAVEN:deprecated`, `RAVEN:legacyMethod`, `RAVEN:notMainBranch`, `RAVEN:glpkMILP`, `RAVEN:fetchToolboxAsset:unverified`, `RAVEN:fetchToolboxAsset:checksum`, `RAVEN:fetchToolboxAsset:manifest`, `RAVEN:runSuppOrth:supportLv`, `RAVEN:runSuppOrth:failed`, `RAVEN:runSuppOrth:notFound` and `RAVEN:hitsFromSuppOrth:unmappedProteins`. Identifiers in other namespaces include `parseRAVENargs:tooManyArgs`, `parseRAVENargs:noSpec`, `getPhylDist:noData`, `renameModelGenes:*`, `setGAM:*` and `parseYAML:*`. The list is not exhaustive.
-
-Whether `try/catch` blocks that match on message text match was not compared message by message.
+RAVEN 2 raised its errors through `dispEM` without an identifier, and printed its warnings as text. RAVEN 3 replaces `dispEM` with `error()` and `warning()` calls, and raises most errors with an identifier, such as `RAVEN:badInput`. Warnings are MATLAB warnings. A `try/catch` block that compares message text should compare `err.identifier` instead. Warnings with the identifier `RAVEN:warning` can be switched off with `warning('off', 'RAVEN:warning')`.
 
 ## Changes that raise warnings
 
@@ -84,4 +118,4 @@ Whether `try/catch` blocks that match on message text match was not compared mes
 
 ## Installation changes
 
-The repository of RAVEN 3 does not contain the KEGG HMM libraries, the external binaries (BLAST+, DIAMOND, HMMER, cd-hit, MAFFT, WoLF PSORT and SCIP) or Apache POI. The first time a function needs them, RAVEN 3 fetches the KEGG HMM libraries and reference tables and the BLAST+, DIAMOND and HMMER binaries from the [`toolbox-assets`](https://github.com/CompMetEng/toolbox-assets) repository, so the first use requires internet access. The binaries are stored in `src/external/<tool>`. The function `setRavenSolver` downloads SCIP for Windows from the RAVEN v2.8.6 GitHub release. An offline bundle of the binaries is available as a `*-binaries` RAVEN release. [Download data and binaries](../installation/data-and-binaries.md) describes what is fetched and where it is cached, and [Toolbox dependencies and installation](#toolbox-deps) covers the air-gapped install and the dependency comparison.
+RAVEN 3 downloads its solver interfaces, binaries and KEGG data instead of holding them in the repository. [Download data and binaries](../installation/data-and-binaries.md) lists what is downloaded, when, and how to work offline, and [Toolbox dependencies and installation](#toolbox-deps) gives the dependency comparison.

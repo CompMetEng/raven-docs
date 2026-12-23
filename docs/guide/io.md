@@ -1,6 +1,6 @@
 # Reading and writing models
 
-The page covers reading and writing of SBML, RAVEN YAML and Excel files, and writing of the directory layout of a Git-maintained model repository.
+The page covers reading and writing of SBML, RAVEN YAML and Excel files, and writing of the directory layout of a Git-maintained model repository. [YAML file format](../yaml-format.md) describes the content of a YAML model file.
 
 ## Functions
 
@@ -13,11 +13,11 @@ The page covers reading and writing of SBML, RAVEN YAML and Excel files, and wri
 | `exportToExcelFormat` | `export_to_excel` | write the RAVEN Excel format |
 | `exportForGit` | `export_for_git` | write a Standard-GEM repository layout |
 
-The function is chosen by the file format. All readers produce the same content in memory, and no format is canonical. The formats differ in what survives a round trip and in how readable the file is, as [Identifier mangling](#identifier-mangling) and [Spreadsheets](#spreadsheets) show.
+The function is chosen by the file format. In Python, SBML is read several times faster than YAML, and in MATLAB YAML is read faster. RAVEN YAML keeps the fields that [YAML file format](../yaml-format.md) lists. SBML is the format that other tools read, and `exportModel` in MATLAB writes no SMILES, no metabolite notes and no origin of a metabolite or reaction (`metFrom`, `rxnFrom`) to it. The formats also differ in how identifiers are encoded and in how readable the file is, as [Identifier mangling](#identifier-mangling) and [Spreadsheets](#spreadsheets) show.
 
 ## Setup
 
-The examples use two models from [`docs/data/`](../data/README.md): `smallYeast.yml` (RAVEN YAML, 45 kB) and `yeast-GEM.xml` (SBML, yeast-GEM v9.1.0).
+The examples use two models from [`docs/data/`](../data/README.md): `smallYeast.yml` (RAVEN YAML, 44 kB) and yeast-GEM v9.1.0, as `yeast-GEM.xml` (SBML) and `yeast-GEM.yml` (RAVEN YAML).
 
 ## Reading a model
 
@@ -34,13 +34,12 @@ fprintf('%s %d reactions\n', modelYeast.id, numel(modelYeast.rxns));
 ```
 
 ```text
-[Warning: The following fields have prefixes removed from all entries. If this is undesired, run importModel with removePrefix as false. Example: importModel('filename.xml',[],false);]
 [Warning: The following MIRIAM strings are associated to more than one unique metabolite name: bigg.metabolite/ficytb5 bigg.metabolite/hdd2coa bigg.metabolite/pail_cho bigg.metabolite/pchol_cho bigg.metabolite/succ bigg.metabolite/tchola chebi/CHEBI:138108 chebi/CHEBI:17140 chebi/CHEBI:18097 ...and 23 more]
 smallYeast 53 reactions
 yeastGEM_v9.1.0 4102 reactions
 ```
 
-Both warnings are informational, and the read continues. The first reports that `importModel` removed the prefixes `R_`, `M_`, `G_` and `C_` that SBML requires on identifiers. It removes them when every identifier of that type has one, and `removePrefix` set to `false` keeps them, which a comparison with the identifiers in the file requires. The second warning reports that the model gives the same database identifier to several metabolites with different names. The duplication is in yeast-GEM, and it makes these annotations unusable for matching metabolites across models.
+The warning is informational, and the read continues. It lists the database identifiers that the model gives to several metabolites with different names. `importModel` removes a prefix (`R_`, `M_`, `G_` or `C_`) when every identifier of that type has it, and a warning then lists the fields concerned. `removePrefix` set to `false` keeps the prefix.
 
 `importModel` reads SBML Level 3 Version 1 with FBC version 2 and raises an error for older files. The [RAVEN 3 migration guide](../raven3-migration/formats-and-reconstruction.md#sbml-io) covers files that are rejected.
 :::
@@ -64,15 +63,17 @@ smallYeast 53 reactions
 yeastGEM_v9__46__1__46__0 4102 reactions
 ```
 
-`read_sbml_model` is the reader of cobrapy and removes the same SBML prefixes. `read_yaml_model` is the reader of raven-toolbox. Both return a `cobra.Model`, and the models are interchangeable afterwards. `read_yaml_model` reads gzipped files directly and accepts the current YAML layout and the older RAVEN layout, so an archived model needs no conversion.
-
-The yeast-GEM identifier in this output differs from the one in the MATLAB output; [Identifier mangling](#identifier-mangling) explains the difference.
+`read_sbml_model` is the reader of cobrapy and removes the SBML prefixes `R_`, `M_` and `G_`. `read_yaml_model` is the reader of raven-toolbox. Both return a `cobra.Model`. yeast-GEM read from YAML also has SMILES and Gibbs energies, which its SBML file does not contain. A database identifier with one value is a list in a model from YAML and a string in a model from SBML. `read_yaml_model` reads gzipped files directly and accepts the current YAML layout and the older RAVEN layout, so an archived model needs no conversion.
 :::
 ::::
 
+yeast-GEM gives 32 of its 3929 database identifiers to several metabolites with different names. These identifiers do not identify one metabolite when two models are matched on annotations.
+
+The identifier of yeast-GEM read from SBML differs between MATLAB and Python. [Identifier mangling](#identifier-mangling) explains the difference.
+
 ## Identifier mangling
 
-SBML identifiers are XML names and cannot contain a dot. When a file is written, every character in the identifiers other than a letter, digit or underscore is encoded as its ASCII code between double underscores, and a dot becomes `__46__`. The code is stored in the file, and the toolboxes differ in whether they decode it on reading.
+SBML identifiers are XML names and cannot contain a dot. When a file is written, every character in the identifiers of reactions, metabolites and genes other than a letter, digit or underscore is encoded as its ASCII code between double underscores, and a dot becomes `__46__`. RAVEN also encodes the model identifier. `write_sbml_model` of cobrapy leaves out a model identifier that contains a dot. The code is stored in the file, and the toolboxes differ in whether they decode it on reading.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -108,13 +109,9 @@ from YAML: yeastGEM_v9.1.0
 same size: True
 ```
 
-cobrapy decodes the identifiers of reactions, metabolites and genes and leaves the model identifier encoded. The same release read from SBML and from YAML therefore reports two model identifiers. `model.name` and the annotations are the same.
+The same release read from SBML and from YAML reports two model identifiers, and `model.name` is the same. `read_sbml_model` decodes the identifiers of reactions, metabolites and genes and leaves the model identifier encoded.
 :::
 ::::
-
-## Read time by format
-
-Each toolbox reads one format quickly and the other slowly, and the ranking is reversed between them. Reading yeast-GEM takes about 17 s from SBML and 73 s from YAML in Python, and about 78 s from SBML and 17 s from YAML in MATLAB. The format follows from what the file is needed for: a readable difference between versions, or the RAVEN-specific fields that YAML preserves. A script that uses most of its time to read the file runs faster with the format that its toolbox reads quickly.
 
 ## Writing a model
 
@@ -132,15 +129,11 @@ fprintf('%d %d %d\n', numel(roundtrip.rxns), numel(roundtrip.mets), ...
 ```
 
 ```text
-[Warning: The following fields have one or more entries that do not start with a letter or _ (conflicting with SBML specifications). Prefixes are added to all entries in those fields:]
 Document written
-[Warning: The following fields have prefixes removed from all entries. If this is undesired, run importModel with removePrefix as false. Example: importModel('filename.xml',[],false);]
 53 52 61
 ```
 
-The two warnings show the prefix rule in both directions. `exportModel` adds a prefix to a whole field when one identifier in it starts with a character other than a letter or an underscore, and `importModel` removes it again. `neverPrefix` set to `true` suppresses the prefix, and the file is then not valid SBML.
-
-`writeYAMLmodel` and `exportModel` take `sortIds`, which sorts a copy before writing and leaves the model of the caller unchanged.
+SBML requires that an identifier starts with a letter or an underscore. `exportModel` adds a prefix to a whole field when one identifier in it does not, and `importModel` removes it again. Each function gives a warning that lists the fields concerned. There is no warning here, because all identifiers of the model start with a letter. `neverPrefix` set to `true` suppresses the prefix, and the file is then not valid SBML.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -161,15 +154,17 @@ print(len(roundtrip.reactions), len(roundtrip.metabolites), len(roundtrip.genes)
 53 52 61
 ```
 
-`write_yaml_model` and `export_to_excel` take `sort_ids`, which sorts the written content and leaves the model unchanged. `write_sbml_model` of cobrapy has no such argument, so a stable SBML file needs the sort on a copy first: `write_sbml_model(sort_identifiers(small.copy()), path)`.
+`write_sbml_model` of cobrapy has no argument for sorting, so a stable SBML file needs the sort on a copy first: `write_sbml_model(sort_identifiers(small.copy()), path)`, with `sort_identifiers` from `raven_toolbox.utils`. It adds the prefixes `R_`, `M_` and `G_` to the identifiers, and it writes no subsystems for a model that was read from YAML. `export_for_git` with `formats=("xml",)` sorts the copy and writes the subsystems and the model identifier ([Exporting for a model repository](#exporting-for-a-model-repository)).
 :::
 ::::
 
 Both toolboxes write the reactions in the order of the model, so a reaction inserted near the start shifts every line after it. After sorting, the difference of a one-reaction change is confined to that reaction.
 
+`writeYAMLmodel` (Python `write_yaml_model`) takes the argument `sortIds` (Python `sort_ids`), which sorts the written content and leaves the model unchanged. `exportToExcelFormat` (Python `export_to_excel`) takes it as well. For SBML, `exportModel` in MATLAB has the argument and `write_sbml_model` in Python does not.
+
 ## Spreadsheets
 
-The Excel format holds the model in five sheets (reactions, metabolites, compartments, genes and the metadata of the model), which can be edited without a toolbox.
+The Excel format is an export for reading. It has five sheets (reactions, metabolites, compartments, genes and the metadata of the model) and leaves out SMILES, metabolite notes, proteins and Gibbs energies.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -184,7 +179,7 @@ fprintf('%s\n', strjoin(sheetnames('smallYeast.xlsx'), ', '));
 RXNS, METS, COMPS, GENES, MODEL
 ```
 
-`exportToExcelFormat` writes `.xlsx` files and raises an error for any other extension, including a bare directory path. The [RAVEN 3 migration guide](../raven3-migration/formats-and-reconstruction.md#excel-io) covers scripts that pass a directory. No importer exists for the format. `curateModelFromTables` reads a curated spreadsheet and applies the edits to an existing model, and it does not build a model from scratch.
+`exportToExcelFormat` writes `.xlsx` files and raises an error for any other extension, including a bare directory path. The [RAVEN 3 migration guide](../raven3-migration/formats-and-reconstruction.md#excel-io) covers scripts that pass a directory.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -203,9 +198,13 @@ print(load_workbook("smallYeast.xlsx").sheetnames)
 ['RXNS', 'METS', 'COMPS', 'GENES', 'MODEL']
 ```
 
-`export_to_excel` needs the `excel` extra (`pip install --pre raven-toolbox[excel]`) and writes the same five sheets, with the sheets ENZYMES and ENZRXNS added for an enzyme-constrained model. Neither toolbox exports a whole model as tab-delimited files. The sole such output is the reaction table that `exportForGit` writes as its `txt` format, and pandas over the collections of the model covers other tables.
+`export_to_excel` needs the `excel` extra (`pip install "raven-toolbox[excel]"`). For other tables, pandas over the collections of the model covers the export.
 :::
 ::::
+
+For an enzyme-constrained model, the sheets ENZYMES and ENZRXNS are added.
+
+No importer exists for the Excel format. `curateModelFromTables` (Python `batch_curate_from_tsv`) reads curated tab-delimited tables and applies the edits to an existing model, and it does not build a model from scratch.
 
 ## Exporting for a model repository
 
@@ -225,12 +224,11 @@ fprintf('%s\n', strjoin(sort({written.name}), ', '));
 ```
 
 ```text
-[Warning: The following fields have one or more entries that do not start with a letter or _ (conflicting with SBML specifications). Prefixes are added to all entries in those fields:]
 Document written
 dependencies.txt, smallYeast.xml, smallYeast.yml
 ```
 
-`dir` lists names, so the subdirectories with the files do not appear in the output. The files are `repo/model/yml/smallYeast.yml` and `repo/model/xml/smallYeast.xml`. `subDirs` set to `false` puts all files in one folder. The identifiers are always sorted before writing, and successive releases give a clean difference. `exportForGit` writes the five formats `mat`, `txt`, `xlsx`, `xml` and `yml` by default, and `formats` selects a subset. `COBRAtext` writes metabolite identifiers in the `txt` table, where the default is metabolite names. `mainBranchFlag` makes the export fail unless RAVEN, and GECKO for an enzyme-constrained model, is on its main branch, which ties a release to a released toolbox version.
+`dir` lists names, so the subdirectories with the files do not appear in the output. The files are `repo/model/yml/smallYeast.yml` and `repo/model/xml/smallYeast.xml`.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -248,22 +246,23 @@ print(sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_fil
 ['dependencies.txt', 'xml/smallYeast.xml', 'yml/smallYeast.yml']
 ```
 
-`export_for_git` returns the `model/` directory that it wrote. It sorts a copy of the model, so the files give a clean difference and the model that was passed in is unchanged. The default `formats` are `yml`, `xml`, `mat`, `xlsx` and `txt`, and `formats` selects a subset. `sub_dirs=False` writes a flat layout, and `varname` sets the variable name inside the `.mat` file for repositories that fix one.
+`export_for_git` returns the `model/` directory that it wrote. `varname` sets the variable name inside the `.mat` file for repositories that fix one.
 :::
 ::::
+
+The export sorts the identifiers of a copy of the model. Successive releases therefore give a clean difference, and the model that was passed in is unchanged. By default it writes the five formats `mat`, `txt`, `xlsx`, `xml` and `yml`, and the argument `formats` selects a subset. `subDirs=false` (Python `sub_dirs=False`) puts all files in one folder. In Python, a call without `formats` stops with an `ImportError` when the `excel` extra is not installed, because the default includes `xlsx`.
+
+`mainBranchFlag` (Python `main_branch_flag`) makes the export fail unless the toolbox is on its main branch, which ties a release to a released toolbox version. In MATLAB, the check also covers GECKO for an enzyme-constrained model. In Python, a pip installation passes the check.
 
 :::{admonition} Troubleshooting
 :class: warning
 
-- The SBML writer rejects an identifier. SBML identifiers start with a letter or an underscore. Both toolboxes add a prefix to a whole field when one identifier in it does not, and `importModel` and `read_sbml_model` remove the prefixes on reading.
-- The model identifier differs between two copies of the same release. cobrapy decodes `__46__` in the identifiers of reactions, metabolites and genes and leaves the model identifier encoded, so yeast-GEM read from SBML reports `yeastGEM_v9__46__1__46__0`. The identifier is decoded with `re.sub(r"__(\d+)__", lambda m: chr(int(m.group(1))), model.id)`, or `model.name` is compared. Matching entities on annotations fails because some database identifiers are shared by metabolites with different names.
-- The Excel export fails with a missing module. The Python export needs `openpyxl`, which `raven-toolbox[excel]` installs.
-- A YAML round trip drops a field. RAVEN YAML holds the RAVEN model fields, and a field that a plugin added outside them is not guaranteed to survive. A text difference of the two files shows the loss.
-- A release written with `write_sbml_model` shows large differences. `exportForGit` and `export_for_git` sort the identifiers, and `write_sbml_model` called directly does not, so the file is reordered whenever the model is.
+- The model identifier differs between two copies of the same release. In Python, `re.sub(r"__(\d+)__", lambda m: chr(int(m.group(1))), model.id)` decodes it ([Identifier mangling](#identifier-mangling)).
+- A YAML round trip drops a field. The format keeps the keys on the page [YAML file format](../yaml-format.md).
 :::
 
 ## See also
 
 - [Getting started](getting-started.md): the next steps with a loaded model.
 - [Guide overview](index.md): the other pages.
-- [MATLAB vs Python](../matlab-vs-python.md): the full function mapping, including the functions that resolve to cobrapy.
+- [Find a function](../find-a-function.md): every function with its counterpart in the other language, including the functions of cobrapy.

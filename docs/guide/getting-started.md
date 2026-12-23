@@ -1,6 +1,6 @@
 # Getting started
 
-The page covers loading a model, reporting its size and inspecting one reaction, one metabolite and one gene. The later pages use these operations.
+The page covers loading a model, reporting its size and inspecting one reaction, one metabolite and one gene. The later pages use these operations. [What is a genome-scale model?](genome-scale-models.md) explains the terms.
 
 ## Functions
 
@@ -15,7 +15,7 @@ The page covers loading a model, reporting its size and inspecting one reaction,
 
 ## Setup
 
-The examples use `smallYeast.yml`, a model of the central carbon metabolism of yeast that is included with RAVEN. The file is [`docs/data/smallYeast.yml`](../data/smallYeast.yml), and the examples run in the directory that contains it.
+The examples use `smallYeast.yml`, a model of the central carbon metabolism of yeast that is included with RAVEN.
 
 One of the toolboxes must be installed first ([Installation](../installation/index.md)). The Setup section of most pages names the files that the page needs. All of them are in [`docs/data/`](../data/README.md), which is also the working directory when the `raven-docs` repository is cloned. The blocks of a page build on each other and run in order in one MATLAB or Python session.
 
@@ -54,7 +54,7 @@ A RAVEN model in Python is a `cobra.Model`. raven-toolbox defines no model class
 :::
 ::::
 
-SBML models are read with `importModel` in MATLAB and with `read_sbml_model` of cobrapy in Python. [Reading and writing models](io.md) covers all supported formats.
+An SBML model is read with `importModel` (Python `read_sbml_model`). [Reading and writing models](io.md) covers all supported formats.
 
 ## Model size
 
@@ -86,7 +86,7 @@ Unique metabolites	45
 ** Unique reactions are defined as being biochemically unique (no compartmentalization)
 ```
 
-A reaction or gene is counted in every compartment in which one of its metabolites is located, and a transport reaction is therefore counted under two compartments. The per-compartment counts do not add up to the total for this reason. A unique metabolite is counted once across compartments: 52 metabolites reduce to 45, because 7 of them exist in both the cytosol and the mitochondrion. [Combining and simplifying models](combining.md) arrives at the same 45 when it merges the compartments.
+A reaction or gene is counted in every compartment in which one of its metabolites is located, and a transport reaction is therefore counted under two compartments. The per-compartment counts do not add up to the total for this reason. A unique metabolite is counted once across compartments.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -99,9 +99,11 @@ print(len(model.reactions), len(model.metabolites), len(model.genes))
 53 52 61
 ```
 
-Python has no equivalent of `printModelStats`. The collections are attributes, so their lengths are the totals, and the counts per compartment are obtained by filtering the collections. After a solve, `model.summary()` prints the exchange fluxes and the objective.
+The collections are attributes, so their lengths are the totals, and the counts per compartment are obtained by filtering the collections. `print(model.summary())` solves the model and prints the exchange fluxes and the objective.
 :::
 ::::
+
+The 52 metabolites reduce to 45 unique metabolites, because 7 of them exist in both the cytosol and the mitochondrion. [Combining and simplifying models](combining.md) arrives at the same 45 when it merges the compartments.
 
 ## Inspecting a reaction
 
@@ -147,11 +149,13 @@ bounds: (-1000.0, 1000.0) reversible: True
 YBR196C
 ```
 
-`Reaction.reaction` writes metabolite identifiers with their compartment suffix, where the MATLAB equation above uses metabolite names. Both describe the same stoichiometry.
+`Reaction.reaction` writes metabolite identifiers with their compartment suffix.
 :::
 ::::
 
-The bounds define the direction. A lower bound of −1000 allows the reaction to run backwards, and a lower bound of zero does not. cobrapy derives `reversibility` from the bounds whenever it is read, so the two cannot disagree. RAVEN stores a separate `model.rev` field next to the bounds, and one can be changed without the other. [Model structure and identifiers](model-structure.md) describes how to keep the two fields consistent.
+The MATLAB equation uses metabolite names and the Python equation uses metabolite identifiers. Both describe the same stoichiometry.
+
+The bounds define the direction. A lower bound of −1000 allows the reaction to run backwards, and a lower bound of zero does not. cobrapy derives `reversibility` from the bounds whenever it is read, so the two cannot disagree. RAVEN stores a separate `model.rev` field next to the bounds, and one can be changed without the other. [Model structure and identifiers](model-structure.md) lists the corresponding fields.
 
 ## Inspecting a metabolite
 
@@ -191,8 +195,6 @@ The model updates `Metabolite.reactions` when reactions are added or removed, so
 :::
 ::::
 
-The formula of a metabolite is required for a mass-balance check. A reaction that contains a metabolite without a formula cannot be decided, and it is a different case from an unbalanced reaction ([Mass balance of a reaction](#mass-balance-of-a-reaction)).
-
 ## Inspecting a gene
 
 ::::{tab-set}
@@ -229,7 +231,7 @@ Both toolboxes distinguish the identifier of a gene from its name. `YBR196C` is 
 
 ## Mass balance of a reaction
 
-Draft models contain reactions that do not balance. The check of one reaction is the same in both toolboxes. [Quality control](quality-control.md) checks a whole model.
+Draft models contain reactions that do not balance. Both toolboxes check one reaction with one call. [Quality control](quality-control.md) checks a whole model.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -244,7 +246,7 @@ fprintf('elemental %d, charge %d\n', balance.balanceStatus, balance.chargeStatus
 elemental 1, charge -1
 ```
 
-The element balance and the charge balance are reported separately, each as `1` (balanced), `0` (unbalanced), `-1` (undecidable) or `-2` (formula that cannot be parsed). `PGI` is balanced elementally, and its charge balance is undecidable because the metabolites of this model have formulas but no charges, so there is nothing to sum. An undecidable balance means that the check could not run, and a failed charge balance means that the charges differ.
+The element balance and the charge balance are reported separately. The element balance is `1` (balanced), `0` (unbalanced), `-1` (undecidable) or `-2` (formula that cannot be parsed). The charge balance is `1`, `0` or `-1`. An undecidable balance means that the check could not run, and a failed charge balance means that the charges differ.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -257,15 +259,21 @@ print(pgi.check_mass_balance())
 {}
 ```
 
-An empty dictionary means that the reaction balances. Each entry maps an element, or `charge`, to the difference between the two sides, so the result gives the size of an imbalance as well as its presence. cobrapy reports the charge in the same dictionary and omits what it cannot determine. An empty dictionary therefore covers both a balanced reaction and a reaction with nothing to check.
+An empty dictionary means that the reaction balances. Each entry maps an element, or `charge`, to the difference between the two sides, so the result gives the size of an imbalance as well as its presence.
 :::
 ::::
+
+`PGI` is balanced elementally. Its charge balance is undecidable because the metabolites of this model have formulas but no charges, so there is nothing to sum.
+
+:::{difference} MATLAB reports an undecidable charge balance and Python omits it
+`getElementalBalance` returns `-1` for a charge balance that it cannot check. `check_mass_balance` of cobrapy reports the charge in the same dictionary as the elements, and omits it when no metabolite of the reaction has a charge. An empty dictionary therefore covers both a balanced reaction and a reaction with nothing to check.
+:::
 
 :::{admonition} Troubleshooting
 :class: warning
 
-- A lookup fails. Identifiers are case-sensitive and have the compartment suffix (`G6P_c`). Neither toolbox returns a placeholder for an identifier that is absent: `getIndexes` raises the error `Could not find object 'X' in the model`, and `get_by_id` raises `KeyError`.
-- The model loads and does not grow. In `smallYeast.yml` every uptake reaction is closed (`glcIN` has bounds `[0 0]`). [Growth media and conditions](media.md) opens a medium.
+- A lookup fails. Identifiers are case-sensitive and have the compartment suffix (`G6P_c`). Neither toolbox returns a placeholder for an identifier that is absent: `getIndexes` (Python `get_by_id`) raises the error `Could not find object 'X' in the model` (Python `KeyError`).
+- The model loads and does not grow. In `smallYeast.yml` the uptake reactions `glcIN`, `o2IN` and `ethIN` have the bounds `[0 0]`. They run into the cell, so the upper bound opens them. With an upper bound of 1 on `glcIN` and 1000 on `o2IN`, the growth rate is 0.122 per hour. [Growth media and conditions](media.md) describes the medium of yeast-GEM, whose exchange reactions are opened by the lower bound.
 - Gene identifiers differ between the model and a FASTA file. RAVEN stores the systematic name (`YBR196C`) as the identifier and the standard name (`PGI1`) as the gene name, and the two are not interchangeable.
 :::
 
@@ -273,4 +281,4 @@ An empty dictionary means that the reaction balances. Each entry maps an element
 
 - [Guide overview](index.md): the other pages.
 - [Comparison of RAVEN and raven-toolbox](../raven3-vs-raven-toolbox.md): the features of each toolbox and the functions that cobrapy provides.
-- [API reference](../api/index.md): all functions of both toolboxes.
+- [Function reference](../api/index.md): all functions of both toolboxes.

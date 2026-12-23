@@ -1,6 +1,6 @@
 # Combining and simplifying models
 
-Merging and simplifying look like bookkeeping and involve risk. Merging puts models together, such as a draft and a template, two organisms, or a curated core and an extension. The result is sound if a metabolite in one model is the same molecule as the metabolite of that name in the other. Simplifying takes a model apart and drops what cannot carry flux, and its risk is the deletion of something that is needed.
+Merging puts models together, such as a draft and a template, two organisms, or a curated core and an extension. The result is sound if a metabolite in one model is the same molecule as the metabolite of that name in the other. Simplifying takes a model apart and drops what cannot carry flux, and its risk is the deletion of something that is needed.
 
 ## Functions
 
@@ -91,14 +91,14 @@ merged: 106 rxns, 52 mets, 61 genes
 
 The number of reactions doubles and the number of metabolites does not. The two models describe the same 52 metabolites, which the merged model shares, and every reaction of both sources is copied.
 
-The asymmetry follows from the matching rules. Metabolites are matched by name and compartment (`metaboliteName[comp]`) and genes by name, so anything that the two models call by the same name becomes one entity. Reactions are matched on nothing, and the warning reports this. An identifier that exists in both models receives the identifier of the source model as a suffix (`HXK` and `HXK_second`), which keeps the identifiers unique, and the two reactions are not reconciled. Python renames in the same way and gives no warning.
+The asymmetry follows from the matching rules. Metabolites are matched by name and compartment (`metaboliteName[comp]`) and genes by identifier, so anything that the two models call by the same name or gene identifier becomes one entity. Reactions are matched on nothing, which MATLAB reports in a warning. An identifier that exists in both models receives the identifier of the source model as a suffix (`HXK` and `HXK_second`), which keeps the identifiers unique, and the two reactions are not reconciled. Python renames in the same way and gives no warning.
 
-`mergeModels` takes `metParam`, which selects what metabolites are matched on. The value `"metNames"` is the default and is used in the example, and `"mets"` matches on identifier. Matching on identifier suits two models from the same database, where the identifiers have the same meaning and the names may differ.
+The option `metParam` (Python `match_by`) selects what metabolites are matched on. The value `"metNames"` (Python `"name"`) is the default and is used in the example, and `"mets"` (Python `"id"`) matches on identifier. Matching on identifier suits two models from the same database, where the identifiers have the same meaning and the names may differ.
 
 :::{admonition} Name-based merging
 :class: warning
 
-Two models built from different databases usually share almost no metabolite names either. The merge then gives a model with two disconnected halves in one struct. Merging assumes consistent naming, and the naming should be checked before the merge.
+Two databases can use different names for one metabolite, and each such metabolite becomes two in the merged model. If most names differ, the merged model has two disconnected halves. Count the shared names before the merge.
 :::
 
 ## Contraction and simplification
@@ -134,7 +134,7 @@ after contracting: 53 rxns
 :::
 ::::
 
-`simplifyModel` removes nothing unless the flags say what to remove, as every flag is off by default except `deleteUnconstrained`. `deleteMinMax` is the expensive flag used in the example. It minimises and maximises each reaction to find out whether the reaction can carry flux. `deleteInaccessible` drops dead ends structurally, `deleteZeroInterval` drops reactions that are fixed at zero, and `deleteDuplicates` does what `contractModel` does. `reservedRxns` protects reactions from `deleteZeroInterval`, `deleteInaccessible` and `deleteMinMax`. In Python, the same choices are `delete_no_flux` and its related arguments. `open_exchanges` determines whether the test runs on the medium as it is or with the boundary opened first.
+`simplifyModel` (Python `simplify_model`) removes nothing unless the flags say what to remove. Every removal flag is off by default, except `deleteUnconstrained` in MATLAB. `deleteMinMax` (Python `delete_no_flux`) is the expensive flag used in the example. It minimises and maximises each reaction to find out whether the reaction can carry flux. `deleteInaccessible` (Python `delete_dead_end`) drops dead ends structurally, `deleteZeroInterval` (Python `delete_zero_interval`) drops reactions that are fixed at zero, and `deleteDuplicates` (Python `delete_duplicates`) does what `contractModel` (Python `contract_model`) does. `reservedRxns` (Python `reserved`) protects reactions from these flags, except from the removal of duplicates. In Python, `open_exchanges` determines whether the test runs on the medium as it is or with the boundary opened first.
 
 :::{admonition} Functions that change the model in place
 :class: warning
@@ -144,10 +144,12 @@ Every RAVEN function here returns a new model struct and leaves its input unchan
 | Python | Behaviour |
 |---|---|
 | `contract_model` | changes the model in place and returns the ids of the removed reactions |
+| `expand_model` | changes the model in place and returns the ids of the new reactions |
 | `simplify_model` | changes the model in place and returns `None` |
-| `merge_models`, `merge_compartments` | return a new model |
+| `merge_models` | returns a new model |
+| `merge_compartments` | returns a tuple with a new model, the ids of the removed reactions and the ids of the duplicate reactions |
 
-`model = simplify_model(model)` is correct in MATLAB and sets `model` to `None` in Python. The model should be copied first when the original is needed.
+`model = simplifyModel(model)` is correct in MATLAB, and `model = simplify_model(model)` sets `model` to `None` in Python. In Python, the model should be copied first when the original is needed.
 :::
 
 ## Dropping what cannot carry flux
@@ -235,9 +237,11 @@ print(f"{len(dropped)} transport reactions dropped")
 
 Seven metabolites of this model exist in both compartments, so 52 metabolites collapse to 45. The three reactions that moved a metabolite across the mitochondrial membrane become `A -> A`, contain no information and are dropped.
 
+The metabolites that have the same name are merged. The identifiers do not matter, so acetyl-CoA is also merged in yeast-GEM, where its identifiers are `s_0373` and `s_0376`. On yeast-GEM, the merge reduces 2748 metabolites to 1332. A metabolite that is in no reaction after the merge is left out, such as one that has transport reactions only. In Python, the argument `base_metabolite` takes a function that returns another key than the name.
+
 The merged metabolite is one of its copies, with all fields of that copy (identifier, name, formula, charge, annotation), and raven-toolbox also adds `notes["merged_base_id"]`. The copy is the one in the merged compartment if there is one, and otherwise the copy whose identifier sorts first (`ACCOA_c` before `ACCOA_m`). The identifier can therefore name a compartment that the merged model does not contain.
 
-The two toolboxes count the removals differently. Both end at 50 reactions, and the second line differs: RAVEN reports 0 dropped reactions and raven-toolbox reports 3 (`CAT2`, `CO2TRANS`, `ShuttleX`). The same three reactions go in both cases. RAVEN clears them when it removes the reactions that the merge left empty, and its `deletedRxns` counts the deletions of the `deleteRxnsWithOneMet` path alone, which are none because that flag is `false` by default.
+Both toolboxes remove the same three reactions (`CAT2`, `CO2TRANS`, `ShuttleX`) and end at 50 reactions. RAVEN reports 0 dropped reactions, because `deletedRxns` lists only those removed by `deleteRxnsWithOneMet`, which is `false` by default. raven-toolbox reports 3.
 
 A reaction with a single metabolite after the merge is kept or removed by the flag `deleteRxnsWithOneMet` in MATLAB and by `drop_single_metabolite_reactions` in Python, which is `false` or `False` by default in both. An exchange reaction has one metabolite by design (`=> glucose`) and is kept whatever the flag is, so the boundary reactions and the objective remain.
 
@@ -247,9 +251,6 @@ Collapsing compartments discards information. A model that distinguishes mitocho
 :class: warning
 
 - The names are inconsistent. The match uses name and compartment. Different naming conventions give two disconnected networks in one model without an error, and MATLAB warns about the metabolite identifiers that it renames.
-- Duplicates are expected to disappear. Merging keeps every reaction of every source. Contract the model afterwards and check the collapsed reactions.
-- The model is simplified against the wrong condition. Reactions are removed because they cannot carry flux under the current bounds, so the medium is changed first.
-- The function works in place or returns a copy. The Python functions mutate, and the MATLAB functions return a new struct. Mixing the conventions discards either the original or the result.
 - `deleteUnconstrained` has no Python counterpart. RAVEN models mark boundary metabolites with an `unconstrained` field, and cobra models use explicit boundary reactions, so the flag has nothing to act on.
 :::
 

@@ -1,7 +1,9 @@
-"""Link function names on the guide pages to their API reference.
+"""Link function names on the pages to their API reference.
 
 A Sphinx extension. On ``source-read`` it rewrites the inline code spans of
-``guide/*`` pages, outside fenced code, headings and existing links:
+every page except the generated API pages and the release notes, outside
+fenced code, headings and existing links. On the API pages it links only the
+cobrapy counterpart of a function:
 
 * a MATLAB function becomes a link to its entry in the generated MATLAB API
   pages (``api/matlab/<folder>.md``);
@@ -13,7 +15,7 @@ A Sphinx extension. On ``source-read`` it rewrites the inline code spans of
   badge; elsewhere a cobrapy name has to be dotted (``Model.optimize``) or
   snake_case (``read_sbml_model``), so ordinary words are never linked.
 
-Every span in a table row is linked, so the "Functions on this page" table
+Every span in a table row is linked, so the "Functions" table
 links each entry; in prose only the first mention of a name per section is.
 The cobrapy badge in a table row points at the first cobrapy object linked in
 that row instead of cobrapy's index page.
@@ -38,16 +40,13 @@ COBRA_INDEX = COBRAPY_URL
 
 _FENCE = re.compile(r"^\s*(```|~~~)")
 _HEADING = re.compile(r"^#{1,6}\s")
-# An inline code span that is not the text of a markdown link ([`x`](...)) and
-# not the content of a role ({bdg-link-secondary}`...`).
-_SPAN = re.compile(r"(?<![\[}`])`([^`\n]+)`(?![`\]])")
+# A markdown link, which is kept as it is, or an inline code span that is not the
+# content of a role ({bdg-link-secondary}`...`).
+_SPAN = re.compile(r"\[(?:`[^`\n]+`|[^`\[\]\n])*\]\([^()\n]*\)|(?<![\[}`])`([^`\n]+)`(?![`\]])")
 _BADGE = re.compile(r"\{bdg-link-secondary\}`cobrapy <" + re.escape(COBRA_INDEX) + r">`")
 _IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$")
 _SNAKE = re.compile(r"^[a-z][a-z0-9]+(?:_[a-z0-9]+)+$")
 _COBRA_TYPES = ("py:function", "py:method", "py:class", "py:attribute", "py:property")
-# Python names that mean something else on the guide pages: `main` is a
-# command-line entry point in the package and a branch name in the prose.
-_NOT_LINKED = {"main"}
 
 
 class Linker:
@@ -57,7 +56,9 @@ class Linker:
         for obj in collect_python():
             packages.setdefault(obj["name"], set()).add(obj["package"])
         # A name defined in two packages has no single target: leave it unlinked.
-        self.python = {name: next(iter(pk)) for name, pk in packages.items() if len(pk) == 1}
+        self.python = {
+            name: next(iter(pk)) for name, pk in packages.items() if len(pk) == 1 and name not in PROJECT.unlinked_names
+        }
         self.cobra = self._cobra_index(cobra_inventory or {})
         self.counts = {"matlab": 0, "python": 0, "cobrapy": 0, "badges": 0}
 
@@ -81,14 +82,12 @@ class Linker:
                         best[key] = rank
         return {key: url for key, (_n, _f, url) in best.items()}
 
-    def target(self, token: str, in_badged_row: bool) -> tuple[str, str] | None:
+    def target(self, token: str, in_badged_row: bool, up: str = "../") -> tuple[str, str] | None:
         """(kind, href) for a code span, or None to leave it as it is."""
-        if token in _NOT_LINKED:
-            return None
         if token in self.matlab:
-            return "matlab", f"../api/matlab/{self.matlab[token]}.md#{slug(token)}"
+            return "matlab", f"{up}api/matlab/{self.matlab[token]}.md#{slug(token)}"
         if token in self.python:
-            return "python", f"../api/python/{self.python[token]}.md#{slug(token)}"
+            return "python", f"{up}api/python/{self.python[token]}.md#{slug(token)}"
         if not _IDENT.match(token):
             return None
         bare = token.removeprefix("cobra.")
@@ -98,7 +97,7 @@ class Linker:
                 return "cobrapy", url
         return None
 
-    def link_page(self, text: str) -> str:
+    def link_page(self, text: str, up: str = "../") -> str:
         out: list[str] = []
         in_fence = False
         seen: set[str] = set()
@@ -114,21 +113,30 @@ class Linker:
                 seen = set()
                 out.append(line)
                 continue
-            out.append(self._link_line(line, seen))
+            out.append(self._link_line(line, seen, up))
         return "\n".join(out)
 
-    def _link_line(self, line: str, seen: set[str]) -> str:
+    def link_counterparts(self, text: str, up: str) -> str:
+        """Link the names in the lines of an API page that give a counterpart in cobrapy."""
+        lines = text.split("\n")
+        return "\n".join(
+            self._link_line(line, set(), up) if line.startswith(": ") and _BADGE.search(line) else line for line in lines
+        )
+
+    def _link_line(self, line: str, seen: set[str], up: str = "../") -> str:
         if "`" not in line:
             return line
         in_table = line.lstrip().startswith("|")
-        badged = in_table and bool(_BADGE.search(line))
+        badged = bool(_BADGE.search(line)) and (in_table or line.startswith(": "))
         first_cobra: list[str] = []
 
         def replace(m: re.Match) -> str:
             raw = m.group(1)
+            if raw is None:
+                return m.group(0)
             token = raw.strip()
             token = token[:-2] if token.endswith("()") else token
-            found = self.target(token, badged)
+            found = self.target(token, badged, up)
             if found is None:
                 return m.group(0)
             kind, href = found
@@ -159,11 +167,14 @@ def setup(app):
     state: dict[str, Linker] = {}
 
     def on_source_read(app, docname, source):
-        if not docname.startswith("guide/"):
+        if docname.startswith("release-notes/"):
             return
         if "linker" not in state:
             state["linker"] = Linker(_cobra_inventory(app))
-        source[0] = state["linker"].link_page(source[0])
+        if docname.startswith("api/"):
+            source[0] = state["linker"].link_counterparts(source[0], "../" * docname.count("/"))
+            return
+        source[0] = state["linker"].link_page(source[0], "../" * docname.count("/"))
 
     def on_build_finished(app, exception):
         if "linker" in state:

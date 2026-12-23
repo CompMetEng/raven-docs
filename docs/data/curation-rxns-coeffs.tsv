@@ -1,0 +1,5 @@
+rxnIdx	rxnNames	metNames	comps	coefficient
+1	Glycerol kinase	glycerol	c	-1
+1	Glycerol kinase	ATP	c	-1
+1	Glycerol kinase	glycerol monophosphate	c	1
+1	Glycerol kinase	ADP	c	1

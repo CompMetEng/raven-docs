@@ -24,6 +24,7 @@ get_by_id
 summary
 Configuration
 read_sbml_model
+remove_reactions
 add_boundary
 write_sbml_model
 flux_variability_analysis
@@ -49,6 +50,7 @@ save_yaml_model               # cobra.io.save_yaml_model, named in yaml-format.m
 
 # -- COBRA Toolbox (MATLAB) / cobrapy names mentioned only for comparison ---
 changeCobraSolver             # COBRA Toolbox, sets the solver RAVEN hands over to
+osenseStr                     # field of the COBRA Toolbox structure, objective sense
 # Named in flux-sampling-algorithms.md to explain what raven-toolbox/RAVEN's own
 # sampler filenames were chosen to avoid clashing with -- not RAVEN functions.
 chrrSampler
@@ -61,6 +63,7 @@ prove_abs_gap                 # ftinit argument, named in ftinit-determinism.md
 reference_reactions           # ftinit/fill_tasks argument, named in ftinit-determinism.md
 
 # -- RAVEN model struct fields and function arguments -----------------------
+removeUnusedGenes              # removeReactions argument
 allowExcretion                # findLeakMetabolite argument
 allowNewGenes                 # addRxns argument
 arrayData                     # the expression struct ftINIT and scoreModel take
@@ -163,8 +166,10 @@ rxnsToAdd
 stoichCoeffs
 allowNetProduction
 allow_net_production          # connect_blocked_reactions argument
+min_growth                    # fill_gaps_milp argument
 useModelConstraints
 maxTime                        # predictLocalization argument
+max_time
 time_limit                     # predict_localization / run_init / run_ftinit argument
 solve_time_limit               # prep_init_model / find_task_essential_reactions argument
 flux_eps                       # fseof argument
@@ -177,6 +182,9 @@ defaultUB                      # metaData field
 geckoLight                     # legacy metaData field spelling for gecko_light
 gecko_light                    # top-level YAML key, not a function
 deltaG                         # RAVEN model struct field / YAML field
+metDeltaG                     # RAVEN model field
+rxnDeltaG                     # RAVEN model field
+confidence_score              # YAML key of a reaction
 metFrom                        # RAVEN model struct field / YAML field
 rxnNotes                       # legacy RAVEN YAML reaction-notes field name
 rxnMiriams                     # RAVEN model struct field
@@ -185,9 +193,11 @@ yaml_roundtrip_smallyeast      # raven-gecko-parity scenario name, not a functio
 
 # -- tuned-parameters.md: raven-toolbox arguments named across the reference table --
 replace_max_bound              # random_sampling argument
+min_flux_width                # random_sampling argument
 loopless_good_reactions        # random_sampling argument
 min_flux                       # random_sampling argument
 max_attempts                   # random_sampling argument
+flux_bounds                    # random_sampling argument
 flux_tol                       # find_good_reactions argument
 max_fraction                   # fseof argument
 correlation_threshold          # fseof argument
@@ -211,6 +221,19 @@ remove_orphans                 # remove_genes argument
 mets_by                        # add_reactions_from_equations argument
 ignore_direction                # find_duplicate_reactions argument
 only_to_existing                # add_transport_reactions argument
+ignoreDirection                 # findDuplicateRxns argument
+deleteOriginal                  # copyToComps argument
+traceMaterial                   # traceFluxPath argument
+trace_material                  # trace_flux_path argument
+excludeMets                     # traceFluxPath argument
+exclude_mets                    # trace_flux_path argument
+carbonOnly                      # traceFluxPath argument
+carbon_only                     # trace_flux_path argument
+metabolite_list                 # compare_fluxes argument
+production_envelope             # cobrapy function
+locus_tag                       # column of the table of get_gene_data
+old_locus_tag                   # column of the table of get_gene_data
+output_file                     # get_gene_data argument
 close_boundaries                # check_tasks / find_task_essential_reactions argument
 isozyme_scoring                 # score_reactions_from_genes argument
 complex_scoring                 # score_reactions_from_genes argument
@@ -225,7 +248,6 @@ removeBlockedRxns               # removeGenes argument (MATLAB)
 # -- variables and identifiers used in worked examples ----------------------
 modelKO                       # guide/fba.md, the copied model in 4.4
 ethOUT                        # smallYeast.yml reaction id, the ethanol exchange
-iAL1006                       # model name in legacy tutorial 1
 modelA                        # a stand-in model name in prose
 modelB
 bmOUT
@@ -262,6 +284,13 @@ cross_reference
 object_id
 
 # -- raven-toolbox keyword arguments named in the guide ---------------------
+good_reactions                 # random_sampling argument
+metabolite_name                # field of a component in the biomass configuration
+metabolite_mass                # field of a component in the biomass configuration
+base_metabolite                # merge_compartments argument
+main_branch_flag               # export_for_git argument
+min_nr_fluxes                  # find_leak_metabolite argument
+overwrite_with_empty           # batch_curate_from_tsv argument
 allow_new_mets                # add_reactions_from_equations argument
 allow_new_genes               # add_reactions_from_equations argument
 delete_no_flux                # simplify_model argument
@@ -441,7 +470,6 @@ parse_hmmscan_tblout          # imported by analyze_hmm_cutoffs.py; not in query
 cannot_connect                # output of connect_blocked_reactions
 ml_prep                       # MATLAB script of the validation study
 fastLP                        # value of the algorithm option of fillGaps
-swiftLP                       # value of the algorithm option of fillGaps
 gapfillMILP                   # value of the algorithm option of fillGaps
 cannotConnect                 # output of fillGaps
 newModel                      # output of fillGaps
@@ -524,3 +552,44 @@ load_ec_model                # geckopy function
 gecko_format                 # key of the metaData of an ecModel file
 artefact_dir                 # parameter of get_kegg_model_for_organism_from_artefacts
 preferred_order              # get_model_from_homology argument
+slime_layer                  # key of the lipids section of a lipid config.yml
+chain_names                   # key of the lipid_conversion profile
+
+# -- names on the CRHMC sampling page ------------------------------------------
+minFluxWidth                  # sampleCRHMC argument
+fluxBounds                    # sampleCRHMC argument and info field
+rhatMax                       # field of the info output of sampleCRHMC
+nDimensions                   # field of the info output of sampleCRHMC
+fixedRxns                     # field of the info output of sampleCRHMC
+thinFreeRxns                  # field of the info output of sampleCRHMC
+terminateReason               # field of the info output of sampleCRHMC
+fallbackReason                # field of the info output of sampleCRHMC
+nSamples                      # argument of sampleACHR, sampleCHRR and sampleCRHMC
+fixedWidthTol                 # argument of sampleCHRR
+mveConverged                  # field of the info output of sampleCHRR
+solverThreshold               # sampleCRHMC argument
+ipmDistanceTol                # presolve option of the PolytopeSampler code
+makeAnaerobic                 # argument of simulateConditions
+make_anaerobic                # argument of simulate_conditions
+changeProteinBiomass          # argument of simulateConditions
+change_protein_biomass        # argument of simulate_conditions
+delete_dead_end               # argument of simplify_model
+delete_duplicates             # argument of simplify_model
+delete_zero_interval          # argument of simplify_model
+scale_with                    # field of BiomassComponent and of a component of the biomass configuration
+keep_gene_free                # get_model_from_homology argument
+sortReversible                # sortModel argument
+load_yaml_model               # cobra.io.load_yaml_model, named in yaml-format.md
+euk90_kegg116                 # suffix of the dataDir folder of RAVEN 2
+prok90_kegg116                # suffix of the dataDir folder of RAVEN 2
+
+# -- arguments named on the parameter-tuning pages ----------------------------
+bigM                          # gapFillMILP argument
+compartment_map               # load_compartments argument
+feasTol                       # optimizeProb parameter
+min_growth                    # fill_gaps_milp argument
+multi_compartment_penalty     # predict_localization argument
+multiCompartmentPenalty       # assignCompartments argument
+not_restored                  # status of fill_gaps_milp
+prodWeight                    # runINIT argument
+skipScaling                   # prepINITModel argument

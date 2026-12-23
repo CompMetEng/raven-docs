@@ -167,7 +167,7 @@ venv.bak/
 # API reference pages, generated at build time by scripts/gen_api_pages.py
 docs/api/matlab/*.md
 docs/api/python/*.md
-docs/matlab-vs-python.md
+docs/find-a-function.md
 
 # mypy
 .mypy_cache/

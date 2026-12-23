@@ -15,9 +15,9 @@ A release has the name `kegg<N>`, with `N` the KEGG release number, and four ass
 | `kegg<N>_core.tar.gz` | the gene-free reference model as gzipped YAML and the relational tables as gzipped TSV, among them `organism_gene_ko` |
 | `kegg<N>_eukaryotes.hmm.gz` | the profile HMM library of the eukaryotic organisms |
 | `kegg<N>_prokaryotes.hmm.gz` | the profile HMM library of the prokaryotic organisms |
-| `kegg<N>_taxonomy.gz` | the KEGG `taxonomy` file, which assigns each organism to a domain and which `PhylDist` reads |
+| `kegg<N>_taxonomy.gz` | the KEGG `taxonomy` file, which assigns each organism to a domain and which `phyl_dist` reads |
 
-Each library holds one profile per KO in ASCII HMMER format, compressed with gzip. It is not indexed with `hmmpress`: `hmmsearch` reads the decompressed file, the gzip file is roughly ten times smaller than a binary index, MATLAB and Python read the same file, and the file stays readable across HMMER versions. The native Windows build of `hmmsearch` is an older version (3.3.2) than the Linux and macOS builds.
+Each library holds one profile per KO in ASCII HMMER format, compressed with gzip. It is not indexed with `hmmpress`, because `hmmsearch` reads the decompressed file.
 
 Release tags are immutable. A release that is published under a name is not changed afterwards, and a correction becomes a new release.
 
@@ -35,11 +35,11 @@ The downloader reads the KEGG credentials from `~/.netrc` and takes none on the 
 machine ftp.kegg.net login YOUR_KEGG_USER password YOUR_KEGG_PASSWORD
 ```
 
-The host must be `ftp.kegg.net`, and Python's `netrc` parser refuses a file that others can read. To keep the credentials outside the home directory, pass `netrc_path=` to `download_kegg_dump`. A secret manager can pass the credentials at run time as `auth=("USER", "PASSWORD")`; a literal password never belongs in committed code.
+The host must be `ftp.kegg.net`. The downloader does not check the mode of the file. To keep the credentials outside the home directory, pass `netrc_path=` to `download_kegg_dump`. A secret manager can pass the credentials at run time as `auth=("USER", "PASSWORD")`; a literal password never belongs in committed code.
 
 ## Update procedure
 
-The commands below use `kegg120`. Replace it with the name of the release.
+Replace `kegg<N>` in the commands below with the name of the new release. The name of a published release cannot be used again.
 
 ### 1. Download the KEGG dump
 
@@ -55,7 +55,7 @@ The function fetches the reaction, compound, glycan and KO archives, the proteom
 
 ```bash
 python scripts/build_kegg_artefacts.py --keggdb keggdb --out artefacts \
-    --version kegg120 --hmms --threads 16
+    --version kegg<N> --hmms --threads 16
 ```
 
 The script parses the dump into the reference model and the tables, builds the library of each domain from the sequences of the KOs, and arranges the four assets in `artefacts`. With `--hmms`, `--domains` restricts the libraries to the listed domains (`prokaryotes`, `eukaryotes`).
@@ -66,7 +66,7 @@ The working directory holds one FASTA file and one profile per KO. On a file sys
 
 ### 3. Check the assets
 
-- The four files of the table exist in `artefacts`, and their sizes are of the same order as the previous release (49 MB, 135 MB, 155 MB and 0.2 MB for `kegg118`).
+- The four files of the table exist in `artefacts`, and their sizes are of the same order as the previous release (51 MB, 140 MB, 159 MB and 0.2 MB for `kegg120`).
 - The number of profiles in a library is the number of lines that start with `NAME` in the decompressed file. Compare it with the previous release.
 - Extract `kegg<N>_core.tar.gz` into a folder, and decompress `kegg<N>_eukaryotes.hmm.gz`. Reconstruct a draft for an organism that KEGG contains, for example *S. cerevisiae*, with `get_kegg_model_for_organism_from_artefacts("sce", artefact_dir=<folder>)`, and search its proteome against the eukaryotic library with `get_kegg_model_from_sequences_with_artefacts(<fasta>, artefact_dir=<folder>, library=<decompressed library>)`. Without `artefact_dir` (and `library`), the functions fetch the release that the registry names. The assignment of the search should resemble the KEGG assignment of the organism. Both functions are described in [Reconstruction from KEGG](../guide/kegg.md).
 - Record the KEGG release and the versions of HMMER, MAFFT and CD-HIT of the build.
@@ -74,11 +74,11 @@ The working directory holds one FASTA file and one profile per KO. On a file sys
 ### 4. Publish the assets
 
 ```bash
-python scripts/publish_to_toolbox_assets.py --dry-run release --tag kegg120 --dir artefacts
-python scripts/publish_to_toolbox_assets.py release --tag kegg120 --dir artefacts
+python scripts/publish_to_toolbox_assets.py --dry-run release --tag kegg<N> --dir artefacts
+python scripts/publish_to_toolbox_assets.py release --tag kegg<N> --dir artefacts
 ```
 
-The first command prints the `gh` calls without running them. The second creates the release `kegg120` in `toolbox-assets` and uploads the four assets. A rerun uploads the assets that are missing and leaves the others as they are.
+The first command prints the `gh` calls without running them. The second creates the release `kegg<N>` in `toolbox-assets` and uploads the four assets. A rerun uploads the assets that are missing and leaves the others as they are.
 
 ### 5. Update the manifest and the registry
 
@@ -86,43 +86,20 @@ The manifest `data/manifest.json` is the single source of truth for the checksum
 
 ```bash
 python scripts/make_registry_snippet.py manifest --manifest data/manifest.json \
-    --target data --dataset kegg --version kegg120 --dir artefacts --tag kegg120
+    --target data --dataset kegg --version kegg<N> --dir artefacts --tag kegg<N>
 python scripts/make_registry_snippet.py sync
-python scripts/publish_to_toolbox_assets.py release --tag manifest-v<N> data/manifest.json
+python scripts/publish_to_toolbox_assets.py release --tag manifest-v<M> data/manifest.json
 ```
 
-The first command computes the URL, the SHA-256 sum and the size of each asset and writes them to the manifest. It replaces the whole entry of the dataset, so `--description`, `--license` and `--source` repeat the values of the existing entry. The second regenerates the registry that raven-toolbox includes from the manifest. The third publishes the manifest as a new snapshot. The number of the snapshot is the next number after the newest `manifest-v<M>` release in `toolbox-assets`.
+The first command computes the URL, the SHA-256 sum and the size of each asset and writes them to the manifest. It replaces the whole entry of the dataset, so `--description`, `--license` and `--source` repeat the values of the existing entry. The second regenerates the registry that raven-toolbox includes from the manifest. The third publishes the manifest as a new snapshot. The number `<M>` of the snapshot is the next number after the newest `manifest-v` release in `toolbox-assets`.
 
 ### 6. Point the toolboxes to the new release
 
-- **raven-toolbox:** commit the changes to `data/manifest.json` and `src/raven_toolbox/data.py`, and open a pull request. raven-toolbox pins the manifest of its release, so users receive the new KEGG release with the next raven-toolbox release. The environment variable `RAVEN_PYTHON_MANIFEST` points an installed raven-toolbox to a newer manifest.
-- **RAVEN:** write the new release name in the first line of `src/reconstruction/kegg/KEGG_VERSION.md`, which `keggDataVersion` reads, and change the manifest URL in `fetchToolboxAsset` to the new snapshot. RAVEN reads the manifest once per session; the header comment of `fetchToolboxAsset.m` names the snapshot as well.
+- **raven-toolbox:** commit the changes to `data/manifest.json` and `src/raven_toolbox/data.py`, and open a pull request. raven-toolbox pins the manifest of its release, so users receive the new KEGG release with the next raven-toolbox release. In an installed raven-toolbox, `raven_toolbox.manifest.load_into_registries("<path or URL>")` loads a newer manifest for the current session.
+- **RAVEN:** write the new release name in the first line of `src/reconstruction/kegg/KEGG_VERSION.md`, which `keggDataVersion` reads, and change the manifest URL in `fetchToolboxAsset` to the new snapshot. RAVEN reads the manifest once per session; the header comment of `fetchToolboxAsset.m` names the snapshot as well. Change `MANIFEST_URL` in `.github/scripts/assemble_offline_software.py` too, because the build of the full package stops when the KEGG release of that manifest differs.
 - **raven-docs:** update the sizes in [Download data and binaries](data-and-binaries.md), and rerun the examples of [Reconstruction from KEGG](../guide/kegg.md) with the new release. That page quotes the release, the counts of the drafts and the timings.
 
 A new KEGG release changes the drafts. Adopt it in a release of the toolboxes after a review of the changes in the drafts of a few organisms against the previous release.
-
-## Format of the assets
-
-The tables are gzipped TSV and the reference model is gzipped YAML. The assets use gzip throughout, including the large `organism_gene_ko` table, because MATLAB reads gzip with its built-in `gunzip` and has no `xz` dependency. Both toolboxes share the files, so a format that MATLAB reads at a high cost is excluded. The files are larger, and a user downloads them once per release.
-
-The table `organism_gene_ko` is sorted by `(organism, gene)`. The order places the gene identifiers of one organism next to each other, compresses better and matches the by-organism queries of both toolboxes. The sort is an external merge sort bounded by `chunk_rows`, so it stays within memory at the scale of KEGG.
-
-Parquet would be smaller and typed, and MATLAB reads it natively since R2019a, but it needs the package `pyarrow` in Python. It becomes a candidate if the load time is the bottleneck and the size is not, or if either toolbox starts to read columns repeatedly. SQLite is excluded, because MATLAB needs the Database Toolbox to read it, which removes the property of the same files in both languages without extra dependencies.
-
-## Run the build on a cluster
-
-A batch job runs the build script with a time limit that covers the longest expected run. A resubmission of the same job continues where the previous job stopped. An example for Slurm:
-
-```bash
-#!/bin/bash
-#SBATCH -A <account>
-#SBATCH -n 16
-#SBATCH -t 7-00:00:00
-#SBATCH -J kegg-assets
-
-python scripts/build_kegg_artefacts.py --keggdb keggdb --out artefacts \
-    --version kegg120 --hmms --threads 16
-```
 
 ## See also
 
