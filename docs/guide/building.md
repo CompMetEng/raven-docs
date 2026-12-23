@@ -10,6 +10,8 @@ A model built by hand needs metabolites, a reaction, a gene association and exch
 | `addRxns` | `add_reactions_from_equations` | add reactions from equation strings |
 | `addGenesRaven` | created from the gene rule {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | add genes |
 | `addExchangeRxns` | `Model.add_boundary` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | add exchange reactions |
+| `copyToComps` | `copy_to_compartment` | copy or move reactions to another compartment |
+| `addTransport` | `add_transport_reactions` | add transport reactions between compartments |
 | `constructEquations` | `Reaction.reaction` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | read the equations back |
 
 Both toolboxes take a reaction as an equation string and derive the stoichiometry from it, which avoids writing a column of the stoichiometric matrix by hand.
@@ -369,6 +371,102 @@ ethanol: 4.0
 ::::
 
 One sucrose gives two hexoses, and each hexose gives two ATP and two ethanol, which is the known yield of fermentation. A higher yield points to a reaction that makes ATP or NAD⁺ without a cost, and [Errors hidden by cofactors](quality-control.md#errors-hidden-by-cofactors) shows how such a reaction is found.
+
+## Adding a compartment
+
+All reactions of the example are in the compartment `e`, which also holds the exchange reactions. `copyToComps` (Python `copy_to_compartment`) copies reactions to another compartment and makes the compartment if it is missing. The example moves the pathway to a cytosol, `c`, and leaves the exchange reactions and `r1` (invertase, which yeast secretes) in `e`.
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+outside = {'r1', 'sucroseIN', 'waterEX', 'pyruvateOUT', 'co2OUT', 'ethanolOUT'};
+inside = setdiff(glycolysis.rxns, outside, 'stable');
+compartments = copyToComps(glycolysis, 'c', 'rxns', inside, ...
+    'deleteOriginal', true, 'compNames', {'cytosol'});
+eqn = constructEquations(compartments, {'PYK_c'});
+fprintf('%s\n', eqn{1});
+sol = solveLP(compartments);
+fprintf('ATP yield: %.1f\n', abs(sol.f));
+```
+
+```text
+ADP[c] + PEP[c] => ATP[c] + pyruvate[c]
+ATP yield: 0.0
+```
+
+A copy has the id of the original with the compartment as suffix. Without `deleteOriginal`, the original reactions stay in the model.
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+from raven_toolbox.manipulation import copy_to_compartment
+
+outside = {"r1", "sucroseIN", "waterEX", "pyruvateOUT", "co2OUT", "ethanolOUT"}
+inside = [rxn.id for rxn in glycolysis.reactions if rxn.id not in outside]
+compartments, new_rxns, new_mets = copy_to_compartment(
+    glycolysis, inside, "c", target_compartment_name="cytosol", delete_original=True)
+print(compartments.reactions.PYK_c.build_reaction_string(use_metabolite_names=True))
+compartments.objective = "ATPM_c"
+print(f"ATP yield: {abs(compartments.slim_optimize()):.1f}")
+```
+
+```text
+ADP + PEP --> ATP + pyruvate
+ATP yield: 0.0
+```
+
+A copy has the id of the original with the compartment as suffix. Without `delete_original=True`, the original reactions stay in the model. The function returns a new model with the ids of the new reactions and metabolites, and `glycolysis` is unchanged.
+:::
+::::
+
+The yield is zero, because the hexoses do not reach the cytosol and the products do not leave it. `addTransport` (Python `add_transport_reactions`) adds one transport reaction for each metabolite name.
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+[compartments, transports] = addTransport(compartments, 'e', 'c', ...
+    'metNames', {'glucose', 'fructose', 'H2O', 'CO2', 'ethanol'});
+eqn = constructEquations(compartments, transports(1));
+fprintf('%d transport reactions, the first is %s\n', numel(transports), eqn{1});
+sol = solveLP(compartments);
+fprintf('ATP yield: %.1f\n', sol.f);
+```
+
+```text
+No rxns ids with prefix "tr_" currently exist in the model. The first new id will be "tr_0001"
+NOTE: The added transport reactions will be added to the first compartment
+5 transport reactions, the first is glucose[e] <=> glucose[c]
+ATP yield: 4.0
+```
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+from raven_toolbox.manipulation import add_transport_reactions
+
+transports = add_transport_reactions(
+    compartments, "e", "c", ["glucose", "fructose", "H2O", "CO2", "ethanol"])
+print(f"{len(transports)} transport reactions, the first is",
+      transports[0].reaction)
+print(f"ATP yield: {compartments.slim_optimize():.1f}")
+```
+
+```text
+5 transport reactions, the first is m2 <=> m2_c
+ATP yield: 4.0
+```
+
+`m2` is glucose, and its copy in the cytosol has the suffix `_c`.
+:::
+::::
+
+The yield is the same as in one compartment. The transport reactions are reversible, have no gene and cost no energy. A transporter that uses ATP or a proton gradient changes the yield, so it is added as a reaction with its own equation. Without a list of names, a transport reaction is added for every metabolite that is in both compartments, which connects them completely, cofactors included.
 
 :::{admonition} Troubleshooting
 :class: warning

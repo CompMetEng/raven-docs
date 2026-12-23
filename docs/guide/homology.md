@@ -277,7 +277,7 @@ A homology draft is a set of claims about the reactions of the organism. Three s
 :::{admonition} Troubleshooting
 :class: warning
 
-- The identifiers do not match. The FASTA headers must contain the gene identifiers of the template model, and the template id must equal the id given to the search. `getModelFromHomology` (Python `get_model_from_homology`) stops with an error when the template id differs, and when fewer than 5 % of the genes of a template are in its hits.
+- The identifiers do not match. The FASTA headers must contain the gene identifiers of the template model, and the template id must equal the id given to the search. `getModelFromHomology` (Python `get_model_from_homology`) stops with an error when the template id differs, and when fewer than 5 % of the genes of a template are in its hits. [Protein sequences and gene identifiers](protein-sequences.md) shows how the identifiers are changed.
 - UniProt headers are not accepted as gene ids. Gene ids that contain whitespace, parentheses, `|` or `&` cannot be written into a gene rule, and `getModelFromHomology` (Python `get_model_from_homology`) stops with an error. Reduce a header such as `sp|P33284|HXK_KLULA` to the accession before the search.
 - One template has the bias of one organism. Every reaction of the draft comes from the template, so the draft cannot have anything that the template lacks. Several templates, with the closest organism first, spread the risk.
 - Absence is read as evidence. A missing reaction means that no acceptable hit was found, and it does not show that the organism lacks the capability. Sequencing gaps, divergent sequences and short proteins look the same.

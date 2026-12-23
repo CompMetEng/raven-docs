@@ -29,7 +29,7 @@ A reconstruction needs these files and data:
 | Growth medium | step 4 | glucose and oxygen |
 | Measured growth rates, uptake rates and excretion rates | steps 5 and 8 | none; step 5 uses an assumed growth rate |
 
-The gene identifiers in the FASTA file of the template must equal those in the template model. Several templates can be combined when they use the same identifiers for metabolites, reactions and compartments.
+The gene identifiers in the FASTA file of the template must equal those in the template model. [Protein sequences and gene identifiers](protein-sequences.md) downloads such files and changes the identifiers. Several templates can be combined when they use the same identifiers for metabolites, reactions and compartments.
 
 [Reconstruction from KEGG](kegg.md) replaces steps 1 and 2 when no curated model of a related organism exists. The draft from KEGG has one compartment, and its gene rules do not distinguish the subunits of a complex from isozymes.
 

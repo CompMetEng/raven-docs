@@ -1,6 +1,6 @@
 # Quality control
 
-A model that loads and solves can be wrong. Four checks come before a result is trusted: the structure is sound, the reactions balance, no part of the network is disconnected, and the model cannot make mass from nothing.
+A model that loads and solves can be wrong. Four checks come before a result is trusted: the structure is sound, the reactions balance, no part of the network is disconnected, and the model cannot make mass from nothing. Two more find duplicate reactions and gene rules in an unusual form.
 
 ## Functions
 
@@ -12,6 +12,8 @@ A model that loads and solves can be wrong. Four checks come before a result is 
 | `canExchange` | `gap_report` | metabolites that the model can make or consume with its medium |
 | `findLeakMetabolite` | `find_leak_metabolite`, `gap_report` | mass produced from nothing |
 | `gapReport` | `gap_report` | one summary of the gaps |
+| `findDuplicateRxns` | `find_duplicate_reactions` | reactions with the same stoichiometry |
+| `findPotentialErrors` | `find_non_dnf_grrules` | gene rules that are not a list of alternative complexes |
 | `addRxns` | `add_reactions_from_equations` | temporary reactions for the test of the cofactors |
 
 ## Setup
@@ -358,6 +360,88 @@ products with free cofactors: 1000
 The model makes ethanol from nothing. `ADH1` makes two ethanol from one acetaldehyde, and `ADH2` turns one of them into acetaldehyde again. `ADH1` needs NADH and `ADH2` makes NADPH, so the pair is inactive until the cofactors are free. The correct coefficient of ethanol in `ADH1` is 1. The same test on `smallYeast` gives no product.
 
 The three reactions leave out water and protons, and they are removed after the test, because a model that keeps them has free energy.
+
+## Duplicate reactions
+
+A reaction that is in the model twice, often under identifiers from two databases, doubles the capacity of the step and splits its gene rule. `findDuplicateRxns` (Python `find_duplicate_reactions`) compares the stoichiometry of all reactions. Two reactions that are the reverse of each other count as duplicates by default, and `ignoreDirection` (Python `ignore_direction`) set to `false` leaves them out.
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+pairs = findDuplicateRxns(good);
+for i = 1:size(pairs, 1)
+    fprintf('%s and %s\n', good.rxns{pairs(i, :)});
+end
+```
+
+```text
+ethOUT and ethIN
+SDH and FRDS2
+```
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+from raven_toolbox.manipulation import find_duplicate_reactions
+
+for group in find_duplicate_reactions(good):
+    print(" and ".join(rxn.id for rxn in group))
+```
+
+```text
+ethOUT and ethIN
+SDH and FRDS2
+```
+:::
+::::
+
+Both pairs in `smallYeast` are reverse reactions, and neither is an error: `ethOUT` and `ethIN` are the secretion and the uptake of ethanol, and `SDH` and `FRDS2` are different enzymes. Names, bounds and gene rules are not compared, so each pair is checked by hand. `contractModel` (Python `contract_model`) merges duplicates in the same direction ([Combining and simplifying models](combining.md)). It does not merge two irreversible reactions in opposite directions, such as these pairs.
+
+## Form of the gene rules
+
+A gene rule in the form of a list of alternative enzyme complexes, `(A and B) or C`, is read in the same way by every function. `findPotentialErrors` (Python `find_non_dnf_grrules`) lists the rules with an `or` inside an `and`. The rules of the example model are correct, so the example changes one in a copy.
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+wrongRule = changeGrRules(good, {'PFK'}, {'YGR240C and (YMR205C or YBR196C)'});
+issues = findPotentialErrors(wrongRule);
+for i = 1:numel(issues)
+    fprintf('%s: %s\n', issues(i).rxn, issues(i).grRule);
+end
+```
+
+```text
+PFK: YGR240C and (YMR205C or YBR196C)
+```
+
+Despite its name, `findPotentialErrors` checks only the gene rules. It also lists rules that cannot be parsed.
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+from raven_toolbox.manipulation import change_gene_reaction_rules
+from raven_toolbox.utils import find_non_dnf_grrules
+
+wrong_rule = good.copy()
+change_gene_reaction_rules(wrong_rule, {"PFK": "YGR240C and (YMR205C or YBR196C)"})
+for issue in find_non_dnf_grrules(wrong_rule):
+    print(f"{issue.reaction_id}: {issue.gpr}")
+```
+
+```text
+PFK: YGR240C and (YMR205C or YBR196C)
+```
+:::
+::::
+
+Such a rule can be correct biology, for example a complex with one subunit that has two isoforms. [Normalising a gene rule](editing.md#normalising-a-gene-rule) shows how it is written as separate complexes.
 
 ## Comparison with a trusted model
 
