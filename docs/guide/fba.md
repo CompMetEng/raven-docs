@@ -180,11 +180,13 @@ fprintf('back to aerobic: %.4f /h\n', sol.f);
 ```
 
 ```text
-anaerobic: 0.0000 /h
+anaerobic: -0.0000 /h
 back to aerobic: 0.0809 /h
 ```
 
 `'eq'` sets both bounds, so one call closes the reaction in both directions.
+
+The solver returns -6.7e-13, which is zero within its tolerance and is printed as `-0.0000`.
 
 :::
 :::{tab-item} 🐍 Python

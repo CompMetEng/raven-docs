@@ -66,7 +66,7 @@ end
 ```
 
 ```text
-growth 0.0000: ethanol 0.000 to 2.000
+growth -0.0000: ethanol 0.000 to 2.000
 growth 0.0305: ethanol 0.000 to 1.574
 growth 0.0611: ethanol 0.000 to 1.122
 growth 0.0916: ethanol 0.000 to 0.575
