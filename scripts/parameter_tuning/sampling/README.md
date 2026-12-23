@@ -1,8 +1,20 @@
-# Sampling convergence calibration
+# Sampling convergence
 
-Scripts for the sampling convergence page of the parameter-tuning documentation: autocorrelation within one ACHR chain on yeast-GEM at three thinning values (S1), agreement between chains (R-hat) for ACHR and CHRR on e_coli_core and yeast-GEM (S2 to S6), and `random_objective` with `replace_max_bound` on yeast-GEM (S7). The R-hat runs use `scripts/analyze_sampling_convergence.py` of raven-toolbox.
+## Agreement of independent runs on five models
 
-## Inputs and environment
+| Script | Use |
+| --- | --- |
+| `sample_matlab.m` | Runs of `randomSampling`, one line `model;tag;method;name=value,...` per run in the file named by `RUNS`. The method `prep` comes first: it calculates the flux ranges and selects the compared reactions |
+| `sample_python.py` | One run of `random_sampling` or `sample_crhmc`, given as its argument in the same format. The tag starts with `py-` |
+| `evaluate.py <model>` | R-hat, Z between runs, independent samples, comparison with the reference runs and between the toolboxes |
+
+The current folder has `<model>.yml` and `<model>.spec.json` (the changed bounds as `rxn`, `lb` and `ub`, and the growth reaction as `obj`). `WORK` has a folder `s` for the samples. `THREADS` is the number of threads. The tags are the setting and the seed, for example `crhmc-s1`, `achr1000-s1` (thinning 1000) and `ref101` (reference).
+
+## Earlier runs in raven-toolbox
+
+Autocorrelation within one ACHR chain on yeast-GEM at three thinning values (S1), agreement between chains (R-hat) for ACHR and CHRR on e_coli_core and yeast-GEM (S2 to S6), and `random_objective` with `replace_max_bound` on yeast-GEM (S7). The R-hat runs use `scripts/analyze_sampling_convergence.py` of raven-toolbox.
+
+### Inputs and environment
 
 | Variable | Meaning |
 | --- | --- |
@@ -16,7 +28,7 @@ Scripts for the sampling convergence page of the parameter-tuning documentation:
 
 Python needs cobra 0.32.1, optlang 1.9.1 and gurobipy 13.0.3. Every run uses 12 cores (the post-hoc run uses 1); memory is 32 GB for S2 to S7 and 16 GB for S1.
 
-## Commands
+### Commands
 
 ```bash
 export STUDY=... RAVEN_TOOLBOX_DIR=... DATA=... Y4105=... Y4102=... ECORE=...
@@ -80,7 +92,7 @@ python posthoc_checks.py --achr-pickle $(ls $DATA/S2_ecore_achr_m4_n300_t100/cha
 
 Chain seeds are 0 to m-1 (fixed in `analyze_sampling_convergence.py`). S1 and S7 use seed 0; the seed-spread loop adds seeds 1 to 3. Logs and chain files go to `$DATA`, tables to `$STUDY/results`.
 
-## Outputs
+### Outputs
 
 | File | Content |
 | --- | --- |
