@@ -220,6 +220,19 @@ remove_orphans                 # remove_genes argument
 mets_by                        # add_reactions_from_equations argument
 ignore_direction                # find_duplicate_reactions argument
 only_to_existing                # add_transport_reactions argument
+ignoreDirection                 # findDuplicateRxns argument
+deleteOriginal                  # copyToComps argument
+traceMaterial                   # traceFluxPath argument
+trace_material                  # trace_flux_path argument
+excludeMets                     # traceFluxPath argument
+exclude_mets                    # trace_flux_path argument
+carbonOnly                      # traceFluxPath argument
+carbon_only                     # trace_flux_path argument
+metabolite_list                 # compare_fluxes argument
+production_envelope             # cobrapy function
+locus_tag                       # column of the table of get_gene_data
+old_locus_tag                   # column of the table of get_gene_data
+output_file                     # get_gene_data argument
 close_boundaries                # check_tasks / find_task_essential_reactions argument
 isozyme_scoring                 # score_reactions_from_genes argument
 complex_scoring                 # score_reactions_from_genes argument

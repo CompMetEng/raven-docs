@@ -10,7 +10,9 @@ Curation consists mostly of edits: a wrong stoichiometry, a superseded gene asso
 | `changeGrRules` | `change_gene_reaction_rules` | set or extend gene associations |
 | `standardizeGrRules` | none | write the gene rules in one form |
 | `grRuleToDNF` | `gpr_to_dnf` | list the alternative complexes of a gene rule |
-| `setParam` | `Reaction.bounds` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | change bounds and objective |
+| `renameModelGenes` | `rename_model_genes` | replace gene identifiers with a table |
+| `replaceMets` | `replace_metabolite` | merge one metabolite into another |
+| `setParam` | `Reaction.bounds` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>`, `set_variance_bounds` | change bounds and objective |
 | `removeReactions` | `Model.remove_reactions` {bdg-link-secondary}`cobrapy <https://cobrapy.readthedocs.io/en/latest/autoapi/cobra/index.html>` | delete reactions |
 | `removeMets` | `remove_metabolites` | delete metabolites |
 | `removeGenes`, `deleteUnusedGenes` | `remove_genes` | delete genes |
@@ -117,6 +119,107 @@ genes now: ['YBR196C', 'YLR354C']
 
 A gene that is not in the model is created. `replace=false` (Python `replace=False`) appends an isozyme to the rule and gives `(old) or (new)`, which records an additional catalyst. The default overwrites the rule. A reaction without a rule receives the new rule alone, without empty brackets.
 
+## Renaming genes
+
+A table with the old and the new identifiers renames genes in the whole model, for example from locus tags to gene names or to the identifiers of a new genome annotation. The table can also be the path of a tab-delimited file with a header line.
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+geneTable = table({'YBR196C'; 'YLR354C'}, {'PGI1'; 'TAL1'}, ...
+    'VariableNames', {'locus', 'name'});
+[~, renamed] = evalc('renameModelGenes(model, geneTable, ''locus'', ''name'')');
+disp(renamed.grRules{idx});
+```
+
+```text
+PGI1 or TAL1
+```
+
+`evalc` keeps the progress messages and the list of unchanged genes out of the example.
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+import pandas as pd
+
+from raven_toolbox.curation import rename_model_genes
+
+gene_table = pd.DataFrame({"locus": ["YBR196C", "YLR354C"], "name": ["PGI1", "TAL1"]})
+renamed = model.copy()
+result = rename_model_genes(renamed, gene_table, "locus", "name")
+print(renamed.reactions.get_by_id("PGI").gene_reaction_rule)
+print(result.renamed, "renamed,", len(result.unmapped), "unchanged")
+```
+
+```text
+PGI1 or TAL1
+2 renamed, 59 unchanged
+```
+
+`result.unmapped` lists the unchanged genes. The function changes the model itself, so the example renames a copy.
+:::
+::::
+
+A gene without an entry in the table keeps its identifier. Two genes that get the same new identifier become one gene.
+
+## Merging two metabolites
+
+One compound can be in a model under two names, usually after two models or databases are combined. The reactions of the two entries are then not connected. The example adds such an entry for glucose 6-phosphate, with a second phosphoglucose isomerase, and merges it into the existing metabolite.
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+extra.mets = {'G6P_2'};
+extra.metNames = {'glucose-6-P'};
+extra.compartments = 'c';
+twice = addMets(model, extra);
+second.rxns = {'PGI_2'};
+second.equations = {'G6P_2 <=> F6P_c'};
+twice = addRxns(twice, second, 'eqnType', 1);
+
+[merged, removedRxns] = replaceMets(twice, 'G6P_2', 'G6P_c', 'identifiers', true);
+fprintf('%d -> %d metabolites\n', numel(twice.mets), numel(merged.mets));
+fprintf('removed: %s\n', strjoin(cellstr(removedRxns), ', '));
+```
+
+```text
+53 -> 52 metabolites
+removed: PGI_2
+```
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+from cobra import Metabolite
+
+from raven_toolbox.manipulation import add_reactions_from_equations, replace_metabolite
+
+merged = model.copy()
+merged.add_metabolites([Metabolite("G6P_2", name="glucose-6-P", compartment="c")])
+add_reactions_from_equations(merged, [{"id": "PGI_2", "equation": "G6P_2 <=> F6P_c"}])
+before = len(merged.metabolites)
+
+removed = replace_metabolite(merged, "G6P_2", "G6P_c", identifiers=True)
+print(f"{before} -> {len(merged.metabolites)} metabolites")
+print("removed:", ", ".join(removed))
+```
+
+```text
+53 -> 52 metabolites
+removed: PGI_2
+```
+:::
+::::
+
+The two isomerases are the same reaction after the merge, so one of them is removed. Duplicates that differ in reversibility both stay. With identifiers, as in the example, one metabolite is merged into the other, which keeps its name and annotation. By default the two arguments are names. Every metabolite with the old name then gets the name and annotation of the replacement, and all metabolites that share this name and a compartment are merged.
+
 ## Normalising a gene rule
 
 Rules that mix `and` and `or` in nested brackets are difficult to compare and to score. Disjunctive normal form is a flat `or` of `and` groups, one group per alternative complex. `grRuleToDNF` (Python `gpr_to_dnf`) converts one rule to this form and returns the complexes as lists. In MATLAB, `standardizeGrRules` writes the rules of a whole model with the same brackets and operators, and reports the rules that are not in disjunctive normal form without converting them.
@@ -175,7 +278,7 @@ fprintf('bounds: [%g %g]\n', model.lb(idx), model.ub(idx));
 bounds: [0 1000]
 ```
 
-`setParam` takes `'lb'`, `'ub'`, `'eq'`, `'obj'`, `'rev'`, `'var'` and `'unc'`. It applies a list of values to a list of reactions, or one value to all, in a single call.
+`setParam` takes `'lb'`, `'ub'`, `'eq'`, `'obj'`, `'rev'`, `'var'` and `'unc'`. It applies a list of values to a list of reactions, or one value to all, in a single call. `'var'` sets the bounds around a measured value, and its last argument is the total width in per cent, so 5 gives 97.5 % to 102.5 % of the value.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -189,6 +292,8 @@ print("bounds:", model.reactions.get_by_id("PGI").bounds)
 ```text
 bounds: (0, 1000)
 ```
+
+`set_variance_bounds(model, reactions, values, percent)` of raven-toolbox sets the bounds around measured values. `percent` is the total width, so 5 gives 97.5 % to 102.5 % of the value.
 :::
 ::::
 
