@@ -180,13 +180,12 @@ fprintf('back to aerobic: %.4f /h\n', sol.f);
 ```
 
 ```text
-anaerobic: -0.0000 /h
+anaerobic: 0.0000 /h
 back to aerobic: 0.0809 /h
 ```
 
 `'eq'` sets both bounds, so one call closes the reaction in both directions.
 
-The minus sign on the zero is a formatting artefact of an objective value of zero.
 :::
 :::{tab-item} 🐍 Python
 :sync: python

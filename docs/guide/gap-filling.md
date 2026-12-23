@@ -259,7 +259,7 @@ fprintf('filled growth %.4f\n', sol.f);
 ```
 
 ```text
-draft growth -0.0000
+draft growth 0.0000
 [Warning: ... were renamed: ...]
 
 added: HXK
