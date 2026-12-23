@@ -366,6 +366,8 @@ _MATLAB_DRIVER = """function docs_run(docsrun_harness)
 % captured text is stable.
 feature('hotlinks', 'off');
 warning('off', 'backtrace');
+% The warning about software graphics depends on the machine.
+warning('off', 'MATLAB:hg:AutoSoftwareOpenGL');
 if ~isempty(getenv('GUROBI_HOME'))
     addpath(fullfile(getenv('GUROBI_HOME'), 'matlab'));
 end
