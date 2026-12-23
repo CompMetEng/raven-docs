@@ -10,9 +10,6 @@ def main():
     m=read_yaml_model(n+'.yml'); J=json.load(open(n+'.spec.json')); C=json.load(open(f'{A}/{n}.cmp.json'))
     for r,l,u in zip(J['rxn'],J['lb'],J['ub']): m.reactions.get_by_id(r).bounds=(l,u)
     o={k:(int(v) if v.lstrip('-').isdigit() else float(v)) for k,v in (x.split('=') for x in opt.split(','))}; info=None; w=[]
-    if method=='prep_good':
-        from raven_toolbox.analysis.sampling import find_good_reactions
-        t=time.time(); g=find_good_reactions(m); json.dump(sorted(g),open(f'{A}/{n}.good.json','w')); print('RES '+json.dumps(dict(model=n,tag=tag,good=len(g),time=time.time()-t))); return
     t=time.time(); c0=time.process_time()
     with warnings.catch_warnings(record=True) as W:
         warnings.simplefilter('always')

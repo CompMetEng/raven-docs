@@ -100,7 +100,7 @@ Studies:
 | `minFluxWidth` of `sampleCRHMC` (Python `min_flux_width`) | 1e-6 | Same distributions of ecYeastGEM from 1e-7 to 1e-4 |
 | `nBurnin` (Python `warmup`) | 1000 | For `chrr`; not tested |
 | `nObjectives` (Python `n_objectives`) | 2 | [Bordel et al. 2010](https://doi.org/10.1371/journal.pcbi.1000859) |
-| `replaceBoundsWithInf` (Python `replace_max_bound`) | true | [Without it](studies/analysis-functions.md#random-objectives), up to 100 % of the samples had a loop |
+| `replaceBoundsWithInf` (Python `replace_max_bound`) | true | Random objectives without the largest bound of the model |
 | iterations of the ellipsoid (Python: `maxiter` of `max_volume_ellipsoid`) | 150 | [Zhang and Gao 2003](https://doi.org/10.1137/S1052623401397230) |
 
 Study: [Flux sampling convergence and settings](studies/sampling-convergence-calibration.md): the agreement of independent runs with three methods on five models.
@@ -111,19 +111,9 @@ Study: [Flux sampling convergence and settings](studies/sampling-convergence-cal
 
 | Setting | Default | Basis |
 |---|---|---|
-| `iterations` (Python `n_steps`) | 10 | At least 98 % of the targets are those of 50 levels |
+| `iterations` (Python `n_steps`) | 10 | Convention |
 | `coefficient` (Python `max_fraction`) | 0.9 | Defines the targets; a choice of the user |
 | `corrThreshold` (Python `correlation_threshold`) | 0.9 | Defines the targets; a choice of the user |
-
-## Other analysis functions
-
-| Setting | Default | Basis |
-|---|---|---|
-| `minGrowth` of `runSimpleOptKnock` (RAVEN only) | 0.05 per hour | The best design was the same with 5, 10 and 20 % of the maximal growth |
-| `cutOff` of `haveFlux` | 1e-6 | No working reaction was called blocked in five models |
-| time step of `runDynamicFBA` (RAVEN only) | none | 2 % of the doubling time gives an error below 1 % of the doubling time |
-
-Study: [Settings of the analysis functions](studies/analysis-functions.md): FSEOF, OptKnock, dynamic FBA, blocked reactions and random objectives.
 
 ## Solver tolerance
 
@@ -176,5 +166,4 @@ studies/ftinit-determinism
 
 studies/solver-tolerance
 studies/sampling-convergence-calibration
-studies/analysis-functions
 ```
