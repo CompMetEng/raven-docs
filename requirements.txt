@@ -4,4 +4,4 @@ sphinx-design>=0.8.0
 myst-parser>=5.2.1
 sphinx-copybutton>=0.5.2
 pyyaml>=6.0.5
-pygments>=2.21.0
+pygments>=2.21.1
